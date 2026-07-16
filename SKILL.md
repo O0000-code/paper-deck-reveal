@@ -1,6 +1,6 @@
 ---
 name: paper-deck-reveal
-description: 把一篇学术论文（尤其实证心理学）做成可放映、投影就绪的 reveal.js HTML 汇报成片，含可内嵌幻灯片的「分步交互式实验演示」、去 AI 味演讲者备注、演讲者双屏，全程离线零 CDN。当用户要把论文/文献做成组会汇报、读书会、文献精读的幻灯/deck/演示，或说「把这篇论文做成 HTML 汇报」「做个能放映的 deck」「复刻实验流程给观众看」「写这篇汇报的演讲稿」时都触发，即便只说「帮我汇报这篇论文」。判别：要内嵌活交互或离线 HTML 放映→本 skill；纯静态 .pptx→deck-craft 或 pptx；通用幻灯管线 presentation-pipeline、Marp/markdown 幻灯 kami 都不如本 skill 适合「论文＋实验交互＋论文级排版」。不适用：单图表、营销/商业 deck。
+description: 把一篇学术论文（尤其实证心理学）做成可放映、投影就绪的 reveal.js HTML 汇报成片，含可内嵌幻灯片的「分步交互式实验演示」、去 AI 味演讲者备注、演讲者双屏，全程离线零 CDN。当用户要把论文/文献做成组会汇报、读书会、文献精读、journal club 的幻灯/deck/演示，说「把这篇论文做成 HTML 汇报」「做个能放映的 deck」「复刻实验流程给观众看」「写这篇汇报的演讲稿」，或英文说 "present this paper as a deck / slides for journal club / turn this paper into an interactive presentation" 时都触发，即便只说「帮我汇报这篇论文」。判别：要内嵌活交互、离线 HTML 放映、论文级排版→本 skill；纯静态 .pptx→pptx。不适用：单图表、营销/商业 deck。
 metadata:
   version: 1.0.0
   siblings: deck-craft (.pptx 版)
@@ -10,7 +10,9 @@ metadata:
 
 把一篇学术论文做成**可汇报的 reveal.js HTML 成片**：逐页 Markdown 文字稿（内容先于形式）→ 套一套精调过的安静奢华设计语言渲染成离线 HTML deck → 在实验页**内嵌活交互**（复刻被试流程，或让听众亲做任务）→ 把脱稿讲稿写进 speaker notes → 支持演讲者双屏。产出经多 Agent 审到**论文级**（经得起实证主义导师逐字挑刺）。
 
-这套方法与资产是从一个真实项目（"Sad Art" 组会成片，反复返工精调而成）提炼的。**body 是 hub：告诉你做什么、何时读哪个 reference；细节在 references/。** 方法论与 deck-craft 对齐处不重写（findings-first / 投影下限 / quiet luxury / 去 AI 双扫 / 逐页专家精修）；HTML 构建系统、嵌入式交互、双屏、论文级正确性是本 skill 独有。
+这套方法与资产由两个真实验证案例反复返工提炼：**案例 A** ＝ 多实验中介篇（"Sad Art"，Venkatesan et al. 2025）、**案例 B** ＝ 单研究反转篇（Grisanzio et al. 2020）。下文及各 reference 中的 SadArt / Grisanzio 均指这两个案例——它们是规则的证据出处与参数化自检样本，不是要复制的模板。**body 是 hub：告诉你做什么、何时读哪个 reference；细节在 references/。** 方法论与 deck-craft 对齐处不重写（findings-first / 投影下限 / quiet luxury / 去 AI 双扫 / 逐页专家精修）；HTML 构建系统、嵌入式交互、双屏、论文级正确性是本 skill 独有。
+
+> 阅读约定：行文中的 D-N / critic #N / Stage X 为构建期决策与评审记录的编号，保留作证据追溯标记（记录本身未随发布）；SubAgent / run_in_background 等编排术语来自 Claude Code 工作流，在其他 agent 环境取其语义等价物（后台任务 / 委派子任务）。
 
 ## 动手前先切换到「创作态」（最高总开关 · 详见 `references/creative_stance.md`）
 
@@ -41,7 +43,7 @@ metadata:
 
 **输入判别**：默认入口是论文全文；若用户已有**逐页 MD 文字稿或现成非论文材料**，走 `pipeline.md §0.5` 直接装配入口——跳过判结构与拆解，从页型清单＋装配起步，讲稿/render-QA/三道把关照常，正确性门按输入性质裁剪。
 
-**★ 三道把关缺一不可**（详 `references/pipeline.md §3.5`）：① **设计评审**（"美 / 贴合"，设计师之眼逐页挑刺、**有权打回重做**）② **render-QA**（"崩 / 溢出 / 断链"）③ **正确性门**（"统计 / 引用 / 真图"）。**设计评审是从"能用"到"周五水准"最该补的那道闸**——它把"用户在环逐页挑错"工程化（见 `references/creative_stance.md §6`）；**只跑 render-QA + 正确性门，会交出"初稿即终稿"＝本 skill 定义的失败态**。
+**★ 三道把关缺一不可**（详 `references/pipeline.md §3.5`）：① **设计评审**（"美 / 贴合"，设计师之眼逐页挑刺、**有权打回重做**）② **render-QA**（"崩 / 溢出 / 断链"）③ **正确性门**（"统计 / 引用 / 真图"）。**设计评审是从"能用"到"成片水准"最该补的那道闸**——它把"用户在环逐页挑错"工程化（见 `references/creative_stance.md §6`）；**只跑 render-QA + 正确性门，会交出"初稿即终稿"＝本 skill 定义的失败态**。
 
 **先写逐页 Markdown 内容稿、再套 HTML**——这是被验证的工作流锁定，不是偏好。装配靠 `assets/section_templates.html` **复制填充**（reveal 本身就是 HTML，**不用 build 脚本**）。
 

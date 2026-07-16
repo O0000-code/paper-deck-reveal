@@ -216,8 +216,8 @@ W3 的签名装置是一**套**（互相印证、共同构成"手册"），deck 
 
 ---
 
-## 反过拟合（如何适配不同论文结构 · 须证明周三 multi-study + 周五 single 都能生成）
-W3 不为周五单研究 Grisanzio 过拟合，对周三 multi-study 同样原生适配——**因为"卷宗"隐喻天生能装多份子研究**：
+## 反过拟合（如何适配不同论文结构 · 须证明案例 A（multi-study）＋案例 B（single）都能生成）
+W3 不为案例 B（Grisanzio 单研究）过拟合，对案例 A（multi-study）同样原生适配——**因为"卷宗"隐喻天生能装多份子研究**：
 - **多实验（multi-study）**：每个 study = 卷宗里的一个 **Folder**。`.folio` 的 `Folder NN — Section` 槽天然编码"Folder 02-A / 02-B"；`.tab` 索引标签 + `.dividers` 刻痕标记 study 边界；每个 study 复用 participants/results-plate 各一份，study 入口用 divider（罗马数字=Study I/II/III）。**多研究循环不需要新世界语法，只是卷宗多了几个 Folder。**
 - **中介 / 调节 / 交互**：路径系数表 → `ledger`（标签—数值对，β/SE/p 右对齐 tabular）；中介/交互图 → `.plate` 裱论文真图；"机制如何解读" → `.note` 批注；候选机制裁决（3↔5、✗✓）→ B 类旋钮（reuse_spectrum mechanism 行）。
 - **连续变量轴非年龄**：`.ruler` 默认年龄 4–25，但任何连续 IV（剂量、时间、刺激强度）都能用——改 `rlab` 与 tick 标签即可，刻度尺语义=连续测量，不绑定年龄。

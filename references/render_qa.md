@@ -6,7 +6,7 @@
 >
 > **跑前两条 quickstart（环境项，省得卡住）**：
 > 1. **Playwright 解析**：脚本默认从 deck 目录 `require` playwright。新 deck 没装时，要么 deck 目录 `npm i playwright`，要么 `--playwright <任一已装 playwright 的目录>` 指过去，并设 `PLAYWRIGHT_BROWSERS_PATH`（macOS 浏览器缓存常在 `~/Library/Caches/ms-playwright`）。
-> 2. **整轮 QA 可能 >10 分钟，建议后台跑**：带 viewing-time 倒计时的交互（行为选择范式每 trial 最多 ~10s）会把交互推进段拖长（整轮约 5–10 分钟）；前台 Bash 10 分钟上限会打断。**用 `run_in_background` 跑、靠通知回来读报告**。好在静态溢出/断链/CDN 在截图阶段（前几十秒）就出，不必等交互走完才看静态问题。
+> 2. **整轮 QA 可能 >10 分钟，建议后台跑**：带 viewing-time 倒计时的交互（行为选择范式每 trial 最多 ~10s）会把交互推进段拖长（整轮约 5–10 分钟）；前台 Bash 10 分钟上限会打断。**后台跑（如 Claude Code 的 `run_in_background`；其他环境用等价的后台任务机制）、回来读报告**。好在静态溢出/断链/CDN 在截图阶段（前几十秒）就出，不必等交互走完才看静态问题。
 
 ## 为什么需要它（不是 deck-craft 的复制）
 
@@ -77,7 +77,7 @@ A/A.2 兜的是"崩 / 溢出 / 不齐"这类**渲染与版面**故障；本节�
 这两项是装配期的**源码级**硬故障，渲染前 grep 成片就能逮住；逮不住会让整页中文变乱码、或整类页型失样：
 
 - **编码无 `\uXXXX` 转义乱码**：逐页 grep 成片源码（`index.html` 与所有 `interactive/*.html`），**绝不能出现字面 `中文` 这类 Unicode 转义**——写文件时一律按字面写**真实汉字**，绝不用 `\uXXXX`。一旦写成转义，页面会渲染出字面 `内容…` 乱码（复盘点名的最关键编码错）。判据：在 HTML 文本节点里 grep `\\u[0-9a-fA-F]{4}` 应为空；渲染后页面无字面 `\u` 乱码。
-- **链接对了主题文件**：一个项目里若并存多套**同名** `theme*.css`（如周三版与周五版各一套），成片 `<link href="theme.css">` 可能指向**错的那套** → 本片专属页型类（如 `density-band` / `model-ladder` / `fork-split` 一族）整页失样。落地前 **grep 确认 `<link>` 实际指向的那个 css**：① 含本片**所有**页型类（每个 `data-template` 子版式 class 都有定义）；② token 命名与本片一致（`--accent*` 不能与 `--pku*` 混——混了变量名就全表失效）。判据：对 `<link>` 指向的 css grep 本片每个页型 class 与 `:root`/`@import` 的 token 命名同源。
+- **链接对了主题文件**：一个项目里若并存多套**同名** `theme*.css`（如同一项目内两份 deck 各带一套），成片 `<link href="theme.css">` 可能指向**错的那套** → 本片专属页型类（如 `density-band` / `model-ladder` / `fork-split` 一族）整页失样。落地前 **grep 确认 `<link>` 实际指向的那个 css**：① 含本片**所有**页型类（每个 `data-template` 子版式 class 都有定义）；② token 命名与本片一致（`--accent*` 不能与旧命名遗留（历史版本的机构名变量，如 `--pku*`）混——混了变量名就全表失效）。判据：对 `<link>` 指向的 css grep 本片每个页型 class 与 `:root`/`@import` 的 token 命名同源。
 
 ## C. 交互各态核验（QA #1 + #2）—— 本媒介核心，逐态截图
 
@@ -88,7 +88,7 @@ A/A.2 兜的是"崩 / 溢出 / 不齐"这类**渲染与版面**故障；本节�
 - **零结果泄漏（普适，不分档）**：
   - **mode 怎么读（契约）**：交互模板在 init 时把运行时 mode 写到 `document.body.dataset.mode`。只有一种交互模型——faithful（§0），所以 `body.dataset.mode` **恒为 `faithful`**。脚本**穿透 iframe 读这个 DOM 属性**（`frame.evaluate(()=>document.body.dataset.mode)`），不靠源码 grep、也不靠脆弱的 `data-mode` HTML 属性。模板与脚本两边都把"mode 经 `body.dataset.mode` 暴露给验收器"当成显式契约。（已废弃的 experiential 模式不再存在——见 `interactive_components.md` §0/§2。）
   - **任何交互页一律拦结果**：**任何态都不许出现论文结果/均值/统计量/年龄结论**。这是 I-2 复刻型护栏——faithful 交互复刻被试当年所见，被试做任务时看不到结果，泄漏就破坏了"纯被试视角"。**没有"允许揭示结果"的放行档**（旧 experiential 放行已废弃）。脚本扫每态文本里的结果信号（`M =`、`p <`、百分比+"平均"、"显著"、年龄曲线/反转等），命中即报。**推进探针遇答题门（next 被 likert/forced-choice 未答禁用）时，先 autofill 一个未选中的必答控件再推进**，否则 gated 交互永远到不了末态、边界协议无从测（解不开则标 gated 而非假报 P0/P1）。
-  - **绝不从听众输入反推个体归类**：即便让听众亲手做任务，也**绝不出现"你像 X 岁组 / 你的选择匹配某人群"这类把本场输入回代成归类结论的桥接**（4.8 祖先的 "Matches 4-5 year-olds" 正是越线，§2.1）。脚本扫"你像/你属于/匹配……岁/匹配……组"式桥接句，命中即报。
+  - **绝不从听众输入反推个体归类**：即便让听众亲手做任务，也**绝不出现"你像 X 岁组 / 你的选择匹配某人群"这类把本场输入回代成归类结论的桥接**（早期祖先成片〔结构参考案例 3〕的 "Matches 4-5 year-olds" 正是越线，§2.1）。脚本扫"你像/你属于/匹配……岁/匹配……组"式桥接句，命中即报。
   - 信号词是**参数化**的——结果信号词随论文变（SadArt 是喜爱度均值，Grisanzio 是选负百分比/年龄曲线），别把 SadArt 的词表写死。
 
 **gotcha**：进 iframe 用 `frameElement.contentFrame()`，不是再 `goto` 一遍 iframe 的 src。直接 goto 会脱离 reveal 上下文，`parent.postMessage` 的 parent 就不是主放映窗口了，边界翻页探针测不到。
@@ -140,4 +140,4 @@ A/A.2 兜的是"崩 / 溢出 / 不齐"这类**渲染与版面**故障；本节�
 - **交互文件名清单**：SadArt=`exp1-4 + mediation`；遍历得到、不写死文件名。
 - **数据语义色判别 / 本片页型类清单 / 红点"最该看处"**：A.3 造色检测里 tokens 色域外"数据语义色"的具体值、B.2 要 grep 的本片专属页型 class（`density-band`/`model-ladder`… 随论文论证结构而变）、A.3b 灰度红点的焦点白名单（哪几处算"最该看"）都随论文填，不写死。
 
-**Grisanzio 自检（周五端到端验证）**：① 单研究、交互少（可能 1–2 个）→ 脚本不能假设"≥4 交互"，M 任意值都跑 ✓（遍历）。② 交互是 **faithful**（行为选择范式，`faithful_choice.html`，零结果）→ 结果泄漏检查一律拦截：**任何态都不许出现** 28% 均值 / 年龄反转曲线（那些归结果页），且**拦截**"你的选择像 4-5 岁组"式个体归类桥接 ✓。③ 频道名会是 `grisanzio-deck-sync` 之类 → 运行时从 `body.dataset.syncChannel` 取 ✓。④ choice-behavior 范式的 chrome 可能没有 `#progCap`（不是分步阅读而是配对选择）→ 选择器走 `--interaction-config` 覆盖、DOM diff 兜底 ✓。⑤ 结果信号词是百分比/曲线不是 Likert 均值 → 信号词表填 Grisanzio 的 ✓。**一个样本只定义一个点；这五条参数化是从 SadArt→Grisanzio 两点连成的线。**
+**Grisanzio 自检（案例 B 端到端验证）**：① 单研究、交互少（可能 1–2 个）→ 脚本不能假设"≥4 交互"，M 任意值都跑 ✓（遍历）。② 交互是 **faithful**（行为选择范式，`faithful_choice.html`，零结果）→ 结果泄漏检查一律拦截：**任何态都不许出现** 28% 均值 / 年龄反转曲线（那些归结果页），且**拦截**"你的选择像 4-5 岁组"式个体归类桥接 ✓。③ 频道名会是 `grisanzio-deck-sync` 之类 → 运行时从 `body.dataset.syncChannel` 取 ✓。④ choice-behavior 范式的 chrome 可能没有 `#progCap`（不是分步阅读而是配对选择）→ 选择器走 `--interaction-config` 覆盖、DOM diff 兜底 ✓。⑤ 结果信号词是百分比/曲线不是 Likert 均值 → 信号词表填 Grisanzio 的 ✓。**一个样本只定义一个点；这五条参数化是从 SadArt→Grisanzio 两点连成的线。**

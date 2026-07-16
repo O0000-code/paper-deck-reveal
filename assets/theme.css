@@ -591,7 +591,7 @@
 .reveal .steps-h .step .txt strong{ color: var(--ink); }
 
 /* ============================================================
-   E. 概念定义 + 操作化 结构（假设页 / 界定艺术页）
+   E. 概念定义 + 操作化 结构（假设页 / 概念界定页）
    ============================================================ */
 .reveal .def-block{ margin: 0 0 18px 0; max-width: 42em; }
 /* def-block 内的统一二级标题：略收紧上下边距，避免假设页溢出 */
@@ -656,7 +656,7 @@
 /* ============================================================
    F. figure + table 组合页（第 19 页 · 上表下图 / 并排）
    ============================================================ */
-/* 实验一·逐配对均值表（结果页·关键统计列内）—— 与其余三页统一在 .result-evidence 内 */
+/* 结果页·统计小表（关键统计列内）—— 与同类结果页统一在 .result-evidence 内 */
 .reveal .figure .pair-table{
   border-collapse: collapse; width: 100%; font-size: var(--ts-compact);
   font-family: var(--font-text);
@@ -749,7 +749,7 @@
 }
 .reveal .res-concl strong{ color: var(--ink); }
 .reveal .res-concl .warm{ color: var(--accent-deep); }
-/* 结论句尾内联统计量（实验一结论行）*/
+/* 结论句尾内联统计量 */
 .reveal .res-concl .ef-inline{
   display: block; margin-top: 6px;
   font-family: var(--font-latin); font-style: italic;
@@ -911,7 +911,7 @@
 .reveal .media-tri .mt .mb{ font-size: var(--ts-compact); color: var(--ink-2); line-height: 1.6; }
 .reveal .media-tri .mt .mb em{ font-family: var(--font-display); font-style: italic; }
 
-/* —— 通用 2 列对照小表（如界定艺术 art/nonart）—— */
+/* —— 通用 2 列对照小表（如 A/B 二分对照）—— */
 .reveal .label-pair{
   display: grid; grid-template-columns: 1fr 1fr; gap: 0;
   border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 4px 0 0;
@@ -1338,7 +1338,7 @@
 .reveal .final-answer{
   flex: 1; display: flex; flex-direction: column; min-height: 0;
 }
-/* ★ 焦点带一律淡粉底 + 左红线（design_spec §1A.4）：实心北大红块已全面退役。
+/* ★ 焦点带一律淡粉底 + 左红线（design_spec §1A.4）：实心强调色块已全面退役。
    小结/最终回答带与 .sum-answer / .concl-band / .callout 同一焦点语言，绝不整块实心红。 */
 .reveal .answer-band{
   background: var(--accent-tint); border-left: 3px solid var(--accent);
@@ -1391,7 +1391,7 @@
 }
 .reveal .purpose strong{ color: var(--ink); }
 .reveal .purpose .warm{ color: var(--accent-deep); }
-/* 实验二/三/四：目的前的「为什么做」引导，弱化为一行轻提示（红标签 + 灰正文，无盒子无竖线） */
+/* 第 2..N 实验：目的前的「为什么做」引导，弱化为一行轻提示（红标签 + 灰正文，无盒子无竖线） */
 .reveal .why-lite{
   font-size: var(--ts-stat); color: var(--ink-2); line-height: 1.7;
   max-width: 50em; margin: 2px 0 16px 0;
@@ -1650,7 +1650,6 @@
 .reveal .hyp-prediction span{
   color: var(--accent); font-weight: 600; margin-right: .7em;
 }
-/* 假设B（挪用页）已与假设A 同构（hyp-chain + hyp-test-grid），原 compare/measure 专用样式已废弃移除。 */
 
 /* —— 假设对照页（.contrast-grid）：内容靠近标题，判据更突出 —— */
 .reveal .contrast-slide .slide-body{
@@ -1721,7 +1720,7 @@
 }
 .reveal .a-step.is-end .a-concl{ color: var(--accent); }
 
-/* —— 实验设计与变量页（实验二/三/四）：左「设计骨架」规格表 + 右「变量与测量」（新增=焦点）—— */
+/* —— 实验设计与变量页（第 2..N 实验）：左「设计骨架」规格表 + 右「变量与测量」（新增=焦点）—— */
 .reveal .design-panel{
   flex: 1; display: flex; flex-direction: column; min-height: 0;
 }

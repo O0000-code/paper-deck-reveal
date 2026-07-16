@@ -38,7 +38,7 @@
   var deckId = (deckRoot && deckRoot.getAttribute("data-deck-id")) || "deck";
   var STORAGE_KEY = "deck-annot::" + deckId;
 
-  /* 目标文件相对路径（markdown 头部用）：取 pathname 末两段，如「周五_Grisanzio_汇报/index.html」 */
+  /* 目标文件相对路径（markdown 头部用）：取 pathname 末两段，如「my_paper_deck/index.html」 */
   function deckFilePath() {
     try {
       var parts = decodeURIComponent(location.pathname).split("/").filter(Boolean);

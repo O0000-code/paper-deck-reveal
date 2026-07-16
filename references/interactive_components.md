@@ -125,7 +125,7 @@ filenames either.
 不存在了，但作为通用护栏保留：
 
 - **系统绝不把观众的输入回代成任何"人群 / 年龄归类"输出。** 绝不出现"基于你这 9 个 trial，你的行为像
-  5 岁小孩"——4.8 祖先的 `tryIt()` → "Matches 4–5 year-olds" 是典型越线：它凭空制造了一个论文从未测量、
+  5 岁小孩"——早期祖先成片（结构参考案例 3）的 `tryIt()` → "Matches 4–5 year-olds" 是典型越线：它凭空制造了一个论文从未测量、
   demo 也支撑不了的个体结论，是"把编造的发现伪装成个性化"。
 - 观众输入只用于**程序本身的运行**（你选了哪张 → 放大哪张），不喂给任何分类器、不做任何反推。
 
@@ -318,14 +318,14 @@ Two nuances when you adapt:
   interaction's own `:root` — they're interaction-chrome decisions, not deck-wide tokens. (Note: this
   interaction `--fs-*` set is the interaction's *own local* chrome scale, defined inside the iframe;
   the deck's global type scale is `--ts-*` in `tokens.css` — two separate namespaces, no collision.)
-- The shipped interactions use `--pku`; **that name is dead.** tokens.css renamed it to the
+- Interaction code ported from older internal decks may still use the legacy `--pku` variable; **that name is dead.** tokens.css renamed it to the
   semantic-neutral `--accent` (so the palette can re-skin without find-replace). Adapt to
   `--accent / --accent-deep / --accent-tint`. If you're porting old interaction code, that rename
   is the first thing to do.
 
 ### 6.1 Framework accent vs. data-semantic color — two color domains, no crossing (D-②/D2b)
 
-`--accent` (北大红/oxblood) is the **framework** accent: selected toggles, lit step, key numbers,
+`--accent` (default deep-red / oxblood preset) is the **framework** accent: selected toggles, lit step, key numbers,
 highlight underline. A paper figure's **data encoding** is a *different domain* — Grisanzio's
 gold=positive / blue=neutral / green=negative is the paper's semantic, **not changeable**, and
 **must not** reuse `--accent`. So when the deck's **results page** redraws a paper data figure (e.g.

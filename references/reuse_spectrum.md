@@ -63,7 +63,7 @@ B 是两个失败模式的发生地（B 滑向 A 僵化=生搬硬套；B 滑向 
 | 核心概念 concept | C-craft | 中 | 生成：定义+关键区分（如≠对照） |
 | 假设 hypothesis | C-craft | 中 | 生成：设定→预测→（伏笔反转） ★实测：生成胜 |
 | 实验设计/变量 design | A | 中 | 槽：设计骨架+变量表（IV/中介/DV） |
-| 被试 participants | A | 中 | 槽：漏斗 203→−11→N + 人口学（剔除明细不得挤走） ★实测：复用胜 |
+| 被试 participants | A | 中 | 槽：漏斗 N₀→−k→N + 人口学（剔除明细不得挤走） ★实测：复用胜 |
 | 实验材料 materials | B | 中 | 旋钮：刺激类别/版权替身声明位置 |
 | 流程交互 interactive | **C-faithful** | 轻(近零皮肤) | 冻结引擎复刻被试程序·零结果（`interactive_components.md`） |
 | 结果 results | A（暧昧·待实测） | 中 | 三段式+真图填槽；**高潮戏剧化是 craft 叠加**——若反转修辞需服从结构则漂移 C（Stage F 必测·critic #9） |

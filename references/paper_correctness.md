@@ -2,7 +2,7 @@
 
 > Read this when you are about to **finalize** a deck made from an empirical paper, or whenever
 > the work touches statistics typesetting, in-text citations, "what the paper actually said", or
-> figures. This is the gate the 6.24 SadArt deck passed for an advisor who "要求非常高，一定要
+> figures. This is the gate the SadArt (案例 A) deck passed for an advisor who "要求非常高，一定要
 > 是论文级别的". It is the increment this skill adds over a generic deck builder — a generic
 > presentation tool has no opinion about whether *p* is italic or whether a footnote attributed a
 > finding to the right group of studies. This file does.

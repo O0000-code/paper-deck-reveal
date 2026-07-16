@@ -28,4 +28,4 @@
 ①单一压缩种子 ②闭合+角色锁死字体 ③闭合+配给制调色板 ④一个签名装置 ⑤固定 chrome 框 ⑥统一深度法+形状法 ⑦密度教义+broken 诊断 ⑧生成式扩展律。
 
 ## 反过拟合
-recipe 须证明在 **周三 multi-study + 周五 single** 两篇上都能生成（Iteration Guide / "如何适配不同论文结构"一节），不为某篇过拟合。
+recipe 须证明在 **案例 A（multi-study）＋案例 B（single）** 两篇上都能生成（Iteration Guide / "如何适配不同论文结构"一节），不为某篇过拟合。
