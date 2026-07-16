@@ -109,6 +109,8 @@
 | **机制页** | ① 三候选并列卡（排除/保留）② 中介路径图逐步揭示 | 多机制逐一裁决 → ①；中介链 → ②（配交互） |
 | **替代解释/局限** | ① 决策树（几种读法→如何逐一排除）② 三卡并列 | 有"分叉读法/无法区分" → ①；平铺自陈 → ② |
 
+> **体裁注记**：「反转钩子 / 悬念」类 archetype 适用于实证 journal club 语境（介绍他人成果）；经济学与数学惯例相反——**结果先行**（Kehoe："Surprise endings are fine for novels and films, but usually not for economic research."；Kra 称短讲是 "an extended movie trailer for the results"）。理论 / 立场体裁及作者自报告场景默认结果 / 论点前置，悬念弧须用户主动要求。体裁判定见 `paper_decomposition.md §0.5`。
+
 **两篇实选样例（证明同 skill 异形，详见 `self_test_two_papers.md`）**
 - **多实验中介篇**：居中大标题封面 · 四实验循环页 · 两假设对照 · 中介结构逐步揭示交互 · `.warm`=该篇主线构念。
 - **单研究反转篇**：反转钩子封面 · 数据化缺口地图(光学居中) · 单一「≠」概念页 · 替代解释决策树 · faithful 行为选择交互 · `.warm`=该篇主线构念。

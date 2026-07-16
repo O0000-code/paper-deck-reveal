@@ -133,6 +133,14 @@ filenames either.
 
 ---
 
+## 2.2 两类交互之分：faithful 还原 vs 解释性 demo（学科对应谱系）
+
+- **faithful「还原参与者程序」**（本文件全部内核所属、本 skill 唯一建模的类）：适用于**有参与者程序**的范式——实验心理（主场景）、行为 / 实验经济、HCI 用户研究、临床流程（后者更严：隐私 + 绝不个体归类）。§0 / §1 内核零改动直接迁移。
+- **「解释性 demo」是另一类**（CS 算法步进、生物机制动画、交互式图——distill.pub 传统）：它解释机制而非还原体验，**允许且应当展示输出 / 结果**，天然不受 I-2 约束。正因是两类，**别用 faithful 的零结果规则硬套它（会杀死 demo 的价值），也别让它冒充 faithful（会毁掉忠实性）**。本 skill 暂不提供其模板；需要时按其自身逻辑另建，不复用本文件模板。
+- **无对应 = 正常**：数学 / 纯理论 / 多数人文没有「某人经历的程序」可还原——**交互整段缺席是正确状态**（交互是标 🖱 才有的可选能力，不是必经工序）。体裁判定见 `paper_decomposition.md §0.5`。
+
+---
+
 ## 3. The unified chrome (paradigm-independent skeleton)
 
 Every multi-step "participant walkthrough" interaction shares one chrome. This is the source of
