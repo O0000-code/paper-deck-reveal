@@ -1,0 +1,38 @@
+/* ============================================================
+   paper-deck-reveal · 设计 token 单一真源（the ONE source of truth）
+   theme.css 与每个交互 HTML 都 @import 本文件——绝不各自硬抄变量，否则双源漂移
+   （实测教训：交互曾 #FBF2F3 vs deck #FBF0F1）。
+   最终 deck 布局：本文件落 deck 根目录；theme.css @import "tokens.css"；
+   交互在 interactive/ 下 @import "../tokens.css"。
+   ============================================================ */
+
+:root{
+  /* —— 中性 9 色阶（不变量，照搬，任何论文不动）—— */
+  --bg:        #FFFFFF;   /* 纯白页底（~90–95% 面积） */
+  --surface:   #FAFAF9;   /* 极淡浮起面（发丝差，卡片底/表头分组） */
+  --ink:       #1A1A1A;   /* 主文字：近黑（高对比、非纯黑） */
+  --ink-2:     #5C5C5C;   /* 次级文字：中灰 */
+  --ink-3:     #9A9A9A;   /* 三级 / 注释灰 */
+  --line:      #ECECEC;   /* 分隔线 / 表格线：极浅发丝 */
+  --line-2:    #DCDCDC;   /* 稍重发丝（表头下、卡片边） */
+  --canvas:    #EEEEF0;   /* 幻灯之外的画布灰——让白色幻灯成为可见的「页面」卡片 */
+  --card-edge: #E4E4E7;   /* 幻灯卡片细边 */
+
+  /* —— 框架强调色（唯一强调，点睛 <5%）：三槽，换肤只改这三行 ——
+     这三行是「框架强调色」域；论文图表的「数据语义色」（如 正=金/中=蓝/负=绿）
+     是另一色域、属论文语义不可改，绝不写进这里、也不复用 --accent。
+     默认预设 = 北大红（本汇报人长期偏好，已认可）。换机构/论文时只改此三行。
+     中性 quiet-luxury 备选（oxblood，与北大红视觉极近）：
+        --accent:#7A0C1E; --accent-deep:#5E0916; --accent-tint:#FBF1F2; */
+  --accent:      #8B0012;   /* 北大红（关键数字 / 焦点 / 主线 / 强调下划线 / 选中态） */
+  --accent-deep: #6E000E;   /* 更深，强调文字 */
+  --accent-tint: #FBF0F1;   /* 极低彩度底，仅 callout / 焦点行，整片至多一两处 */
+
+  /* —— 字体 token（英文承载设计身份；中文走系统体作中性载体，不内嵌设计型中文字体）——
+     display/latin 两槽可换（品味选择）；中文 PingFang 在 macOS 放映必然存在，故不内嵌。 */
+  --font-display:"Fraunces","PingFang SC",serif;        /* 英文大标题 / 论文名（编辑感衬线） */
+  --font-latin:  "Inter",-apple-system,sans-serif;       /* 英文正文 / UI / 统计量（tabular-nums） */
+  --font-cn:     "PingFang SC","PingFang TC",sans-serif; /* 中文：干净系统体 */
+  --font-text:   "Inter","PingFang SC",sans-serif;       /* 中英混排正文 */
+  --serif-read:  "Fraunces","PingFang SC",serif;         /* 阅读体（刺激正文/引文卡，编辑感衬线） */
+}
