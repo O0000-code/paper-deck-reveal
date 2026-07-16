@@ -1,0 +1,36 @@
+# paper-deck-reveal distribution exclusions
+# These paths are excluded from skill packaging / distribution zips.
+# Tools that respect .skillignore: future Claude Code skill packagers and
+# rsync (via --filter=':- .skillignore').
+
+# --- Repo-level documents (for human visitors browsing the GitHub repo) ---
+# Anthropic's skill spec is explicit: "Don't include README.md inside your
+# skill folder." The repo-root README, license trio, and changelog exist for
+# GitHub visitors and legal clarity of the REPOSITORY; they are excluded from
+# the skill bundle but stay git-tracked. NOTE: the per-directory license files
+# under assets/fonts/, assets/worldviews/fonts/, and assets/reveal/ are
+# deliberately NOT excluded — font and reveal.js redistribution obligations
+# travel with the assets, so those license copies ship with every bundle.
+/README.md
+/README.zh.md
+/LICENSE.txt
+/NOTICE.md
+/THIRD_PARTY.md
+/CHANGELOG.md
+/CITATION.cff
+
+# --- Developer-only directories ---
+# Checked into the GitHub repo so contributors can use them, but the Skill
+# runtime never reads them.
+docs/
+examples/
+tests/
+.github/
+
+# --- Python build artifacts ---
+__pycache__/
+**/__pycache__/
+
+# --- OS / editor noise ---
+.DS_Store
+**/.DS_Store

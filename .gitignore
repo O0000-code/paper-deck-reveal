@@ -1,0 +1,19 @@
+# --- Python build artifacts ---
+__pycache__/
+*.pyc
+
+# --- OS / editor noise ---
+.DS_Store
+
+# --- Node dependencies (Playwright installed locally for render QA) ---
+node_modules/
+
+# --- Render QA output (user-generated; never committed) ---
+_render_qa/
+
+# --- Backup / pre-rework artifacts ---
+# Backups produced by the backup-before-irreversible-rework rule should sit
+# outside the repo tree. Defensively ignore any that leak in.
+.backup-before-*/
+*.before-*.css
+*.backup

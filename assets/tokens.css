@@ -30,11 +30,11 @@
 
   /* —— 字体 token（英文承载设计身份；中文走系统体作中性载体，不内嵌设计型中文字体）——
      display/latin 两槽可换（品味选择）；中文 PingFang 在 macOS 放映必然存在，故不内嵌。 */
-  --font-display:"Fraunces","PingFang SC",serif;        /* 英文大标题 / 论文名（编辑感衬线） */
+  --font-display:"Fraunces","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",serif;        /* 英文大标题 / 论文名（编辑感衬线） */
   --font-latin:  "Inter",-apple-system,sans-serif;       /* 英文正文 / UI / 统计量（tabular-nums） */
-  --font-cn:     "PingFang SC","PingFang TC",sans-serif; /* 中文：干净系统体 */
-  --font-text:   "Inter","PingFang SC",sans-serif;       /* 中英混排正文 */
-  --serif-read:  "Fraunces","PingFang SC",serif;         /* 阅读体（刺激正文/引文卡，编辑感衬线） */
+  --font-cn:     "PingFang SC","PingFang TC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; /* 中文：干净系统体 */
+  --font-text:   "Inter","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;       /* 中英混排正文 */
+  --serif-read:  "Fraunces","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",serif;         /* 阅读体（刺激正文/引文卡，编辑感衬线） */
 
   /* —— 字号标度（type scale 单一真源 · 全 em，相对各自父级；基准 .reveal{font-size:25px}）——
      收敛自参考成片的 ~28 个散值 → 10 档正文 + 1 标题档；频率贴合、按角色分档。

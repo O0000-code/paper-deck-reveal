@@ -3,7 +3,7 @@
  *
  * WHAT  : 一个自包含、零依赖、Shadow DOM 隔离的注入式审阅工具。它让审阅者在放映成片上
  *         「指一个地方、说一句话」——点元素 / 选文字 → 写诉求 → 落编号 pin → 跨页攒成队列
- *         → 总览清单（跳转 / 删 / 改） → 一键复制结构化 markdown 交给 Claude Code / Codex。
+ *         → 总览清单（跳转 / 删 / 改） → 一键复制结构化 markdown 交给你的 coding agent 落地。
  *         设计真源 = `_mockup_v2_tool_ui.html`（功能版外观逐像素照搬）；
  *         交互真源 = `02_交互与UI设计规范.md` V2 节；实现契约 = `03_P0实现建规.md`。
  * INPUT : 无。在 reveal.js + Reveal.initialize(...) 之后引入（与 reveal_focus_patch.js 同族）。
@@ -361,7 +361,7 @@
     "  --_accent: var(--accent,#8B0012); --_accent-deep: var(--accent-deep,#6E000E); --_accent-tint: var(--accent-tint,#FBF0F1);",
     "  --_bg: var(--bg,#fff); --_surface: var(--surface,#FAFAF9); --_ink: var(--ink,#1A1A1A);",
     "  --_ink-2: var(--ink-2,#5C5C5C); --_ink-3: var(--ink-3,#9A9A9A); --_line: var(--line,#ECECEC); --_line-2: var(--line-2,#DCDCDC);",
-    "  --_font-text: var(--font-text,\"Inter\",\"PingFang SC\",sans-serif); --_font-latin: var(--font-latin,\"Inter\",sans-serif);",
+    "  --_font-text: var(--font-text,\"Inter\",\"PingFang SC\",\"Microsoft YaHei\",\"Noto Sans CJK SC\",sans-serif); --_font-latin: var(--font-latin,\"Inter\",sans-serif);",
     "  --_line-accent: color-mix(in srgb, var(--_accent) 24%, transparent); }",
     ".tool{ position:absolute; inset:0; pointer-events:none; font-family:var(--_font-text); color:var(--_ink); }",
     /* :host{all:initial} 把 box-sizing 重置成 content-box；mockup 全局用 border-box，必须重建以逐像素吻合 */
