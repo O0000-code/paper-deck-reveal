@@ -5,7 +5,8 @@
  *   A 逐页静态：零溢出 / 零控制台 error / 零断链 / 零坏图
  *   B 离线纯净：无真实外链资源(src/href→http(s)) / 无外部 http 请求（注释里的 cdn 字样不算）
  *   C 交互各态：能推进（遇答题门先 autofill 必答控件）/ 边界 {revealNav} 翻页协议 / 按 mode 分档查结果泄漏
- *      —— mode 由模板暴露到 DOM 的 body.dataset.mode 读取（不靠源码 grep），faithful/experiential 两档真分流
+ *      —— mode 由模板暴露到 DOM 的 body.dataset.mode 读取（不靠源码 grep）；faithful 是唯一现行模式，
+ *         experiential 已废弃——其检查分支保留作防回退硬闸（命中即报 P0）
  *   D notes：speaker-view 分层 bullet 真渲染 / 一页一 aside / 两条去 AI 禁忌
  *   E 双屏+焦点：BroadcastChannel 双向镜像（频道名从 body.dataset.syncChannel 运行时取）/
  *      焦点守卫 self!==top（核 reveal_focus_patch.js 引入+存在，非 grep index.html）+ 按键断言主放映前进
@@ -21,9 +22,9 @@
  * 输出：<out>/slide_*.png、interaction_*_state*.png、speaker_*.png；render_qa_report.{md,json}。
  *   退出码：有 P0/P1 问题时非 0（便于 CI / audit 机器判停）。
  *
- * 为什么这样写：脱胎自成片的 render_audit_current.mjs，但那份把 #btnNext/#progCap/.scene/sadart-deck-sync
+ * 为什么这样写：脱胎自案例成片的内部审计脚本（未随发布），但那份把 #btnNext/#progCap/.scene/sadart-deck-sync
  *   等 SadArt 专有选择器与频道名硬编码了——本脚本把它们全抽成「默认契约 + 可覆盖」，并用通用 DOM 快照 diff
- *   兜底「是否前进」，使同一脚本能跑 Grisanzio（单研究/experiential/choice-behavior/不同频道名）。
+ *   兜底「是否前进」，使同一脚本能跑 Grisanzio（单研究/choice-behavior/不同频道名）。
  */
 
 import { fileURLToPath } from 'url';
@@ -66,7 +67,7 @@ const DEFAULT_CONFIG = {
   stateSelectors: ['#progCap', '.scene.on', '[data-scene].on'],
   // 结果泄漏信号词（faithful 页任一命中即报）——按论文填，默认是通用统计信号
   resultSignals: ['M =', 'M=', 'p <', 'p<', 'p =', '显著', 'SD ='],
-  // experiential 越线桥接句式（把听众输入回代成归类结论）——任一命中即报
+  // experiential 越线桥接句式（把听众输入回代成归类结论）——任一命中即报（experiential 模式已废弃；此表为防回退硬闸，勿删）
   bridgeSignals: ['你像', '你属于', '你的选择像', '匹配.{0,4}岁', '匹配.{0,4}组', 'Matches'],
   // 去 AI 两条硬禁忌（notes 层）
   voiceTaboos: ['不是.{0,12}而是', '[\\u4e00-\\u9fa5]{2,8}很[\\u4e00-\\u9fa5]：'],
@@ -225,6 +226,7 @@ async function interactions(page, slides) {
           }
         }
       } else {
+        // experiential 已废弃——此分支为防回退闸，命中即 P0（勿删）
         for (const sig of CFG.bridgeSignals) {
           if (new RegExp(sig).test(text)) {
             flag('P0', 'bridge-leak', `第${s.no}页 step${step} (experiential)`, `命中越线桥接「${sig}」——不许把听众输入回代成归类结论`);
@@ -407,8 +409,8 @@ async function dualScreenAndFocus(browser, slides) {
   }, CFG);
   const bBefore = await snap(B);
   // A 推进一步（同样要过答题门——先 autofill 必答控件再点 next）
-  await A.evaluate((sels) => {
-    const nx = document.querySelector('#btnNext');
+  await A.evaluate(({ sels, next }) => {
+    const nx = document.querySelector(next);
     if (nx && (nx.disabled || nx.getAttribute('disabled') !== null)) {
       for (const sel of sels) {
         const cand = Array.from(document.querySelectorAll(sel)).find((el) => {
@@ -418,7 +420,7 @@ async function dualScreenAndFocus(browser, slides) {
         if (cand) { cand.click(); break; }
       }
     }
-  }, CFG.autofillSelectors).catch(() => {});
+  }, { sels: CFG.autofillSelectors, next: CFG.nextSelector }).catch(() => {});
   await A.waitForTimeout(200);
   const aNext = await A.$(CFG.nextSelector);
   if (aNext) {

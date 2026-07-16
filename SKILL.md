@@ -39,6 +39,8 @@ metadata:
    → 三道把关（设计评审·有权打回重做 / render-QA / 正确性门）→ 离线投影就绪成片
 ```
 
+**输入判别**：默认入口是论文全文；若用户已有**逐页 MD 文字稿或现成非论文材料**，走 `pipeline.md §0.5` 直接装配入口——跳过判结构与拆解，从页型清单＋装配起步，讲稿/render-QA/三道把关照常，正确性门按输入性质裁剪。
+
 **★ 三道把关缺一不可**（详 `references/pipeline.md §3.5`）：① **设计评审**（"美 / 贴合"，设计师之眼逐页挑刺、**有权打回重做**）② **render-QA**（"崩 / 溢出 / 断链"）③ **正确性门**（"统计 / 引用 / 真图"）。**设计评审是从"能用"到"周五水准"最该补的那道闸**——它把"用户在环逐页挑错"工程化（见 `references/creative_stance.md §6`）；**只跑 render-QA + 正确性门，会交出"初稿即终稿"＝本 skill 定义的失败态**。
 
 **先写逐页 Markdown 内容稿、再套 HTML**——这是被验证的工作流锁定，不是偏好。装配靠 `assets/section_templates.html` **复制填充**（reveal 本身就是 HTML，**不用 build 脚本**）。
@@ -68,6 +70,10 @@ metadata:
 | 写演讲稿、写 speaker notes、去 AI 味 | `references/speaker_notes_method.md` |
 | 统计量斜体、APA 引用、内容核实、图表审计、拼图 | `references/paper_correctness.md` |
 | 验收成片（render-QA 该查什么） | `references/render_qa.md` |
+| 换一套整体视觉世界观（非默认气质；**experimental**） | `references/worldviews/_index.md`（入口与时机在 `pipeline.md §1.5` 外观决策点） |
+| 判某页主内容「复用还是生成」、定 craft 权重（两速系统） | `references/reuse_spectrum.md` |
+| 换肤/换世界观时守哪些科学底线（跨世界冻结不变量） | `references/science_invariants.md` |
+| 想看「同一套 skill 因论文不同而异形」的实证对照自测 | `references/self_test_two_papers.md` |
 
 ## 你复制进 deck 的 assets / 跑的 scripts
 

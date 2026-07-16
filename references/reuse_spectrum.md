@@ -1,7 +1,7 @@
 # reuse_spectrum — 复用速度发动机（每页主内容区一个档 · 两速系统的核心）
 
 > **何时读我**：装配某一页前，查这一页该走哪个复用档（怎么生产主内容骨架）+ craft 权重（世界观皮肤下多重手）。
-> **配套**：科学底线 `science_invariants.md`（恒载）｜世界观 recipe `worldviews/<world>.md`（皮肤怎么长）｜布局库 `layout_library/_index.md`（卡住时检索）。
+> **配套**：科学底线 `science_invariants.md`（恒载）｜世界观 recipe `worldviews/<world>.md`（皮肤怎么长）。
 > **核心命题**：一份论文汇报里，**结构化重复的部分高一致复用、创作性部分自由生成**——这是「论文汇报专用」的本质，不是通用 PPT。
 
 ---
