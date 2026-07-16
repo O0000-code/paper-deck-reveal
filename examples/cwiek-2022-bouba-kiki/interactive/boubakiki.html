@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bouba/kiki 任务 · 被试程序</title>
+<!-- ============================================================================
+     FAITHFUL 交互 —— Ćwiek et al. (2022) bouba/kiki 任务的被试程序还原。
+     基于 assets/interactive_template/faithful_choice.html（行为选择 faithful 模板），
+     按本篇范式做音频相位扩展：每 trial = 两形状在屏 + 播放伪词音频（bouba / kiki）
+     → 听后点选对应形状 → 选完即进下一 trial / 结束语。共 2 个 successive trials
+     （论文每人真的只做 2 trial），无练习、无注意力检查（Methods 未含）、无 viewing 相位。
+
+     根本视角（references/interactive_components.md §0）：这是被试当年真正用的程序本身，
+     纯第一人称、零旁白、零结果。被试屏上文字（指导语 / 提问 / 结束语）全部来自
+     _stimuli_boubakiki.js（file→file，HTML 不硬编码文件名与被试所见文本）。
+     「示意音频 / 示意形状 · 非原刺激」的诚实声明属于观众层（slide 小注），不进本程序。
+
+     - @import "../tokens.css": 颜色/字体单一真源。
+     - 选中 = 红色边框（var(--accent)），无悬浮 / 阴影 / 花哨过渡。
+     - speaker_sync.js + iframe_nav.js: 演讲者双屏同步 + 边界翻页。
+     ============================================================================ -->
+
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<script src="_stimuli_boubakiki.js"></script>  <!-- window.BOUBAKIKI_STIMULI (mode:"faithful")，主脚本之前加载 -->
+
+<style>
+  @import "../tokens.css";
+
+  :root{
+    --fs-hero:24px; --fs-title:20px; --fs-body:18px; --fs-label:13px; --fs-note:12px;
+    --s1:8px; --s2:16px; --s3:24px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; height:100%; }
+  body{ background:var(--bg); color:var(--ink); font-family:var(--font-text); font-size:16px;
+    letter-spacing:.005em; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    height:100%; overflow:hidden; }
+  i,em{ font-style:italic; }
+
+  .stage{ height:100%; display:flex; flex-direction:column; padding:22px 52px 18px; gap:18px; }
+
+  /* ── top step bar ── */
+  .topbar{ flex:0 0 auto; display:flex; align-items:center; justify-content:center; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .steps{ display:flex; align-items:center; }
+  .steps .stp{ display:flex; align-items:center; gap:9px; font-family:var(--font-cn); font-size:var(--fs-label); color:var(--ink-3); white-space:nowrap; transition:color .2s ease; }
+  .steps .stp .num{ width:21px; height:21px; flex:0 0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; border:1px solid var(--line-2); background:var(--bg); font-family:var(--font-latin); font-size:11.5px; font-weight:600; color:var(--ink-3); line-height:1; transition:background .2s ease, border-color .2s ease, color .2s ease; }
+  .steps .stp.on{ color:var(--ink); } .steps .stp.on .num{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .steps .stp.done .num{ background:var(--ink); border-color:var(--ink); color:#fff; }
+  .steps .sep{ width:16px; height:1px; background:var(--line-2); margin:0 9px; flex:0 0 auto; transition:background .2s ease; }
+  .steps .sep.done{ background:var(--ink-3); }
+
+  /* ── body: stacked scenes (clean opacity fade only — no transform) ── */
+  .body{ flex:1 1 auto; min-height:0; position:relative; }
+  .scene{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; opacity:0; pointer-events:none; transition:opacity .18s ease; }
+  .scene.on{ opacity:1; pointer-events:auto; }
+
+  /* ── 指导语（被试屏上所读，原任务语言） ── */
+  .instructions{ gap:20px; }
+  .insline{ font-family:var(--font-text); font-size:var(--fs-hero); line-height:1.7; color:var(--ink); text-align:center; max-width:38em; }
+
+  /* ── trial: 每 trial 的提问（被试屏上所见原句） ── */
+  .prompt{ font-family:var(--font-latin); font-size:var(--fs-title); color:var(--ink); text-align:center; }
+
+  /* ── trial: two shapes, choose one ── */
+  .pair{ display:flex; gap:44px; align-items:center; justify-content:center; }
+  .choice{ position:relative; cursor:pointer; border:2px solid var(--line-2); border-radius:12px; overflow:hidden; background:var(--bg); transition:border-color .15s ease; }
+  .choice:hover, .choice:focus-visible{ border-color:var(--accent); outline:none; }
+  .choice.sel{ border-color:var(--accent); }
+  .choice img{ display:block; width:236px; height:236px; padding:26px; }
+
+  /* replay（音频重播；autoplay 被浏览器策略拦时兼作首播） */
+  .replay{ appearance:none; cursor:pointer; background:var(--bg); border:1px solid var(--line-2); border-radius:999px; font-family:var(--font-latin); font-size:13px; color:var(--ink-2); padding:8px 18px; display:inline-flex; align-items:center; gap:.55em; line-height:1; transition:border-color .15s ease, color .15s ease; }
+  .replay:hover{ border-color:var(--accent); color:var(--accent-deep); }
+  .replay svg{ display:block; }
+
+  /* end screen */
+  .endline{ font-family:var(--font-display); font-size:30px; color:var(--ink); letter-spacing:.005em; }
+
+  /* progress (minimal, participant-plausible) */
+  .progress{ font-family:var(--font-latin); font-size:var(--fs-note); color:var(--ink-3); font-variant-numeric:tabular-nums; letter-spacing:.06em; }
+
+  /* ── bottom nav ── */
+  .foot{ flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:18px; padding-top:2px; }
+  .nav{ appearance:none; cursor:pointer; background:var(--bg); border:1px solid var(--line-2); border-radius:999px; font-family:var(--font-cn); font-size:14.5px; color:var(--ink-2); padding:11px 24px; display:inline-flex; align-items:center; gap:.5em; line-height:1; transition:border-color .15s ease, color .15s ease; }
+  .nav:hover:not([disabled]){ border-color:var(--accent); color:var(--accent-deep); }
+  .nav[disabled]{ opacity:.34; cursor:default; }
+  .nav .ar{ font-family:var(--font-latin); font-size:16px; }
+  .nav.next{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .nav.next:hover:not([disabled]){ background:var(--accent-deep); color:#fff; }
+  .nav.next[disabled]{ background:var(--bg); border-color:var(--line-2); color:var(--ink-3); }
+  .midhint{ flex:1 1 auto; display:flex; align-items:center; justify-content:center; gap:18px; }
+  .hint{ font-family:var(--font-cn); font-size:var(--fs-note); color:var(--ink-3); text-align:center; }
+  .hint b{ color:var(--accent); font-weight:600; }
+
+  .nav:focus-visible, .replay:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  @media (prefers-reduced-motion: reduce){ *,*::before,*::after{ transition-duration:.001ms!important; } }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="topbar"><div class="steps" id="steps" aria-label="实验流程步骤"></div></div>
+    <div class="body" id="host"></div>
+    <div class="foot">
+      <button class="nav prev" id="btnPrev"><span class="ar">←</span>上一步</button>
+      <div class="midhint"><div class="hint" id="hint"></div></div>
+      <button class="nav next" id="btnNext">下一步<span class="ar">→</span></button>
+    </div>
+  </div>
+
+<script src="../assets/interactive_template/speaker_sync.js"></script>
+<script src="../assets/interactive_template/iframe_nav.js"></script>
+<script>
+(function(){
+  "use strict";
+  /* ============================================================================
+     FAITHFUL driver — three steps, the participant's actual program:
+       0 指导语   on-screen instruction, exactly as read (first-person, operational only)
+       1 任务     2 successive trials: shapes on screen + the word plays → choose a shape
+       2 结束语   the end screen
+     No labels, no captions, no meta, no results. Selection = a red border, nothing fancy.
+     Audio phase: the trial's word plays on (local) trial entry; a replay button covers
+     both replay and the browser-autoplay-blocked first play. Remote (synced) windows
+     never autoplay — the driving window is the sound source.
+     ============================================================================ */
+  var DATA  = window.DECK_STIMULI || {};
+  var META  = DATA.meta || {};
+  var INSTR = DATA.instructions || [];
+  var TRIALS= DATA.trials || [];
+  var PROMPT= DATA.trialPrompt || "";
+  var REPLAY_LABEL = DATA.replayLabel || "Play the sound";
+  var END   = DATA.endText || "Thank you for your participation.";
+  var REAL_TOTAL = DATA.realTotal || TRIALS.length;
+  var DECK_ID = META.deck || "deck";
+  var MODE    = META.mode || "faithful";
+  var SYNC_ID = META.syncId || "faithful";
+  var CHANNEL = META.channel || (DECK_ID + "-sync");
+
+  /* CONTRACT for render_qa.mjs: mode "faithful" → "never show results" guard; syncChannel names BC. */
+  document.body.dataset.mode = MODE;
+  document.body.dataset.syncChannel = CHANNEL;
+
+  /* ---- state ---- */
+  var STEPS = ["指导语","任务","结束语"];
+  var step = 0;
+  var trialIdx = 0;
+  var picks = [];            // [{side}] the participant's choice per trial (program state only; never a result)
+  var advancing = false;     // brief red-border beat between choose and advance
+  var applyingRemote = false;// true while applying a synced state — no autoplay then
+  var lastAutoTrial = -1;    // which trial already autoplayed (avoid replay on same-trial re-render)
+
+  var elSteps=document.getElementById("steps"), elHost=document.getElementById("host");
+  var elPrev=document.getElementById("btnPrev"), elNext=document.getElementById("btnNext");
+  var elHint=document.getElementById("hint");
+  function el(t,c){ var e=document.createElement(t); if(c) e.className=c; return e; }
+
+  function buildSteps(){ elSteps.innerHTML="";
+    STEPS.forEach(function(name,i){ if(i>0) elSteps.appendChild(el("span","sep"));
+      var st=el("span","stp"); var num=el("span","num"); num.textContent=i+1; var lb=el("span"); lb.textContent=name; st.appendChild(num); st.appendChild(lb); elSteps.appendChild(st); });
+  }
+  function paintSteps(){ var stps=elSteps.querySelectorAll(".stp"), seps=elSteps.querySelectorAll(".sep");
+    stps.forEach(function(s,i){ s.classList.toggle("on", i===step); s.classList.toggle("done", i<step); });
+    seps.forEach(function(s,i){ s.classList.toggle("done", i<step); });
+  }
+
+  /* ---- audio (paths live in the data file; the driving window is the sound source) ---- */
+  var player = null;
+  function playAudio(trial){
+    if(!trial || !trial.audio) return;
+    if(!player) player = new Audio();
+    try{
+      player.pause();
+      player.src = trial.audio;
+      player.currentTime = 0;
+      var p = player.play();
+      if(p && p.catch) p.catch(function(){ /* autoplay blocked → replay button covers first play */ });
+    }catch(e){ /* stay silent, stay usable */ }
+  }
+  function maybeAutoplay(){
+    if(step!==1 || applyingRemote) return;
+    if(trialIdx===lastAutoTrial) return;
+    lastAutoTrial = trialIdx;
+    playAudio(TRIALS[trialIdx]);
+  }
+
+  /* ---- clean shape card (no labels, no captions — just the shape the participant saw) ---- */
+  function shapeEl(opt){
+    var img=document.createElement("img"); img.src=(opt&&opt.src)||""; img.alt=""; return img;
+  }
+
+  /* ---- scene dispatch ---- */
+  function render(){
+    elHost.innerHTML="";
+    var scene;
+    if(step===0)      scene=sceneInstructions();
+    else if(step===1) scene=sceneTrial();
+    else              scene=sceneEnd();
+    elHost.appendChild(scene);
+    paintSteps(); refreshNav(); paintHint();
+    maybeAutoplay();
+  }
+  function sceneInstructions(){
+    var s=el("div","scene instructions on");
+    INSTR.forEach(function(line){ var p=el("div","insline"); p.innerHTML=line; s.appendChild(p); });
+    return s;
+  }
+  function sceneTrial(){
+    var t=TRIALS[trialIdx]||{};
+    var s=el("div","scene on");
+    if(PROMPT){ var q=el("div","prompt"); q.textContent=PROMPT; s.appendChild(q); }
+    var pair=el("div","pair");
+    ["a","b"].forEach(function(sideKey, i){
+      var opt=t[sideKey]||{};
+      var c=el("div","choice"); c.tabIndex=0; c.setAttribute("role","button");
+      c.setAttribute("aria-label","shape option "+(i+1));
+      if(picks[trialIdx] && picks[trialIdx].side===sideKey) c.classList.add("sel");
+      c.appendChild(shapeEl(opt));
+      c.addEventListener("click", function(){ choose(sideKey); });
+      c.addEventListener("keydown", function(ev){
+        if(ev.key==="Enter"||ev.key===" "||ev.key==="Spacebar"){ ev.preventDefault(); choose(sideKey); }
+      });
+      pair.appendChild(c);
+    });
+    s.appendChild(pair);
+    var rp=el("button","replay"); rp.type="button";
+    rp.innerHTML='<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1 L9 6 L1 11 Z" fill="currentColor"/></svg>'+REPLAY_LABEL;
+    rp.addEventListener("click", function(){ playAudio(t); });
+    s.appendChild(rp);
+    var pr=el("div","progress"); pr.textContent=(trialIdx+1)+" / "+REAL_TOTAL; s.appendChild(pr);
+    return s;
+  }
+  function sceneEnd(){
+    var s=el("div","scene on"); var e=el("div","endline"); e.textContent=END; s.appendChild(e); return s;
+  }
+
+  /* ---- choosing: red border → brief beat → next trial / end ---- */
+  function choose(side){
+    if(step!==1 || advancing) return;
+    picks[trialIdx]={ side:side };
+    render(); sync.broadcast();
+    advancing = true;
+    setTimeout(function(){
+      advancing = false;
+      if(trialIdx < TRIALS.length-1){ trialIdx++; render(); sync.broadcast(); }
+      else { goStep(2); }
+    }, 420);
+  }
+
+  /* ---- unified forward / back ---- */
+  function advance(){
+    if(advancing) return;
+    if(step===0){ goStep(1); return; }
+    if(step===1){
+      if(!picks[trialIdx]) return;                                  // must choose first
+      if(trialIdx < TRIALS.length-1){ trialIdx++; render(); sync.broadcast(); }
+      else { goStep(2); }
+      return;
+    }
+    // step 2 boundary handled by caller
+  }
+  function back(){
+    if(advancing) return;
+    if(step===1){
+      if(trialIdx>0){ trialIdx--; lastAutoTrial=-1; render(); sync.broadcast(); }
+      else { goStep(0); }
+      return;
+    }
+    if(step===2){ step=1; trialIdx=TRIALS.length-1; lastAutoTrial=-1; render(); sync.broadcast(); return; }
+    // step 0 boundary handled by caller
+  }
+  function goStep(s){ if(s<0||s>2) return; step=s; if(s!==1) lastAutoTrial=-1; render(); sync.broadcast(); }
+
+  /* ---- nav state ---- */
+  function refreshNav(){
+    elPrev.disabled=false;
+    elNext.disabled = (step===1 && !picks[trialIdx]);               // must choose first
+    elNext.innerHTML = (step===2) ? '完成<span class="ar">→</span>' : '下一步<span class="ar">→</span>';
+  }
+  function paintHint(){
+    var h="";
+    if(step===0) h='读完点「下一步」开始任务';
+    else if(step===1) h='听声音，<b>点选</b>一个形状作答';
+    elHint.innerHTML=h;
+  }
+
+  /* ---- dual-screen sync ---- */
+  var sync = initDeckSync({
+    id:SYNC_ID, channel:CHANNEL,
+    serialize:function(){ return { step:step, trialIdx:trialIdx, picks:picks }; },
+    apply:function(s){ if(!s) return;
+      applyingRemote = true;
+      try{
+        step=(typeof s.step==="number")?s.step:0;
+        trialIdx=s.trialIdx||0; picks=s.picks||[];
+        // synced windows never autoplay the state they RECEIVE (no echo, no policy error);
+        // a received non-trial state must not poison this window's own later trial entry.
+        lastAutoTrial = (step===1) ? trialIdx : -1;
+        render();
+      } finally { applyingRemote = false; }
+    }
+  });
+
+  /* ---- boundary nav + buttons ---- */
+  initBoundaryNav({
+    atStart:function(){ return step===0; },
+    atEnd:  function(){ return step===2; },
+    stepNext:function(){ advance(); },
+    stepPrev:function(){ back(); }
+  });
+  elNext.addEventListener("click", function(){ if(step===2) parent.postMessage({revealNav:'next'},'*'); else advance(); });
+  elPrev.addEventListener("click", function(){ if(step===0) parent.postMessage({revealNav:'prev'},'*'); else back(); });
+
+  buildSteps(); render();
+})();
+</script>
+</body>
+</html>
