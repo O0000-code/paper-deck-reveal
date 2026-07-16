@@ -200,9 +200,9 @@ find-replace.**
 Gate 3 checks whether the *statement* is right; gate 4 checks whether the *reference* is real —
 does the paper exist, do author/journal/year match. These are complementary; run both.
 
-**Do not reimplement verification.** The `academic-ref-check` skill owns it. **Load it via the
-`Skill` tool first** (it always loads — there is no "load failed"); loading is also what locates /
-installs it, so do not hardcode an absolute path. Then drive its HTTP entry point — its
+**Do not reimplement verification.** The `academic-ref-check` skill owns it. **If the skill is
+present in this environment, load it via the `Skill` tool first**; loading is also what locates
+it, so do not hardcode an absolute path. Then drive its HTTP entry point — its
 `scripts/verify_http.py` lives under the skill's own directory (resolve it from the loaded skill,
 e.g. discover it under `~/.claude/skills/academic-ref-check/` if present rather than assuming that
 path exists on every machine):
@@ -217,6 +217,12 @@ python3 "$(dirname "$(find ~/.claude/skills/academic-ref-check -name verify_http
 If `academic-ref-check` is not installed in this environment, **do not skip Gate 4** — fall back to
 MCP DOI lookup (`mcp__openalex__*` / `mcp__semantic-scholar__*` if present) or manual per-reference
 DOI verification. The gate is non-skippable; only the *tool* used to satisfy it is environment-dependent.
+
+**Where to get it:** `academic-ref-check` is distributed inside the author's
+`O0000-code/meta-analysis-skill` repository (under `skills/academic-ref-check/`), licensed
+**noncommercial** (PolyForm-Noncommercial-1.0.0 for code, CC-BY-NC-SA-4.0 for docs). It is
+deliberately **not bundled** into this repo — those terms are incompatible with this repo's
+license; clone it separately and mind the noncommercial restriction.
 
 - Output: `L11_ref_verify_report.md` (human, green/yellow/red/unverified) + `.json` (machine, with
   `title_sim` / `matched_by`).
@@ -240,14 +246,30 @@ slide ships if no one verifies. Pair this gate with the author-bio multi-source 
 
 ## Gate 5 — Figures
 
-Figure handling reuses the deck-craft `image_audit.md` precedent **in full** and extends it. Read
-`~/.claude/skills/deck-craft/references/image_audit.md` for the core (figure-number ≠ file-number,
-contact-sheet triage, correction-list + manifest, manifest-is-the-only-selection-source). The
-extensions below are this skill's paper-specific additions.
+Figure handling follows the image-audit method (origin: the deck-craft pptx pipeline's
+`image_audit.md` precedent — its core is inlined here in full; no external file needed) and
+extends it. **Core principle: figure number ≠ file number; filenames and original captions are
+not trustworthy.** The inlined core:
 
-**Core principle (precedent, restated because it is load-bearing): figure number ≠ file number;
-filenames and original captions are not trustworthy.** The only reliable caption is the one you
-write after looking at the picture.
+1. **Contact sheet first (batch triage).** `python3 scripts/contact_sheet.py --dir <images>
+   --out contact.png`, then *look* at it — every cell carries a red filename label so
+   file↔subject cannot be confused. Open key or ambiguous images at full resolution
+   (roughly a third of them).
+2. **Correction list + manifest, eyes-on.** For every candidate image record: original
+   caption → real main subject (what you actually see) → severity (subject-wrong: must not
+   be used as-is / caption-skewed: usable with corrected caption / minor-drift: tidy it) →
+   corrected caption + correct use. The only reliable caption is the one written after
+   looking at the picture.
+3. **The manifest is the ONLY selection source.** Build-time image assignment reads the
+   manifest — never filenames, never figure-number arithmetic (source files are routinely
+   reused across different "Figure N" captions, and captions routinely describe a minor
+   element in frame).
+4. **Discipline.** When two images share a name/concept, call out the distinction in the
+   manifest; never overstate what a low-resolution image shows (if a label isn't legible,
+   don't claim it). Caption tone: neutral on introduction pages (no critique); result /
+   diagnosis pages may name the finding.
+
+The extensions below are this skill's paper-specific additions.
 
 **Extension ① — content-hash files: build the file↔figure map by eyes, into a manifest.** A clean
 re-extraction often yields content-hashed names (`91a516….jpg`) from which the figure number is
@@ -268,8 +290,8 @@ none.)
 **Extension ③ — every figure gets a read-aid.** Dense paper figures (3–4-panel violin+scatter)
 cannot be read at a glance on a projector, so place a one-line read-aid that reads the figure *for*
 the audience: `<b>Fig.N</b>` + per-panel gloss + the key slope called out, e.g. "右：挪用×喜爱度
-散点，呈强正斜率 (*b* = .66)." Tone follows image_audit: neutral on intro pages, may name the
-finding on result pages. (The read-aid's *styling* — card class, size, position — is the design
+散点，呈强正斜率 (*b* = .66)." Tone follows the inlined image-audit core (point 4 above): neutral
+on intro pages, may name the finding on result pages. (The read-aid's *styling* — card class, size, position — is the design
 system's job; this gate owns its *content method*: per-panel gloss + key slope.)
 
 **Extension ④ — keep the raw extraction as provenance.** Keep the whole original `images/` folder

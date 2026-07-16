@@ -10,7 +10,7 @@
 
 ## 为什么需要它（不是 deck-craft 的复制）
 
-deck-craft 的 deck 是单层 PDF，`render_qa.py` 截图比对就够。本媒介是 **reveal 主放映 + iframe 交互 + speaker-view 三件套**，故障面多一个量级：iframe 里跑着独立 JS、双屏靠 BroadcastChannel 跨窗口同步、方向键焦点要在主窗口和 iframe 之间正确交接。这些只在**真实渲染**里才暴露——`visual-iteration` Rule 的硬要求：改完版面靠想象判断必漂移，必须 Playwright 渲染再判。
+deck-craft 的 deck 是单层 PDF，`render_qa.py` 截图比对就够。本媒介是 **reveal 主放映 + iframe 交互 + speaker-view 三件套**，故障面多一个量级：iframe 里跑着独立 JS、双屏靠 BroadcastChannel 跨窗口同步、方向键焦点要在主窗口和 iframe 之间正确交接。这些只在**真实渲染**里才暴露——硬要求：改完版面靠想象判断必漂移，必须 Playwright 渲染再判。
 
 人眼看不出的故障（DOM 溢出 2px、iframe 焦点被预览实例抢走、speaker view 里 bullet 塌成一行、某交互态泄漏了论文结果）正是 render-QA 要兜的底。
 

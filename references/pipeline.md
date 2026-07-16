@@ -35,7 +35,7 @@
    └──────────────────────────────────────────────────────┘
         ↓
    〔讲稿〕：先问用户 路径 A（AI 起草可改稿）or 路径 B（用户自写）   → speaker_notes_method.md
-        │  去 AI：写前 academic-voice-zh → 写后 humanizer-zh → check_notes_voice（两禁忌=0）
+        │  去 AI：（装有则）写前 academic-voice-zh → 写后 humanizer-zh；check_notes_voice 必跑（两禁忌=0）
         ↓
    〔file→note 装入〕：replace_notes_from_md（只机械替换，修笔误是装入前人工过，不进脚本 D-⑮）
         ↓
@@ -70,7 +70,7 @@
 
 ## 2. 装配映射：MD → `<section data-template>`（D-⑫，无 build 脚本）
 
-**为什么不用 build 脚本**：deck-craft 要 `deck_kit.py` 是因为 python-pptx 的产物**不可见**（二进制 XML，agent 改不动）。reveal 的产物**就是 HTML**——agent 直接写 `<section>` 更可见，利于 `visual-iteration`（改完肉眼+Playwright 就能看）。引入 `build.py` 反而加一层 MD→HTML 的间接，每次微调要回去改脚本再重跑，比直接编辑 HTML 慢且不透明。所以**装配 = `section_templates.html` 复制填充 + 下面这张判定表**，不写 build 脚本。
+**为什么不用 build 脚本**：pptx 类管线需要构建脚本（如 `deck_kit.py`），是因为 python-pptx 的产物**不可见**（二进制 XML，agent 改不动）。reveal 的产物**就是 HTML**——agent 直接写 `<section>` 更可见，改完真实渲染就能判（肉眼+Playwright）。引入 `build.py` 反而加一层 MD→HTML 的间接，每次微调要回去改脚本再重跑，比直接编辑 HTML 慢且不透明。所以**装配 = `section_templates.html` 复制填充 + 下面这张判定表**，不写 build 脚本。
 
 **装配落点**：从 `assets/deck_scaffold.html` 起骨架（head 已链 tokens/theme/fonts，body 已配 reveal init + notes 插件 + 焦点 patch + nav），MD 的每个 `---` = 一个 `<section>`，按下表选 `data-template` + 子版式从 `section_templates.html` 取骨架填入，标 🖱 的页注入 iframe（表末行）。**判定全在这张表——它把"MD 形态 → data-template"这条唯一需要判断的映射固化下来；HTML 怎么复制填充不赘述。**
 
@@ -152,7 +152,7 @@
 
 ## 5. 贯穿纪律（跨工序、每步都守）
 
-### 5.1 改前备份（G1 / backup-before-irreversible-rework）
+### 5.1 改前备份（G1）
 
 每次改成片**之前**，先 `cp index.html index.before-<change>.html` 备份，并把回滚命令记在手边（`cp index.before-<change>.html index.html`）。skill 是给用户对**新论文反复跑"审到精调"**的——迭代里一旦丢基线，"回滚"就退化成"凭记忆重写"，而记忆恰恰漏掉那些当初靠反馈挣来的细节。备份成本是一次原子拷贝，不备份的成本是 10 秒回滚 vs 一小时重建的差。**改动看着小也要备**——小改动备份零成本，改动比预期大时（正是需要备份时）已经来不及。案例 A 的构建期决策日志（内部记录·未随发布）里 `.before-{focusfix,notes,notes2,userscript,deslang,sync}.html` 一路备份就是这条的实践。
 
@@ -180,7 +180,7 @@
 
 **ground truth 校验（G4，信成片不信规划）**：审核以**渲染后的成片**为准。报告/规划说的页数、计数与成片不符，一律以成片为准——SadArt 规划说"6 分割页"、成片实际 4 个 `data-template="section"`，信成片那个。主 Agent 这一关专门抓"两个独立审核 Agent 共享的盲点"（都信了规划页数），是 cross-validation-critic 该兜的。
 
-### 5.4 macOS / zsh 渲染坑（G6，照搬 deck-craft）
+### 5.4 macOS / zsh 渲染坑（G6）
 
 `file://` 路径用绝对路径；macOS 自带无 `timeout` 命令（别在脚本里用）；空 glob 在 zsh 下会报错断链（拷文件前确认源存在）；Playwright 从 deck 目录或其父目录解析（`createRequire`），别假设全局装了 playwright。
 

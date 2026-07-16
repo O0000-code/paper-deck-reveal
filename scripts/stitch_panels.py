@@ -39,7 +39,7 @@ USAGE:
 After stitching: ALWAYS eyeball the result (Read the PNG) against the paper's original
 figure — panel order, axis sides, legend position. The stitch is mechanical; only your
 eyes confirm it reproduces the published layout. See references/paper_correctness.md
-Gate 5 and ~/.claude/skills/deck-craft/references/image_audit.md.
+Gate 5 (image-audit core inlined there).
 
 Requires: Pillow.
 """

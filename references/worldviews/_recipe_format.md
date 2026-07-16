@@ -6,7 +6,7 @@
 
 ## A 层 · YAML 机器契约
 - **`vibe`（压缩种子·最载荷）[craft]**：一段散文 + **一个具体现实物件**（"被研究者批注归档的现代研究手册"/"现代量化研究公报"/"现代文学杂志专题"）+ 点名字体角色 + 调色哲学 + mood。**拿不准任何决策回这段问"那个物件会怎么做"。必须现代、非复古、非黑底。**
-- `colors` [craft]：诗意/材料命名的**闭合小调色板**（含派生色）。守 `~/.claude/design/color-library/` 去饱和高级感 + **accent 取暖/中性、远离论文真图金/蓝/绿**（science A2）。
+- `colors` [craft]：诗意/材料命名的**闭合小调色板**（含派生色）。守去饱和高级感方法论（要点见 `science_invariants.md` 色彩底线） + **accent 取暖/中性、远离论文真图金/蓝/绿**（science A2）。
 - `color-aliases` [craft]：角色→值语义层（一致性强制器；别名指向极少 hex，物理上用不出第 N+1 色）。
 - `typography` [craft 值 / science 存在]：按角色命名的字阶（display/title/…/body/eyebrow/footer），**必含科学内容 token**（`stat-figure`/`stat-symbol-italic`/`table-cell-num`/`fig-caption`/`source-line`——存在冻结、字体字号随世界）。1280×720 尺度；守投影下限。
 - `fonts` [craft]：display+text+utilitarian(常 mono) 三角色；distinctive、**非 Inter/Arial**；**全部本地 woff2 入 `assets/worldviews/fonts/`（零 CDN，science E15）**。

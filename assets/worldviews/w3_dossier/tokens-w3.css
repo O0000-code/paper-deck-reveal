@@ -32,7 +32,7 @@
 @font-face{font-family:"IBM Plex Mono";font-style:italic;font-weight:400;font-display:swap;src:url("../fonts/IBMPlexMono-Italic-400.woff2") format("woff2")}
 
 :root{
-  /* ────────────── 调色板（闭合 · 材料/角色命名 · 守 color-library 去饱和高级感）──────────────
+  /* ────────────── 调色板（闭合 · 材料/角色命名 · 守去饱和高级感，见 references/science_invariants.md 色彩底线）──────────────
      地基永远净纸 + 近黑 + 中性灰阶（~90% 面积）；酒红是「批注/学术警示」视觉修辞，非泛用强调；
      冷灰蓝只做「档案结构线」（克制）。accent 取暖/中性，远离论文真图数据色（金/蓝/绿，science A2）。 */
   --paper:    #FAF9F6;   /* 现代净纸地基（比暖纸更冷净、更现代） */
