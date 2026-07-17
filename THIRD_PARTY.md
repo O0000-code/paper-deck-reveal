@@ -9,12 +9,15 @@ Every component below is vendored (committed to this repository) and
 therefore redistributed; each entry keeps its original license text
 alongside the bundled files.
 
-The table covers the **skill bundle**. The demo deck under
-`examples/cwiek-2022-bouba-kiki/` additionally redistributes the figures of a
-CC-BY 4.0 research article; that material is accounted for separately, with
-full attribution, in
-[`examples/cwiek-2022-bouba-kiki/CREDITS.md`](examples/cwiek-2022-bouba-kiki/CREDITS.md)
-(mirrored at [`docs/CREDITS.md`](docs/CREDITS.md) for the published demo).
+The table covers the **skill bundle** — the files a `npx skills add` or a copy into
+`~/.claude/skills/` actually installs. Nothing else in the bundle carries third-party material.
+
+The repository additionally ships a demo deck (`examples/cwiek-2022-bouba-kiki/`, published at
+`docs/`) which redistributes the figures of a CC-BY 4.0 research article. That material is
+**not part of the skill bundle** — `.skillignore` keeps both directories out of it — and is
+accounted for separately, with full attribution, in the deck's own `CREDITS.md`. If you are
+reading this inside an installed skill, those paths are in the repository, not next to you:
+<https://github.com/O0000-code/paper-deck-reveal>.
 
 ---
 

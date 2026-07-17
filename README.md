@@ -92,10 +92,13 @@ Clone into your agent's Skills directory. The target path varies by agent — pi
 
 ```bash
 # Pick ONE target directory, depending on your agent:
-#   ~/.agents/skills/paper-deck-reveal   # cross-agent convention (Goose, Roo, etc.)
-#   ~/.claude/skills/paper-deck-reveal   # Claude Code
-#   ~/.codex/skills/paper-deck-reveal    # Codex CLI (earlier path, still in the wild)
-#   ./.claude/skills/paper-deck-reveal   # project-local (Cursor, etc.)
+#   ~/.claude/skills/paper-deck-reveal        # Claude Code
+#   ~/.codex/skills/paper-deck-reveal         # Codex CLI
+#   ~/.cursor/skills/paper-deck-reveal        # Cursor
+#   ~/.config/goose/skills/paper-deck-reveal  # Goose
+#   ~/.roo/skills/paper-deck-reveal           # Roo Code
+#   ./.claude/skills/paper-deck-reveal        # project-local (Claude Code)
+# Other agents: `npx skills add` below knows each one's path — or check your agent's docs.
 
 git clone https://github.com/O0000-code/paper-deck-reveal.git \
   ~/.claude/skills/paper-deck-reveal   # change to your chosen path

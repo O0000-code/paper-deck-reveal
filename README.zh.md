@@ -92,10 +92,13 @@ clone 到你 Agent 的 Skills 目录。具体路径因 Agent 而异——选你�
 
 ```bash
 # 选 ONE 个目标目录，根据你的 Agent：
-#   ~/.agents/skills/paper-deck-reveal   # 跨 Agent 约定（Goose、Roo 等）
-#   ~/.claude/skills/paper-deck-reveal   # Claude Code
-#   ~/.codex/skills/paper-deck-reveal    # Codex CLI（早期路径，仍在野外流通）
-#   ./.claude/skills/paper-deck-reveal   # 项目级（Cursor 等）
+#   ~/.claude/skills/paper-deck-reveal        # Claude Code
+#   ~/.codex/skills/paper-deck-reveal         # Codex CLI
+#   ~/.cursor/skills/paper-deck-reveal        # Cursor
+#   ~/.config/goose/skills/paper-deck-reveal  # Goose
+#   ~/.roo/skills/paper-deck-reveal           # Roo Code
+#   ./.claude/skills/paper-deck-reveal        # 项目级（Claude Code）
+# 其他 Agent：下面的 `npx skills add` 知道各家路径——或查你的 Agent 文档。
 
 git clone https://github.com/O0000-code/paper-deck-reveal.git \
   ~/.claude/skills/paper-deck-reveal   # 改成你选的路径
