@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    /* 根因修复：把 ResizeObserver 回调推迟到下一帧，消除 reveal.js 缩放时的同步重排竞态
+       （良性「ResizeObserver loop completed…」告警的来源）；并兜底过滤这一条告警，
+       其余错误照常抛出。本脚本必须在 reveal.js 之前执行。 */
+    (function () {
+      function isRO(m){ return typeof m === 'string' && m.indexOf('ResizeObserver loop') !== -1; }
+      var RO = window.ResizeObserver;
+      if (RO) {
+        window.ResizeObserver = function (cb) {
+          return new RO(function (entries, observer) {
+            window.requestAnimationFrame(function () { try { cb(entries, observer); } catch (e) {} });
+          });
+        };
+        window.ResizeObserver.prototype = RO.prototype;
+      }
+      window.addEventListener('error', function (e) {
+        if (e && isRO(e.message)) { e.stopImmediatePropagation(); e.preventDefault(); }
+      }, true);
+      ['error','warn'].forEach(function (m) {
+        var orig = console[m] ? console[m].bind(console) : null;
+        if (!orig) return;
+        console[m] = function () {
+          var a0 = arguments[0];
+          if (isRO(typeof a0 === 'string' ? a0 : (a0 && a0.message))) return;
+          return orig.apply(null, arguments);
+        };
+      });
+    })();
+  </script>
+  <title>The bouba/kiki effect is robust across cultures and writing systems · 文献精读</title>
+
+  <!-- ★ 离线放映：reveal 与字体全部本地（零 CDN）。下行顺序经渲染验证，勿调换。
+       reset → reveal → fonts → theme（theme.css 内部 @import "tokens.css"）。 -->
+  <link rel="stylesheet" href="reveal/dist/reset.css">
+  <link rel="stylesheet" href="reveal/dist/reveal.css">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <div class="reveal" data-deck-id="cwiek-2022-bouba-kiki">
+    <div class="slides">
+
+      <!-- ══════════════════════ 封面（反转钩子 · signature）══════════════════════ -->
+      <section class="cover cover-hook" data-template="cover" data-edit-id="e-s01-slide-1">
+        <div class="kicker" data-edit-id="e-s01-kicker-1">组会文献精读 · 心理语言学</div>
+        <p class="hook-q" data-edit-id="e-s01-hookq-1">声音，会自带形状吗？</p>
+        <h1 data-edit-id="e-s01-h1-1"><span class="en">The bouba/kiki effect is robust across cultures and writing systems</span></h1>
+        <p class="subtitle" data-edit-id="e-s01-subtitle-1">一个 1929 年发现、长期被疑为「识字副产品」的效应，在 25 种语言、10 种文字系统上迄今规模最大的检验</p>
+        <div class="meta">
+          <div class="cite" data-edit-id="e-s01-cite-1">Ćwiek et al. (2022), <em>Phil. Trans. R. Soc. B</em>, 377(1841), 20200390</div>
+          <div class="who" data-edit-id="e-s01-who-1">汇报人：〔汇报人〕　｜　组会文献精读</div>
+        </div>
+        <aside class="notes"><ul><li>好，今天带大家读的这篇发在 2022 年《皇家学会哲学汇刊 B》上，讲的是一个很老的现象，声音到底会不会自带形状。</li><li>先别急着往下翻，大家可以自己感受一下：屏幕上这两个形状，一个念 bouba，一个念 kiki，多数人心里其实已经有答案了。</li><li>这篇有意思的地方在于，这个答案从 1929 年就被人发现，可将近一个世纪里，大家一直怀疑它会不会只是识字带来的错觉。这篇论文想把这个悬念了结掉。先放在这，讲到结果那章我们再回来看。</li></ul></aside>
+      </section>
+
+      <!-- ══════════════════════ 论文元数据（信息行）══════════════════════ -->
+      <section class="content" data-template="content" data-edit-id="e-s02-slide-1">
+        <h2 data-edit-id="e-s02-h2-1">论文元数据</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="info-list compact">
+            <div class="row"><div class="k" data-edit-id="e-s02-k-1">期刊</div><div class="v" data-edit-id="e-s02-v-1"><em>Philosophical Transactions of the Royal Society B: Biological Sciences</em>（Phil Trans B）<span class="ln sub">专题刊 “Voice modulation: from origin and mechanism to social impact (Part II)” 之一</span></div></div>
+            <div class="row"><div class="k" data-edit-id="e-s02-k-2">卷期</div><div class="v" data-edit-id="e-s02-v-2">377(1841), 20200390<span class="sub"> · elocation-id，无传统页码</span></div></div>
+            <div class="row"><div class="k" data-edit-id="e-s02-k-3">发表</div><div class="v" data-edit-id="e-s02-v-3">在线 2021-11-15，刊期 2022-01-03<span class="sub"> · 文献口径引作 2022</span></div></div>
+            <div class="row"><div class="k" data-edit-id="e-s02-k-4">开放数据</div><div class="v" data-edit-id="e-s02-v-4">全部数据与代码见 OSF <span class="sub">https://osf.io/w7crs</span></div></div>
+            <div class="row"><div class="k" data-edit-id="e-s02-k-5">方法规范</div><div class="v" data-edit-id="e-s02-v-5">经 German Linguistic Society 伦理委员会 + Leibniz-ZAS 数据保护官批准；<strong>无预注册</strong>、<span class="nb">无功效分析报告</span></div></div>
+            <div class="row"><div class="k" data-edit-id="e-s02-k-6">研究取向</div><div class="v" data-edit-id="e-s02-v-6">语言类型学的混合效应贝叶斯建模；以文字系统的自然变异为「自然实验」，检验正字法对效应的影响</div></div>
+          </div>
+          <div class="footnote-line" data-edit-id="e-s02-footnoteline-1">图与素材许可：论文原图 © the authors，随 CC-BY 4.0；Fig 1 形状原创重绘、原形状改编自 Bremner et al. (2013)；交互音频为自制示意替身。</div>
+        </div>
+        <aside class="notes"><ul><li>先花半分钟看发表信息。期刊是 Phil Trans B，这一期是嗓音调制的专题。放进这个专题是有讲究的，说明作者把它当成一个语言演化的问题来做，而不只是一个知觉上的小趣闻。</li><li>数据和代码都在 OSF 上公开。这篇没有做预注册，也没有报告功效分析，这点我在片子上如实标了出来。</li></ul></aside>
+      </section>
+
+      <!-- ══════════════════════ 作者与研究团队（表格）══════════════════════ -->
+      <section class="content table-slide authors-slide" data-template="table" data-edit-id="e-s03-slide-1">
+        <h2 data-edit-id="e-s03-h2-1">作者与研究团队</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <p class="sub-lede" data-edit-id="e-s03-sublede-1">22 位作者、19 个研究机构、13 个国家——大团队本身即研究「跨语言协作」性质的写照。本文<strong>无并列一作</strong>：Ćwiek 为第一作者兼通讯，Winter 为资深作者。</p>
+          <table data-edit-id="e-s03-table-1">
+            <thead>
+              <tr><th style="width:26%" data-edit-id="e-s03-cell-1">角色</th><th style="width:36%" data-edit-id="e-s03-cell-2">作者</th><th style="width:38%" data-edit-id="e-s03-cell-3">机构</th></tr>
+            </thead>
+            <tbody>
+              <tr class="hl"><td data-edit-id="e-s03-cell-4"><strong>第一作者 · 通讯</strong></td><td data-edit-id="e-s03-cell-5">Aleksandra Ćwiek</td><td data-edit-id="e-s03-cell-6">Leibniz-ZAS｜柏林洪堡大学</td></tr>
+              <tr><td data-edit-id="e-s03-cell-7"><strong>资深作者 · 统计主笔</strong></td><td data-edit-id="e-s03-cell-8">Bodo Winter</td><td data-edit-id="e-s03-cell-9">伯明翰大学</td></tr>
+              <tr><td data-edit-id="e-s03-cell-10"><strong>核心构思与写作</strong></td><td data-edit-id="e-s03-cell-11">Susanne Fuchs｜Marcus Perlman</td><td data-edit-id="e-s03-cell-12">Leibniz-ZAS｜伯明翰大学</td></tr>
+              <tr><td data-edit-id="e-s03-cell-13"><strong>在线调查平台（Percy）</strong></td><td data-edit-id="e-s03-cell-14">Christoph Draxler</td><td data-edit-id="e-s03-cell-15">慕尼黑大学（LMU）语音所</td></tr>
+              <tr><td data-edit-id="e-s03-cell-16"><strong>17 位语言合作者</strong></td><td data-edit-id="e-s03-cell-17">Asu · Dediu · Hiovain · Kawahara · Koutalidis · Krifka · Lippus · Lupyan · Oh · Paul · Petrone · Ridouane · Reiter · Schümchen · Szalontai · Ünal-Logacev · Zeller</td><td data-edit-id="e-s03-cell-18">翻译并向各语言母语者分发问卷</td></tr>
+            </tbody>
+          </table>
+          <div class="footnote-line" data-edit-id="e-s03-footnoteline-1">表中角色划分依据论文 Author contributions 段。</div>
+        </div>
+        <aside class="notes"><ul><li>这个作者列表本身就是研究的一部分，22 个人、19 家机构、13 个国家。想在 25 种语言上收数据，绕不开各语言的母语者帮忙翻译和分发问卷，所以这么大的团队是任务逼出来的。</li><li>分工上记住两个人就够了：Ćwiek 是第一作者兼通讯，负责构思和统筹；Winter 排在最后，是资深作者，初稿和统计主要是他做的。中间那一长串合作者，主要贡献是各自语言的问卷。</li><li>名字我就不一个个念了，大家看表就行。</li></ul></aside>
+      </section>
+
+      <!-- ══════════════════════ 汇报导览（目录）══════════════════════ -->
+      <section class="content" data-template="content" data-edit-id="e-s04-slide-1">
+        <h2 data-edit-id="e-s04-h2-1">汇报导览</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="agenda agenda-tall agenda-bands">
+            <div class="item" data-edit-id="e-s04-item-1"><span class="no">I</span><span class="ttl">研究背景与理论定位</span><span class="note">现象 · 理论意义 · 研究空白 · 研究问题 · 核心概念</span></div>
+            <div class="item" data-edit-id="e-s04-item-2"><span class="no">II</span><span class="ttl">研究方法</span><span class="note">被试 · 实验设计与流程 · 交互演示 · 分析策略</span></div>
+            <div class="item" data-edit-id="e-s04-item-3"><span class="no">III</span><span class="ttl">研究结果</span><span class="note">总体效应 · 逐语言 · 正字法 · 不对称</span></div>
+            <div class="item" data-edit-id="e-s04-item-4"><span class="no">IV</span><span class="ttl">讨论与结论</span><span class="note">机制推测 · 语言起源意义 · 局限与例外 · 要点小结</span></div>
+          </div>
+        </div>
+        <aside class="notes"><ul><li>汇报分四块走。先讲背景，这个现象是什么、为什么值得做；然后是方法，中间会有一个小的交互演示，让大家站在被试的角度试一下；再看结果；最后讨论和小结。</li><li>结果那部分是重点，我会讲得细一些，前面背景过得快一点。</li></ul></aside>
+      </section>
+
+      <!-- ══════════════════════ Ⅰ 研究背景与理论定位 ══════════════════════ -->
+      <section class="section-divider" data-template="section" data-edit-id="e-s05-slide-1">
+        <div class="sec-lockup">
+          <span class="sec-num">I</span>
+          <h2 data-edit-id="e-s05-h2-1">研究背景与理论定位</h2>
+        </div>
+        <hr class="sec-rule">
+        <p class="sec-sub" data-edit-id="e-s05-secsub-1">现象 · 理论意义 · 研究空白 · 研究问题 · 核心概念</p>
+        <aside class="notes"><ul><li>先进第一部分，把这个现象和它的理论位置交代清楚。</li></ul></aside>
+      </section>
+
+      <!-- 现象 · bouba/kiki 效应 -->
+      <section class="content" data-template="content" data-edit-id="e-s06-slide-1">
+        <h2 data-edit-id="e-s06-h2-1">现象 · bouba/kiki 效应</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="bk-demo">
+            <div class="bk-shapes">
+              <p class="bk-q" data-edit-id="e-s06-bkq-1">下面两个形状，一个叫 <strong>bouba</strong>，一个叫 <strong>kiki</strong>——哪个是哪个？</p>
+              <div class="bk-pair">
+                <svg viewBox="0 0 200 200" role="img" aria-label="圆润形状替身"><path d="M111.2,8.7 C132.2,8.4 128.5,32.0 144.1,45.6 C159.7,59.2 170.0,49.0 176.7,65.8 C183.4,82.6 178.8,88.6 172.2,116.1 C165.6,143.7 166.8,169.3 148.9,181.4 C131.1,193.5 117.7,168.9 97.2,166.9 C76.7,164.9 78.8,184.9 62.8,173.1 C46.8,161.2 40.6,142.4 30.1,117.2 C19.5,91.9 12.2,83.8 18.4,67.0 C24.6,50.3 33.9,60.7 56.0,46.8 C78.1,32.9 90.3,9.0 111.2,8.7 Z"/></svg>
+                <svg viewBox="0 0 200 200" role="img" aria-label="尖刺形状替身"><path d="M100.0,5.0 L111.2,72.2 L157.0,41.0 L129.7,83.5 L187.7,79.8 L127.5,105.3 L163.9,144.7 L119.9,126.4 L136.0,189.0 L99.5,129.0 L68.7,173.6 L78.0,127.2 L27.0,149.2 L70.8,106.7 L25.7,84.2 L72.3,84.0 L39.6,30.6 L90.4,70.5 Z"/></svg>
+              </div>
+              <div class="bk-note" data-edit-id="e-s06-bknote-1">示意 · 非原图（原形状改编自 Bremner et al. 2013）</div>
+            </div>
+            <div class="bk-text">
+              <div class="bk-pt" data-edit-id="e-s06-bkpt-1"><span class="bk-h">效应</span>绝大多数人会把 <strong>bouba</strong> 配给圆润形状、<strong>kiki</strong> 配给尖刺形状。这种跨越听觉与视觉的稳定匹配，即 <span class="warm">bouba/kiki 效应</span>（bouba/kiki effect）。</div>
+              <div class="bk-pt" data-edit-id="e-s06-bkpt-2"><span class="bk-h">历史</span>Köhler（1929，<em>Gestalt Psychology</em>）最早以 <em>baluba</em> / <em>takete</em> 发现，后改为 <em>maluma</em> / <em>takete</em>；Ramachandran &amp; Hubbard（2001）改用 <em>bouba</em> / <em>kiki</em> 使其广为人知。</div>
+              <div class="bk-pt" data-edit-id="e-s06-bkpt-3"><span class="bk-h">为何反直觉</span>如果词的读音真的「自带」形状，那么语言符号就并非全然任意——这触动了语言学一个长期的基本假设。</div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes"><ul><li>这一页把现象本身讲明白。绝大多数人会把 bouba 配给圆的、kiki 配给尖的，几乎不用想。这种跨着听觉和视觉的稳定匹配，就是所谓的 bouba/kiki 效应。</li><li>历史比大家想的要早。1929 年 Köhler 就用另一对词发现了它，后来 Ramachandran 和 Hubbard 在 2001 年换成 bouba、kiki 这对词，这个说法才广为人知。</li><li>为什么说它反直觉？语言学有个很基础的假设，说词的读音和它的意思之间没有必然联系。可如果读音真能自带形状，这个假设就出现了裂缝。这也是这篇能上升到语言起源层面的原因。</li></ul></aside>
+      </section>
+
+      <!-- 理论定位 · 任意性与象似性 -->
+      <section class="content" data-template="content" data-edit-id="e-s07-slide-1">
+        <h2 data-edit-id="e-s07-h2-1">理论定位 · 任意性与象似性</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="contrast-panel">
+            <div class="compare">
+              <div class="c-lead">
+                <div class="ctag" data-edit-id="e-s07-ctag-1">主流假设</div>
+                <h4 data-edit-id="e-s07-h4-1">任意性（arbitrariness）</h4>
+                <p data-edit-id="e-s07-p-1">语言符号的形式与意义之间没有必然联系——英语 <em>tree</em>、德语 <em>Baum</em>、汉语「树」指同一事物却形态各异，说明形义配对多属约定俗成。</p>
+              </div>
+              <div class="c-focus">
+                <div class="ctag" data-edit-id="e-s07-ctag-2">反例</div>
+                <h4 data-edit-id="e-s07-h4-2">象似性（iconicity）</h4>
+                <p data-edit-id="e-s07-p-2">形式与意义相似的情形。长期以来象似性被认为局限于拟声词（如 <em>bang</em>、<em>peep</em>）；近年研究显示它其实广泛存在于基本词汇（大小、颜色、形状等）。</p>
+              </div>
+            </div>
+            <div class="callout" data-edit-id="e-s07-callout-1"><span class="lbl">定位</span>bouba/kiki 是 <span class="warm">跨模态对应（crossmodal correspondence）</span>——不同感官通道之间稳定匹配——在言语中的典型例子，把象似性从「听觉拟声」延伸到形状这类非听觉语义。若这种声音—形状对应跨文化普遍存在，象似性就可能在口语起源中扮演过角色（对峙「手势优先 gesture-first」的语言起源假说）——这正是本文发表于语言演化专题刊的原因。</div>
+          </div>
+        </div>
+        <aside class="notes"><ul><li>这一页把刚才那个裂缝讲透。主流假设叫任意性，意思是同一样东西，英语德语汉语说出来完全不同，说明形式和意义大体是约定俗成的。</li><li>跟它对着的是象似性，就是形式和意义有相似之处。过去大家觉得象似性顶多在拟声词里出现，这些年发现它在基本词汇里其实相当普遍。</li><li>bouba/kiki 是象似性里一个特别典型的例子，它把这种对应从听起来像扩展到了听起来像某个形状。这里还有一层：如果这种声音和形状的对应真的跨文化普遍，那它就有可能在口语起源里起过作用，这正好和手势优先那一派的语言起源假说对着干。</li></ul></aside>
+      </section>
+
+      <!-- 研究空白 · 正字法混淆假说 -->
+      <section class="content fill-y" data-template="content" data-edit-id="e-s08-slide-1">
+        <h2 data-edit-id="e-s08-h2-1">研究空白 · 正字法混淆假说</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="hyp-definition">
+            <div class="rq-kicker" data-edit-id="e-s08-rqkicker-1">一个长期存在的疑点</div>
+            <p data-edit-id="e-s08-p-1">bouba/kiki 效应会不会只是<strong>识字的副产品</strong>？<span class="warm">正字法混淆假说（orthographic confound）</span>：Roman 字母里，<em>kiki</em> 的字形〈k, i〉本就比 <em>bouba</em> 的〈b, o, u, a〉更尖锐——识字者可能按字母的字形匹配，而非按声音。</p>
+          </div>
+          <div class="compare">
+            <div class="c-lead">
+              <div class="ctag" data-edit-id="e-s08-ctag-1">支持混淆</div>
+              <h4 data-edit-id="e-s08-h4-1">字形尖锐度是主导来源</h4>
+              <p data-edit-id="e-s08-p-2">Cuskley et al.（2017）发现对识字英语者而言，字形尖锐度主导效应；Turoman &amp; Styles（2017）发现被试能凭 56 种文字的字母猜出所代表的音，远超随机。</p>
+            </div>
+            <div class="c-focus">
+              <div class="ctag" data-edit-id="e-s08-ctag-2">反对混淆</div>
+              <h4 data-edit-id="e-s08-h4-2">不识字者同样显示效应</h4>
+              <p data-edit-id="e-s08-p-3">先天盲人靠触摸也显示效应（Bottini et al., 2019）；部分前识字儿童显示效应（Maurer et al., 2006 等）；非识字文化（如纳米比亚 Himba 语者）同样显示效应（Bremner et al., 2013）。</p>
+            </div>
+          </div>
+          <div class="footnote-line" data-edit-id="e-s08-footnoteline-1">跨文化证据仍零散：既有 meta 分析只覆盖 6 种语言，且各研究条件不一，难以在统一标准下比较。<span class="em-red">本文要补的空白</span>：在同一套实验条件下、用尽可能多样的语言与文字系统，检验效应是否稳健、是否被正字法驱动。</div>
+        </div>
+        <aside class="notes"><ul><li>到这就要讲这篇真正要回答的疑点了。有人会说，bouba/kiki 会不会只是识字的副产品？因为在罗马字母里，kiki 的字形本来就比 bouba 尖，认字的人可能是照着字形在选，跟声音没关系。这个假说叫正字法混淆。</li><li>两边都有证据。支持这一说的，发现字形尖锐度确实能主导识字者的选择；反对的一边更有意思，先天的盲人靠摸也有这个效应，一些还不识字的小孩、甚至完全不用文字的文化里，效应照样出现。</li><li>问题是，过去这些跨文化证据太零散，一个 meta 分析也就覆盖六种语言，各家条件还不一样，没法放在一把尺子上比。这篇要补的就是这个空白，用尽可能多的语言和文字系统，在同一套条件下重新检验一遍。</li></ul></aside>
+      </section>
+
+      <!-- 研究问题与预期 -->
+      <section class="content" data-template="content" data-edit-id="e-s09-slide-1">
+        <h2 data-edit-id="e-s09-h2-1">研究问题与预期</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="rq-question">
+            <div class="rq-kicker" data-edit-id="e-s09-rqkicker-1">研究问题</div>
+            <p data-edit-id="e-s09-p-1">bouba/kiki 效应在跨越众多语言与文字系统时是否稳健？它在多大程度上<strong class="nb">独立于正字法</strong>？</p>
+          </div>
+          <div class="tight-list fill">
+            <div class="ti" data-edit-id="e-s09-ti-1"><span class="ti-h">方法主张（保守测量）</span>以迄今最大规模的跨语言样本、在统一实验条件下检验，并刻意采用倾向于<strong>压低而非放大</strong>效应的保守测量（下一章详述）。若在如此保守的条件下效应依然成立，结论会更有说服力。</div>
+            <div class="ti" data-edit-id="e-s09-ti-2"><span class="ti-h">预期（明确的分寸）</span>作者<strong>并不主张</strong>效应会被每一种语言的每一位说话者绝对遵守；便利抽样下各语言样本量不等，也不宜对特定文化群体下精确结论。目标是评估这种声音—形状对应作为<strong>跨文化现象的普遍程度</strong>。</div>
+          </div>
+        </div>
+        <aside class="notes"><ul><li>研究问题很清楚：这个效应跨这么多语言和文字系统还稳不稳？它到底有多大程度独立于正字法？</li><li>有一个作者的分寸值得念一下：他们特意选了会把效应往低压、而不是往高抬的测量方式。逻辑是，如果在这么苛刻的条件下效应还在，结论就更硬。具体怎么苛刻，下一章方法里讲。</li><li>同时他们也把话说得很有分寸，没打算证明每种语言每个人都遵守这个效应，便利抽样下各语言人数也不齐，不适合对某个具体文化下精确结论。他们要评估的是这种对应作为一个跨文化现象普遍到什么程度。</li></ul></aside>
+      </section>
+
+      <!-- 关键概念界定 -->
+      <section class="content fill-y" data-template="content" data-edit-id="e-s10-slide-1">
+        <h2 data-edit-id="e-s10-h2-1">关键概念界定</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <p class="sub-lede" data-edit-id="e-s10-sublede-1">本研究的全部设计，都围绕一个核心区分展开——<strong>效应到底来自哪里？</strong></p>
+          <div class="compare">
+            <div class="c-lead">
+              <div class="ctag" data-edit-id="e-s10-ctag-1">来源 A</div>
+              <h4 data-edit-id="e-s10-h4-1">跨模态对应（crossmodal correspondence）</h4>
+              <p data-edit-id="e-s10-p-1">感官通道之间稳定、可复现的匹配，此处指<strong>声音的听觉/发音特征</strong>与<strong>形状的视觉特征</strong>之间的对应。若效应源于此，它就根植于声音本身。</p>
+            </div>
+            <div class="c-focus">
+              <div class="ctag" data-edit-id="e-s10-ctag-2">来源 B</div>
+              <h4 data-edit-id="e-s10-h4-2">正字法偏差（orthographic bias）</h4>
+              <p data-edit-id="e-s10-p-2">识字者依据<strong>书写字形</strong>的圆/尖来匹配所带来的偏差。若效应源于此，它就是识字的副产品，跨模态对应的证据便不成立。</p>
+            </div>
+          </div>
+          <div class="callout" data-edit-id="e-s10-callout-1"><span class="lbl">策略</span>纳入大量主用非 Roman 文字的语言（Armenian、Farsi、Georgian、Greek、Japanese、Korean、Mandarin Chinese、Russian、Thai），看剥离 Roman 字母后效应是否仍在——如汉语被试看到的书写形是「布巴 / 奇奇」，其字形并不像 Roman 字母那样自带圆/尖对照。</div>
+        </div>
+        <aside class="notes"><ul><li>这一页是整篇设计的枢纽，就一个问题：效应到底从哪来。</li><li>一个来源是跨模态对应，就是声音本身的听感、发音特征，跟形状的视觉特征之间的对应。如果是它，效应就长在声音里。</li><li>另一个来源是正字法偏差，就是识字的人照着字形的圆和尖去配。如果是它，效应就只是识字的副产品，前面说的跨模态对应就站不住了。</li><li>作者拆开这两者的办法，是拉进来一大批主要用非罗马文字的语言，比如中文被试看到的是布巴、奇奇这样的字，它的字形并不像罗马字母那样自带圆尖对照。把罗马字母这层剥掉，看效应还在不在。</li></ul></aside>
+      </section>
+
+      <!-- ══════════════════════ Ⅱ 研究方法 ══════════════════════ -->
+      <section class="section-divider" data-template="section" data-edit-id="e-s11-slide-1">
+        <div class="sec-lockup">
+          <span class="sec-num">II</span>
+          <h2 data-edit-id="e-s11-h2-1">研究方法</h2>
+        </div>
+        <hr class="sec-rule">
+        <p class="sec-sub" data-edit-id="e-s11-secsub-1">被试 · 实验设计与流程 · 交互演示 · 分析策略</p>
+        <aside class="notes"><ul><li>进入方法部分，看他们具体怎么收的数据、怎么设计的。</li></ul></aside>
+      </section>
+
+      <!-- 研究被试（漏斗）-->
+      <section class="content exp-method" data-template="content" data-edit-id="e-s12-slide-1">
+        <h2 data-edit-id="e-s12-h2-1">研究被试</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="c-purpose">
+            <p class="purpose" data-edit-id="e-s12-purpose-1">便利抽样（opportunity sample），滚雪球式——联系各语言母语者、请其向其他母语者转发问卷（2018 年 8–12 月分发）；目标每语言 ≥ 20 人（部分未达成），<strong>样本量决策独立于结果</strong>，无报酬（Zulu 语者除外）。</p>
+          </div>
+          <div class="c-panel">
+            <div class="c-ph" data-edit-id="e-s12-cph-1"><span class="cph-t">样本漏斗</span><span class="cph-n">在线调查 · 25 语言 × 9 语系 × 10 文字系统</span></div>
+            <div class="e-funnel">
+              <div class="e-fn"><div class="fnl" data-edit-id="e-s12-fnl-1">招募</div><div class="fnv" data-edit-id="e-s12-fnv-1"><em>N</em> = 976</div><div class="fnu" data-edit-id="e-s12-fnu-1">便利抽样 · 滚雪球</div></div>
+              <div class="e-fnarrow" data-edit-id="e-s12-efnarrow-1">→</div>
+              <div class="e-fn"><div class="fnl" data-edit-id="e-s12-fnl-2">剔除</div><div class="fnv" data-edit-id="e-s12-fnv-2">− 59（6%）</div><div class="fnu" data-edit-id="e-s12-fnu-2">未同时完成两 trial / 不说该语言；Malagasy、Tamil 因样本过少整组剔除</div></div>
+              <div class="e-fnarrow" data-edit-id="e-s12-efnarrow-2">→</div>
+              <div class="e-fn is-final"><div class="fnl" data-edit-id="e-s12-fnl-3">分析样本</div><div class="fnv" data-edit-id="e-s12-fnv-3"><em>N</em> = 917</div><div class="fnu" data-edit-id="e-s12-fnu-3">进入统计分析</div></div>
+            </div>
+            <div class="e-meta">
+              <div class="mc"><div class="ml" data-edit-id="e-s12-ml-1">文字系统</div><div class="mv" data-edit-id="e-s12-mv-1">Roman 文字为多语言共享；另有 9 种主用非 Roman 文字的语言</div></div>
+              <div class="mc"><div class="ml" data-edit-id="e-s12-ml-2">多语背景</div><div class="mv" data-edit-id="e-s12-mv-2">86% 会第二语言；80% 以英语为 L1 或 L2；293 人 L1 非 Roman 文字</div></div>
+              <div class="mc"><div class="ml" data-edit-id="e-s12-ml-3">论文未报告</div><div class="mv" data-edit-id="e-s12-mv-3">年龄 <em>M</em> / <em>SD</em>、性别比、族裔——便利抽样在线调查未纳入人口学报告</div></div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes"><ul><li>被试这块先看漏斗。招募是便利抽样加滚雪球，联系各语言的母语者请他们往外转发问卷，2018 年下半年收的数据，目标每种语言至少 20 人，实际有些语言没凑够。</li><li>一开始招到 976 人，剔掉了 59 个，占 6%，主要是没把两个 trial 都做完、或者说自己其实不说那门语言的；Malagasy 和 Tamil 因为人太少，整组去掉了。最后进分析的是 917 人。</li><li>有一个字段我要特别说明：年龄、性别、族裔这些，论文里没有报告，所以片子上我如实写了论文未报告，不去编。</li><li>我自己会多留意一层：这种网上滚雪球的招募，八成多的人会说外语、还大多接触过罗马字母，样本其实偏向受过教育的人群。作者自己在讨论里也承认了这点。更稳的说法是，这个 72% 描述的是这样一群人，往全体人类推的时候要留个余地。要是有人追问会不会因此高估了效应，可以这么接：它影响的是往外推的范围，盲人和不识字文化那些旁证还在，效应本身不会被这一条推翻。（示例增量·源自论文讨论）</li></ul></aside>
+      </section>
+
+      <!-- 实验设计与流程（含 Fig 2）-->
+      <section class="content" data-template="content" data-edit-id="e-s13-slide-1">
+        <h2 data-edit-id="e-s13-h2-1">实验设计与流程</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <p class="sub-lede" data-edit-id="e-s13-lede-1"><span class="warm">序列强迫选择（sequential forced-choice）</span>：两个形状始终同时在屏，两个词逐个 trial 呈现、听一个词选一次；作者刻意避开会放大效应的 <strong>2AFC（two-alternative forced-choice）</strong>。</p>
+          <div class="method-grid">
+            <div class="m-left">
+              <div class="h2sub" data-edit-id="e-s13-h2sub-1">每 trial 流程<span class="h2sub-note">每人 2 相继 trial · 52.5% 先听 bouba</span></div>
+              <div class="steps compact">
+                <div class="step"><span class="idx">1</span><div class="txt" data-edit-id="e-s13-txt-1">屏上同时显示<strong>圆润形状</strong>与<strong>尖刺形状</strong><span class="sub">Fig 1 两图</span></div></div>
+                <div class="step"><span class="idx">2</span><div class="txt" data-edit-id="e-s13-txt-2">被试<strong>听</strong>播放的词<span class="sub">bouba 或 kiki</span></div></div>
+                <div class="step"><span class="idx">3</span><div class="txt" data-edit-id="e-s13-txt-3">被试<strong>选</strong>哪个形状更对应该词<span class="sub">forced-choice</span></div></div>
+              </div>
+              <div class="callout" data-edit-id="e-s13-callout-1"><span class="lbl">测量</span>仅当 <strong>bouba→圆 且 kiki→尖 两 trial 都对</strong> 才计为<strong>匹配一致（congruent）</strong>；任一错即不一致（部分匹配当作不匹配），每被试贡献 1 个数据点。</div>
+            </div>
+            <div class="method-fig">
+              <img src="figures/rstb20200390f02.jpg" alt="Fig 2：bouba 与 kiki 录音的频谱图与振荡图" data-edit-id="e-s13-img-1">
+              <div class="fig-cap" data-edit-id="e-s13-figcap-1"><span class="fc-lbl">Fig. 2</span>bouba（左）与 kiki（右）录音的频谱图 (a, b) 与振荡图 (c, d)，红线为基频 F0 轮廓，时间轴 0–0.716 s。音频由第一作者录制：bouba = [′buːba]、kiki = [′kʰikʰi]，均首音节重音、各 0.716 s（平台 Percy 在线调查）。</div>
+            </div>
+          </div>
+        </div>
+        <aside class="notes"><ul><li>这一页是实验流程。范式叫序列强迫选择：两个形状一直摆在屏幕上，两个词一个一个放，听一个选一次。</li><li>这里有个关键的设计选择。更常见的做法是 2AFC，两个词两个形状同时摆出来让你配对，但那种做法会人为放大效应。作者故意避开它，选了更保守的序列呈现。</li><li>计分也定得很严，只有 bouba 配圆、kiki 配尖两个 trial 都对，才算一次匹配一致；错一个就算不一致，部分对不给分。每个人只贡献一个数据点。</li><li>右边 Fig 2 是那两个词的声谱图，音频是第一作者自己录的，两个词都是首音节重音、各 0.7 秒左右。</li></ul></aside>
+      </section>
+
+      <!-- 🖱 交互演示 · 被试视角复刻 -->
+      <section class="interactive-slide" data-state="iframe" data-template="interactive" data-edit-id="e-s14-slide-1">
+        <div class="iv-head">
+          <h2 data-edit-id="e-s14-h2-1"><span class="ex">被试视角</span><span class="dot">·</span><span class="sub">完整流程复刻</span></h2>
+          <span class="iv-tag">交互 · 听音选形</span>
+        </div>
+        <hr class="iv-rule">
+        <div class="iv-note" data-edit-id="e-s14-ivnote-1"><b>示意音频与形状 · 非原始刺激。</b>真实实验中每人只做这 2 个 trial；总体结果、匹配率、25 语言等信息一律留到结果章。</div>
+        <iframe src="interactive/boubakiki.html" title="bouba/kiki 被试视角交互演示" loading="eager"></iframe>
+        <aside class="notes"><ul><li>到这一页我们换个方式，让大家直接站在被试的角度走一遍这个实验，就两个 trial。</li><li>操作上很简单，点开始，屏幕会放一个词的音频，你听完在两个形状里选一个，然后进第二个词，选完就结束。想再听一遍按重播。</li><li>提醒我自己：要开演讲者视图，S 键得在普通幻灯页上按，别在这个交互页上按，交互页按了不响应。</li><li>还要跟观众交代一句：这里的音频和形状都是自制的示意替身，不是原始刺激；而且真实实验里每个人就做这么两个 trial，总体那个 72%、各语言的排名，全留到结果章再讲，这一页看不到任何结果。</li></ul></aside>
+      </section>
+
+      <!-- 分析策略 -->
+      <section class="content snug" data-template="content" data-edit-id="e-s15-slide-1">
+        <h2 data-edit-id="e-s15-h2-1">分析策略</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <p class="sub-lede" data-edit-id="e-s15-lede-1">主分析 = <strong>混合效应贝叶斯 logistic 回归（mixed Bayesian logistic regression）</strong>，因变量为 congruent（个人为分析单位）；截距估计「回应匹配一致的被试平均比例」。</p>
+          <div class="info-list compact">
+            <div class="row"><div class="k" data-edit-id="e-s15-k-1">固定效应</div><div class="v" data-edit-id="e-s15-v-1">order（首 trial 是 bouba 还是 kiki，kiki = −0.5 / bouba = +0.5）+ script（主用 Roman 还是其他文字，Roman = +1 / 其他 = −2.12，使截距可解读为总均值 grand mean）</div></div>
+            <div class="row"><div class="k" data-edit-id="e-s15-k-2">随机效应</div><div class="v" data-edit-id="e-s15-v-2">随机截距＝语言 + 语系（Japanese、Korean 作独立语系）；随机斜率＝语言/语系内 order 的变异（script 只在印欧语内有变异，故不设其随机斜率）</div></div>
+            <div class="row"><div class="k" data-edit-id="e-s15-k-3">先验与采样</div><div class="v" data-edit-id="e-s15-v-3">截距先验 Normal(0, 1)；各 <em>β</em> 系数先验 Cauchy(scale = 2.5)；MCMC 四链，每链 6000 样本、弃 4000 warm-up，共 <strong>8000 后验样本</strong></div></div>
+          </div>
+          <div class="callout" data-edit-id="e-s15-callout-1"><span class="lbl">保守判据</span>相比 2AFC，本文三重设计都倾向压低效应估计——① 序列呈现（非同时二选二）；② 两 trial 都对才算 congruent（部分匹配算不匹配）；③ 基线设 <strong>50%</strong>（假设两 trial 完全依赖）而非独立情形下的 25%。</div>
+          <div class="footnote-line" data-edit-id="e-s15-v-4"><span class="em-red">附属研究</span>：另请独立被试（English <em>n</em> = 78、German <em>n</em> = 97、Mandarin <em>n</em> = 78）<strong>仅凭字形</strong>把 9 种非 Roman 文字的 bouba / kiki 匹配到形状，生成各文字正字法偏差分数，作主实验的预测因子。</div>
+        </div>
+        <aside class="notes"><ul><li>分析主体是一个混合效应的贝叶斯 logistic 回归，因变量就是刚才那个匹配一致，以个人为单位；模型的截距，估计的就是回答匹配一致的被试平均比例。</li><li>固定效应放了两个：<ul><li>一个是顺序，先听 bouba 还是先听 kiki。</li><li>另一个是文字系统，主要用罗马字母，还是别的。</li></ul></li><li>随机效应上，语言和语系都设了随机截距，日语和韩语被当成各自独立的语系处理。</li><li>保守这件事在这里体现得最全，有三重：序列呈现、两个 trial 都对才算数、还有基线设在 50%，而不是通常的 25%。三条都在往下压效应的估计值。</li><li>另外还有个附属研究，另找了英、德、中三组人，只看字形去配 bouba 和 kiki，给九种非罗马文字各算一个正字法偏差分数，回头当主实验的预测变量用。</li></ul></aside>
+      </section>
+
+      <!-- ══════════════════════ Ⅲ 研究结果 ══════════════════════ -->
+      <section class="section-divider" data-template="section" data-edit-id="e-s16-slide-1">
+        <div class="sec-lockup">
+          <span class="sec-num">III</span>
+          <h2 data-edit-id="e-s16-h2-1">研究结果</h2>
+        </div>
+        <hr class="sec-rule">
+        <p class="sec-sub" data-edit-id="e-s16-secsub-1">总体效应 · 逐语言 · 文字系统与正字法 · bouba/kiki 不对称</p>
+        <aside class="notes"><ul><li>好，方法讲完，进入结果，这也是我想重点讲的部分。</li></ul></aside>
+      </section>
+
+      <!-- 总体效应（结果页 · Fig 3）-->
+      <section class="figure result" data-template="figure" data-edit-id="e-s17-slide-1">
+        <h2 class="study-h2" data-edit-id="e-s17-h2-1"><span class="ex">总体效应</span><span class="dot">·</span><span class="sub">跨语言稳健</span></h2>
+        <hr class="title-rule">
+        <div class="rv-method" data-edit-id="e-s17-rvmethod-1">
+          <span class="mk">统计方法</span>
+          <span class="mt"><strong>混合效应贝叶斯 logistic 回归</strong>：因变量为 congruent（两 trial 都匹配，个人为分析单位），截距即跨语言的平均匹配比例。</span>
+        </div>
+        <div class="a-results">
+          <div class="a-data">
+            <div class="rv-dh" data-edit-id="e-s17-rvdh-1">统计结果</div>
+            <div class="a-stat" data-edit-id="e-s17-astat-1">
+              <span class="lab">后验平均匹配比例</span><span class="bv">72%</span>
+              <span class="x">95% 可信区间 credible interval（CrI）<span class="nb">[56%, 82%]</span></span>
+            </div>
+            <div class="a-stat" data-edit-id="e-s17-astat-2">
+              <span class="lab">截距 logit 系数</span><span class="bv">+0.93</span>
+              <span class="x"><span class="nb"><em>s.e.</em> = 0.31</span>　<span class="nb">95% CrI [+0.26, +1.53]（不含 0）</span>　<span class="nb"><em>P</em>(<em>β</em>₀ &gt; 0) = 0.99</span></span>
+            </div>
+          </div>
+          <div class="rv-fig">
+            <img src="figures/rstb20200390f03.jpg" alt="Fig 3：主模型三个系数（截距 / order / script）的后验分布" data-edit-id="e-s17-img-1">
+            <div class="fc" data-edit-id="e-s17-fc-1"><b>Fig. 3</b>主模型三系数的后验分布：黑横线＝95% CrI，粗框＝50% 区间，点＝中位数，虚线＝0。顶部<strong>截距</strong>明显落在 0 右侧＝总体效应稳健（order / script 见后两页）。</div>
+          </div>
+        </div>
+        <div class="rv-concl" data-edit-id="e-s17-rvconcl-1">
+          <span class="ck">结论</span><span class="ct">72% 明显高于本文设定的 50% 保守基线。作为对照，已有研究从同时呈现改为序列呈现时匹配率曾从 80% 降到 60%——本文在序列呈现下仍得 <span class="warm">72%</span>，说明这一跨文化效应对更严格的测量是稳健的。</span>
+        </div>
+        <aside class="notes"><ul><li>先看总体。跨语言的后验平均匹配比例是 72%，95% 可信区间从 56% 到 82%。</li><li>关键要跟前面那个 50% 的保守基线比。72% 明显在基线之上，截距的系数是正的、可信区间不含 0，效应稳。</li><li>有个对照数字很能说明问题：已有研究把同时呈现改成序列呈现的时候，匹配率从 80% 掉到过 60%。这篇一上来就用了更严的序列呈现，还能拿到 72%。</li><li>顺着这个数字我多说一层：所以这个 72% 的分量，比某些研究里更高的数字其实更重，因为它是在一个专门往下压的测量下拿到的。要是有人说 72% 好像也不算特别高，可以这么回：这里的可比对象是它自己的 50% 基线，和那个降到 60% 的序列研究，在这把尺子上 72% 已经是很结实的证据了。（示例增量·源自论文讨论）</li></ul></aside>
+      </section>
+
+      <!-- 逐语言结果（Fig 4 钱图）——三姊妹页同构：顶条（此页的「方法」＝读图）→ 数据 chips → 大图 → 结论沉底 -->
+      <section class="figure result" data-template="figure" data-edit-id="e-s18-slide-1">
+        <h2 class="study-h2" data-edit-id="e-s18-h2-1"><span class="ex">逐语言结果</span><span class="dot">·</span><span class="sub">普遍而非绝对</span></h2>
+        <hr class="title-rule">
+        <div class="rv-method" data-edit-id="e-s18-rvmethod-1">
+          <span class="mk">读图</span>
+          <span class="mt">Fig 4：方块＝后验中位数（<strong>蓝＝Roman 文字，红＝其他</strong>），竖线＝95% CrI，菱形＝描述均值，虚线＝50% 基线。</span>
+        </div>
+        <div class="stat-line" data-edit-id="e-s18-statline-1">
+          <div class="si quiet" data-edit-id="e-s18-si-1"><span class="sl">最高</span><span class="sv">100%（Swedish）</span></div>
+          <div class="si quiet" data-edit-id="e-s18-si-2"><span class="sl">最低</span><span class="sv">36%（Romanian）</span></div>
+          <div class="si" data-edit-id="e-s18-si-3"><span class="sl">CrI 可靠 &gt; 50%</span><span class="sv">17 / 25</span></div>
+          <div class="si quiet" data-edit-id="e-s18-si-4"><span class="sl">描述均值 &lt; 50%</span><span class="sv">仅 3 种</span></div>
+        </div>
+        <div class="fig-band" data-edit-id="e-s18-figband-1">
+          <img src="figures/rstb20200390f04.jpg" alt="Fig 4：25 种语言逐语言森林图" data-edit-id="e-s18-img-1">
+        </div>
+        <div class="rv-concl" data-edit-id="e-s18-rvconcl-1">
+          <span class="ck">结论</span><span class="ct">多数语言可靠显示效应，但并非每种都在基线之上、例外的 CrI 含机会水平——<strong>效应普遍却非绝对</strong>。</span>
+        </div>
+        <aside class="notes"><ul><li>这张 Fig 4 是全篇的招牌图，25 种语言一条一条排出来。</li><li>读图要小心一个口径：可靠高于 50% 的是 17 种语言，不到全部 25 种；只有三种语言描述均值掉到 50% 以下，而且它们的可信区间还都压着机会水平。范围上，最高是瑞典语 100%，最低是罗马尼亚语 36%。片子上我特意把这个口径标了出来，免得讲成 25 种全在线上。</li><li>蓝块是罗马文字的语言，红块是其他文字，这个颜色是论文原图自带的编码。</li><li>我自己会补一句判断：这张图真正说的是效应普遍、但不绝对。作者从一开始就没打算证明人人都遵守，出现例外反而在预期之内。要是有人问那这算不算跨文化普遍，可以这么接：普遍指的是统计上的强趋势，17 比 25 可靠为正、加上盲人和幼儿的旁证，足够支撑普遍两个字，但它从来算不上一条铁律。（示例增量·源自论文讨论）</li></ul></aside>
+      </section>
+
+      <!-- 文字系统与正字法（结果页 · Fig 5）-->
+      <section class="figure result" data-template="figure" data-edit-id="e-s19-slide-1">
+        <h2 class="study-h2" data-edit-id="e-s19-h2-1"><span class="ex">文字系统与正字法</span><span class="dot">·</span><span class="sub">影响很弱</span></h2>
+        <hr class="title-rule">
+        <div class="rv-method" data-edit-id="e-s19-rvmethod-1">
+          <span class="mk">三条独立证据</span>
+          <span class="mt"><strong>Roman vs 其他文字 · L2 文字系统 · 感知正字法偏差</strong>——三条一致指向：没有可靠证据表明正字法在驱动效应。</span>
+        </div>
+        <div class="a-results">
+          <div class="a-data">
+            <div class="rv-dh" data-edit-id="e-s19-rvdh-1">统计结果</div>
+            <div class="a-stat" data-edit-id="e-s19-astat-1">
+              <span class="lab">Roman vs 其他文字</span><span class="bv">+0.21</span>
+              <span class="x"><span class="nb">描述均值 75% vs 63%</span>　<span class="nb"><em>s.e.</em> = 0.13</span>　<span class="nb">95% CrI [−0.05, +0.46]（含 0）</span>　仅弱趋势</span>
+            </div>
+            <div class="a-stat" data-edit-id="e-s19-astat-2">
+              <span class="lab">L2 文字系统</span><span class="bv">+0.08</span>
+              <span class="x"><span class="nb"><em>s.e.</em> = 0.66</span>　<span class="nb">95% CrI [−1.31, +1.35]</span><span class="nb">（居中于 0）＝无影响</span></span>
+            </div>
+            <div class="a-stat" data-edit-id="e-s19-astat-3">
+              <span class="lab">感知正字法偏差</span><span class="bv">+0.74</span>
+              <span class="x">独立被试凭字形平均 56% 一致　<span class="nb"><em>s.e.</em> = 1.90</span>　<span class="nb">95% CrI [−3.17, +4.41]</span><span class="nb">（含 0）＝不确定</span></span>
+            </div>
+          </div>
+          <div class="rv-fig">
+            <img src="figures/rstb20200390f05.jpg" alt="Fig 5：L2 文字系统效应与正字法偏差分数的后验样本" data-edit-id="e-s19-img-1">
+            <div class="fc" data-edit-id="e-s19-fc-1"><b>Fig. 5</b>(a) L2 文字系统效应的后验＝较窄、聚在 0 附近；(b) 正字法偏差分数的后验＝极宽、跨 ±8 且聚在 0（虚线＝0）。</div>
+          </div>
+        </div>
+        <div class="rv-concl" data-edit-id="e-s19-rvconcl-1">
+          <span class="ck">结论</span><span class="ct">三条证据都指向<span class="warm">声音本身、而非字形</span>在驱动效应。Roman 文字略高的匹配率，至多说明正字法能<strong>增强</strong>效应，但其作用微弱。</span>
+        </div>
+        <aside class="notes"><ul><li>这一页是三条独立的证据，都在回答正字法到底有没有在驱动效应。</li><li>第一条，罗马文字的语言确实比其他文字高一点，75% 对 63%，但这个差异的可信区间跨过了 0，只能算个弱趋势。第二条，那些母语不用罗马字母、但第二语言用的人，效应并没有因此变强。第三条，就是刚才说的附属研究，光凭字形去配，平均也就 56%，而且它作预测变量时区间宽得几乎没有信息。</li><li>三条合在一起指向同一个方向：真正在驱动效应的是声音本身，字形的作用很小。罗马文字那点优势顶多说明正字法能稍微增强效应，作用很弱。</li></ul></aside>
+      </section>
+
+      <!-- bouba 与 kiki 的不对称（结果页 · Fig 6）-->
+      <section class="figure result" data-template="figure" data-edit-id="e-s20-slide-1">
+        <h2 class="study-h2" data-edit-id="e-s20-h2-1"><span class="ex">bouba 与 kiki</span><span class="dot">·</span><span class="sub">不对称</span></h2>
+        <hr class="title-rule">
+        <div class="rv-method" data-edit-id="e-s20-rvmethod-1">
+          <span class="mk">统计方法</span>
+          <span class="mt"><strong>主模型 order 效应 + 仅首 trial 的单独模型</strong>：两个词都可靠唤起对应形状，但 <strong>bouba 的效应强于 kiki</strong>。</span>
+        </div>
+        <div class="a-results">
+          <div class="a-data">
+            <div class="rv-dh" data-edit-id="e-s20-rvdh-1">统计结果</div>
+            <div class="a-stat" data-edit-id="e-s20-astat-1">
+              <span class="lab">order 效应（主模型）</span><span class="bv">+0.56</span>
+              <span class="x"><span class="nb"><em>s.e.</em> = 0.29</span>　<span class="nb">95% CrI [−0.06, +1.10]</span>　<span class="nb"><em>P</em>(<em>β</em> &gt; 0) = 0.97</span></span>
+            </div>
+            <div class="a-stat" data-edit-id="e-s20-astat-2">
+              <span class="lab">仅首 trial 模型</span><span class="bv">+0.79</span>
+              <span class="x"><span class="nb"><em>s.e.</em> = 0.34</span>　<span class="nb">95% CrI [0.08, 1.45]</span><span class="nb">（不含 0）＝bouba 更准</span></span>
+            </div>
+            <div class="a-stat" data-edit-id="e-s20-astat-3">
+              <span class="lab">逐语言可靠性</span><span class="bv">22 vs 11</span>
+              <span class="x">bouba 在 22/25 语言可靠匹配圆；kiki 仅在 11/25 语言可靠匹配尖</span>
+            </div>
+          </div>
+          <div class="rv-fig">
+            <img src="figures/rstb20200390f06.jpg" alt="Fig 6：仅首 trial 分析，bouba trial 比 kiki trial 更准" data-edit-id="e-s20-img-1">
+            <div class="fc" data-edit-id="e-s20-fc-1"><b>Fig. 6</b>仅首 trial 分析：黑方块＝后验中位数，误差棒＝95% CrI，虚线＝0.5。bouba（后验≈0.82）明显高于 kiki（≈0.68），全图黑白。</div>
+          </div>
+        </div>
+        <div class="rv-concl" data-edit-id="e-s20-rvconcl-1">
+          <span class="ck">结论</span><span class="ct">不对称本身是个<strong>稳健发现</strong>，其可能机制在讨论章展开。</span>
+        </div>
+        <aside class="notes"><ul><li>最后一个结果是两个词并不对称。整体上两个词都能可靠地唤起对应的形状，但 bouba 比 kiki 强。</li><li>具体看：主模型里顺序效应是正的，bouba 先做的时候匹配略多；只看每个人第一个 trial，这个差异更清楚，区间不含 0。落到语言数上很直观，bouba 在 22 种语言里可靠配到圆，kiki 只在 11 种里可靠配到尖。</li><li>这个不对称本身是个稳的发现，至于为什么会这样，作者放到讨论里去解释。</li></ul></aside>
+      </section>
+
+      <!-- ══════════════════════ Ⅳ 讨论与结论 ══════════════════════ -->
+      <section class="section-divider" data-template="section" data-edit-id="e-s21-slide-1">
+        <div class="sec-lockup">
+          <span class="sec-num">IV</span>
+          <h2 data-edit-id="e-s21-h2-1">讨论与结论</h2>
+        </div>
+        <hr class="sec-rule">
+        <p class="sec-sub" data-edit-id="e-s21-secsub-1">机制推测 · 语言起源意义 · 局限与例外 · 要点小结</p>
+        <aside class="notes"><ul><li>进入最后一部分，讨论和结论。</li></ul></aside>
+      </section>
+
+      <!-- 机制推测 -->
+      <section class="content" data-template="content" data-edit-id="e-s22-slide-1">
+        <h2 data-edit-id="e-s22-h2-1">机制推测</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="meta-flag" data-edit-id="e-s22-metaflag-1">理论推测 · 非实证结果</div>
+          <div class="mech-cards" data-edit-id="e-s22-mechcards-1">
+            <div class="mech-card" data-edit-id="e-s22-mechcard-1">
+              <div class="mech-n" data-edit-id="e-s22-mechn-1">A</div>
+              <h4 data-edit-id="e-s22-h4-1">为何存在效应（声学线索）</h4>
+              <p data-edit-id="e-s22-p-1">bouba 全程带浊音，整体频谱能量低于 kiki；人们倾向把<strong>低频、平滑</strong>的声音与圆形关联，把<strong>突变、尖锐</strong>的声音与尖形关联。kiki 的清浊交替造成频谱不连续，指向「尖锐」。</p>
+            </div>
+            <div class="mech-card" data-edit-id="e-s22-mechcard-2">
+              <div class="mech-n" data-edit-id="e-s22-mechn-2">B</div>
+              <h4 data-edit-id="e-s22-h4-2">为何 bouba 强于 kiki</h4>
+              <p data-edit-id="e-s22-p-2">bouba [′buːba] 更充分地用到与圆形关联的线索（浊双唇塞音 /b/、圆唇元音 /uː/、连续基频）；kiki [′kʰikʰi] 在浊与清送气之间交替，提供的是<strong>相互冲突</strong>的线索。另一可能：人对曲线轮廓存在普遍视觉偏好，独立地抬高 bouba、压低 kiki。</p>
+            </div>
+          </div>
+        </div>
+        <aside class="notes"><ul><li>这一页要先打个预防针：下面这些是理论推测，不是实证结果。因为他们只测了 bouba 和 kiki 两个词，没有系统地去变声音的属性，所以对为什么只能推测。</li><li>第一个问题，为什么会有这个效应。作者的说法是声学上的：bouba 全程带浊音，整体的频谱能量比 kiki 低；人倾向于把低频、平滑的声音配圆，把突变、尖锐的配尖。回到刚才 Fig 2 那张图，kiki 的清浊交替造成了频谱上的断裂，指向尖。</li><li>第二个问题，为什么 bouba 又比 kiki 强。bouba 这个词把跟圆形有关的线索用得更足，浊的双唇音、圆唇的元音都占上了；kiki 在清浊之间交替，给出的线索反而是彼此冲突的。还有一个可能，人对曲线本来就有偏好，这会独立地把 bouba 抬高、把 kiki 压低。</li></ul></aside>
+      </section>
+
+      <!-- 对语言起源的意义 -->
+      <section class="content" data-template="content" data-edit-id="e-s23-slide-1">
+        <h2 data-edit-id="e-s23-h2-1">对语言起源的意义</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="phenom-claim">
+            <div class="rq-kicker" data-edit-id="e-s23-rqkicker-1">核心推论</div>
+            <p data-edit-id="e-s23-p-1">效应在剥离 Roman 字母、采用保守测量后仍跨文化稳健，就在很大程度上<strong>独立于正字法</strong>，根植于声音与形状之间真实的 <span class="warm">跨模态对应</span>（与盲人、部分前识字儿童、非识字文化的证据相互印证）。</p>
+          </div>
+          <div class="tight-list fill">
+            <div class="ti" data-edit-id="e-s23-ti-1"><span class="ti-h">对语言演化的含义</span>若 bouba/kiki 仅系于文字系统，它就不可能在口语起源中起过作用；本文证明这种声音—形状对应不受文字系统限制而被广泛识别，因而与语言起源理论<strong>更相关</strong>——象似性可借跨模态对应从拟声延伸到形状乃至大小、触觉、颜色等领域。</div>
+            <div class="ti" data-edit-id="e-s23-ti-2"><span class="ti-h">与「手势优先」之争</span>用嗓音产生象似信号的能力，削弱了「语言首先起于手部手势」一派的一个关键论据（该派认为嗓音的象似潜力有限）。</div>
+            <div class="ti" data-edit-id="e-s23-ti-3"><span class="ti-h">一点保留</span>正字法与声音象似并不互斥——Roman 等文字中 /i/、/u/ 的字形，历史上或许本就带有 bouba/kiki 式的声音象似，今天又反过来影响实验行为。</div>
+          </div>
+        </div>
+        <aside class="notes"><ul><li>这一页把结果拔到语言起源的高度。核心推论是：效应在剥掉罗马字母、用了保守测量之后还跨文化稳，那它就在很大程度上独立于正字法，是真的长在声音和形状的对应上。这跟盲人、部分学龄前儿童、不识字文化的证据互相印证。</li><li>对语言演化的含义是这样：如果 bouba/kiki 只系在文字系统上，它就不可能在口语起源里起过作用；现在证明它不受文字限制、被广泛识别，就跟语言起源理论更相关了。前面提到的手势优先那一派，有个关键论据说嗓音的象似潜力有限，这篇正好削弱了这个论据。</li><li>作者也留了一点保留：正字法和声音象似其实并不冲突，罗马字母里 i、u 的字形，历史上说不定本来就带着 bouba/kiki 式的声音象似，今天又反过来影响了实验里的行为。</li></ul></aside>
+      </section>
+
+      <!-- 研究局限与例外（作者自陈）-->
+      <section class="content" data-template="content" data-edit-id="e-s24-slide-1">
+        <h2 data-edit-id="e-s24-h2-1">研究局限与例外<span style="font-size:var(--ts-body);color:var(--ink-3);font-weight:400;margin-left:.6em;">作者自陈</span></h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="num-list fill">
+            <div class="nl-item" data-edit-id="e-s24-nlitem-1"><div class="nl-in"><span class="nlx">1</span><span class="nlt"><span class="term">样本偏教育人群</span>：便利抽样 + 滚雪球 + 互联网分发，多数被试会说外语（英语为主），也大多接触过 Roman 文字（如中文使用者用拼音输入）；样本偏向受教育群体。</span></div></div>
+            <div class="nl-item" data-edit-id="e-s24-nlitem-2"><div class="nl-in"><span class="nlx">2</span><span class="nlt"><span class="term">例外语言待解</span>：少数不显示常见匹配的语言，既有大人口语言（Mandarin Chinese），也有 Roman 文字语言（Albanian、Turkish、Romanian）。典型例：Romanian 匹配率最低（36%），作者推测因 Romanian 词 <em>bubă</em> [bubə]（「疮/伤」）可能干扰——与尖锐疼痛的联想或压过与圆形的联想。</span></div></div>
+            <div class="nl-item" data-edit-id="e-s24-nlitem-3"><div class="nl-in"><span class="nlx">3</span><span class="nlt"><span class="term">范式局限</span>：只测了 bouba / kiki 两个词，未系统变化语音属性，故对声音象似的根源只能推测。</span></div></div>
+          </div>
+        </div>
+        <aside class="notes"><ul><li>这一页是作者自己列的局限，我觉得比很多论文都坦白。</li><li>第一条，样本偏受过教育的人群，前面被试那页我已经提过。第二条，有几种语言没显示出常见的匹配，里面既有中文这种大语言，也有阿尔巴尼亚语、土耳其语、罗马尼亚语这些用罗马字母的。第三条是范式的局限，只测了两个词，没法系统地追声音象似的根源。</li><li>这里我想展开讲一个例子，就是罗马尼亚语，它的匹配率全场最低，只有 36%。作者的推测很有意思：罗马尼亚语里有个词 bubă，意思是疮、伤口，尤其对小孩子说的；bouba 听起来跟它很像，那种跟尖锐疼痛的联想，可能盖过了跟圆形的联想。要是有人追问这种反例算不算说明效应不成立，可以这么接：恰好相反，作者预期就会有例外，而且能给这些例外找到语言学上的具体解释，比如这种同音干扰，反而说明这个框架是有解释力的，例外并不等于反驳。（示例增量·源自论文讨论）</li></ul></aside>
+      </section>
+
+      <!-- 要点小结 -->
+      <section class="content" data-template="content" data-edit-id="e-s25-slide-1">
+        <h2 data-edit-id="e-s25-h2-1">要点小结</h2>
+        <hr class="title-rule">
+        <div class="slide-body">
+          <div class="final-answer">
+            <div class="answer-band" data-edit-id="e-s25-answerband-1"><span class="ab-tag">结论</span><span class="ab-text">25 语言、9 语系、10 文字系统、917 名被试，后验平均匹配比例 <strong>72%</strong>（95% CrI [56%, 82%]），且在序列呈现、两 trial 全对、50% 基线的保守测量下成立——<span class="warm">bouba/kiki 效应跨文化稳健</span>。</span></div>
+            <div class="takeaway-grid">
+              <div class="takeaway"><div class="tn" data-edit-id="e-s25-tn-1">1</div><h4 data-edit-id="e-s25-h4-1">不由正字法驱动</h4><p data-edit-id="e-s25-p-1">Roman 文字略高（75% vs 63%）但趋势弱，L2 文字系统无影响，感知正字法偏差不能可靠预测效应——效应根植于声音本身的跨模态对应。</p></div>
+              <div class="takeaway"><div class="tn" data-edit-id="e-s25-tn-2">2</div><h4 data-edit-id="e-s25-h4-2">bouba 强于 kiki</h4><p data-edit-id="e-s25-p-2">bouba 在 22/25 语言可靠匹配圆形，kiki 仅在 11/25 语言可靠匹配尖形。</p></div>
+              <div class="takeaway"><div class="tn" data-edit-id="e-s25-tn-3">3</div><h4 data-edit-id="e-s25-h4-3">理论意义</h4><p data-edit-id="e-s25-p-3">支持象似性可能在口语起源中起过作用；也留下例外语言的成因、正字法与声音象似如何交织等问题待后续研究。</p></div>
+            </div>
+            <div class="final-limit" data-edit-id="e-s25-finallimit-1"><strong>限定</strong>：便利抽样下各语言样本量不等，结论评估的是跨文化<strong>普遍程度</strong>，而非每一语言每一说话者的绝对遵守。</div>
+          </div>
+        </div>
+        <aside class="notes"><ul><li>到这做个小结。一句话：25 种语言、9 个语系、10 种文字系统、917 个人，后验平均匹配比例 72%，而且是在序列呈现、两 trial 全对、50% 基线这么保守的测量下拿到的，结论就是 bouba/kiki 效应跨文化稳健。</li><li>底下三条是要记住的。第一，它不由正字法驱动：罗马文字虽然略高但趋势弱，二语的文字系统没影响，感知到的正字法偏差也预测不了效应。第二，bouba 比 kiki 强，22 种对 11 种。第三，理论上它支持象似性可能在口语起源里起过作用，同时也留下了例外语言、正字法和声音象似怎么交织这些问题。</li><li>最后有个限定别忘了：便利抽样下各语言人数不齐，这篇评估的是跨文化的普遍程度，而非每种语言每个人的绝对遵守。</li></ul></aside>
+      </section>
+
+      <!-- ══════════════════════ 致谢与许可（收尾）══════════════════════ -->
+      <section class="closing" data-template="closing" data-edit-id="e-s26-slide-1">
+        <div class="kicker" data-edit-id="e-s26-kicker-1">Thank you</div>
+        <h1 data-edit-id="e-s26-h1-1"><span class="en">The bouba/kiki effect is robust across cultures and writing systems</span></h1>
+        <p class="thanks-cn" data-edit-id="e-s26-thankscn-1">谢谢　｜　讨论欢迎</p>
+        <div class="meta">
+          <div class="cite" data-edit-id="e-s26-cite-1">Ćwiek, A., Fuchs, S., Draxler, C., … Winter, B. (2022). <em>Phil. Trans. R. Soc. B</em>, 377(1841), 20200390 · DOI: 10.1098/rstb.2020.0390</div>
+          <div class="who" data-edit-id="e-s26-who-1">汇报人：〔汇报人〕　｜　组会文献精读</div>
+        </div>
+        <div class="closing-credits">
+          <div>许可：© 2021 The Authors，CC-BY 4.0（creativecommons.org/licenses/by/4.0）。<strong>Figures © the authors, licensed CC-BY 4.0</strong>（Fig 2/3/4/5/6 原图直用）。</div>
+          <div>替身声明：Fig 1 与交互中的形状为原创重绘替身，原形状改编自 Bremner et al. (2013)；交互音频为自制示意替身、非原始刺激。</div>
+          <div>数据与代码：OSF https://osf.io/w7crs　·　本 deck 为面向 GitHub 访客的公开 journal club 示范，由 paper-deck-reveal skill 制作。</div>
+        </div>
+        <aside class="notes"><ul><li>讲完了，谢谢大家。图和音频的许可、替身声明都在这一页写着，感兴趣的可以看 OSF 上的原始数据。欢迎提问讨论。</li></ul></aside>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- reveal 核心 + notes 插件（本地，零 CDN） -->
+  <script src="reveal/dist/reveal.js"></script>
+  <script src="reveal/plugin/notes/notes.js"></script>
+  <script>
+    Reveal.initialize({
+      width: 1280, height: 720, margin: 0, minScale: 0.2, maxScale: 3.0,
+      hash: true, slideNumber: 'c/t',
+      controls: true, progress: true,
+      center: false,            /* 自定义版式自管垂直对齐 */
+      transition: 'fade', transitionSpeed: 'fast', backgroundTransition: 'fade',
+      plugins: [ RevealNotes ]
+    });
+  </script>
+  <!-- ★ 演讲者双屏层：焦点守卫(self!==top) + 进交互页聚焦 iframe + 边界翻页转发。
+       必须在 Reveal.initialize(...) 之后加载。缺它则演讲者视图方向键串到预览页。 -->
+  <script src="assets/reveal_focus_patch.js"></script>
+  <!-- 页内审阅批注层：默认隐身、file:// 零依赖、Shadow DOM 隔离，放映不受影响（按 e 进审阅态） -->
+  <script src="assets/deck_edit_overlay.js"></script>
+</body>
+</html>
