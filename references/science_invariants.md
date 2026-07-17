@@ -4,13 +4,21 @@
 >
 > **用法（渐进披露·恒载层）**：上手任何论文 deck 即载入本文件、全程不卸。它是**指针式**的——每条指向其权威定义处，不在此重写（避免副本漂移）。装配任一页时，agent 实际持有的 = {本文件 + 选中的 1 个世界观 recipe + 当前页 1 个复用档}。
 >
+> **归属与适用范围（先读这段，省得白读一遍）**：本文件是 **worldview 子系统**（`worldviews/_index.md`，该子系统整体标 **experimental**）的**地板层**——它存在的理由是"换世界观时，哪些东西**不许**跟着换"。**但它自己不 experimental，也不新增任何约束**：每条都只是**指针**，权威定义在各自的 authority 文件里（`paper_correctness.md` / `design_spec.md` / `paper_decomposition.md` / `interactive_components.md` / `pipeline.md` — 见 `design_spec.md` 附录 authority 表）。
+> - **走默认世界观 #0（绝大多数场景）**：这些规则你从各 authority 文件里已经拿到了，本文件对你是**一张免费的总览**——读它不多一条约束，不读也不少一条。上一段的装配期负载契约（{本文件 + 1 个 recipe + 1 个复用档}）**在 #0 路径上不成立**（#0 无独立 recipe，见 `worldviews/_index.md`）；#0 的装配 authority 是 `pipeline.md`（§2 判定表 + `assets/section_templates.html` 复制填充）。
+> - **选了非默认世界观**：本文件**必读**——它是唯一挡住 recipe override 科学规则的东西。同子系统的另一件是 `reuse_spectrum.md`（复用档 + craft 权重），同样只在这条路径上必读。
+>
 > **判别准则**：移除它会让「论文级学术汇报」塌成「漂亮但不严谨」→ science（冻结）；只是「换一种美学气质、不伤科学诚实与可读性」→ craft（随世界观变，见各 `worldviews/<world>.md`）。
 > ⚠ 注意：`design_spec §1` 审美偏好（红<5% / 淡粉焦点带 / 发丝边 / 无实心块）**绝大多数是世界观#0 的 craft，不是普适 science**——别误冻结，否则扼杀新世界观。
+>
+> ⚠ **体裁适用性（B 组尤其）——"冻结"锁的是 recipe，不是体裁**：本文件是指针式的，故**每条的体裁适用范围以其指针目标处的 altitude 注记为准**，权威表是 **`paper_decomposition.md §0.5`「不变量按体裁加载表」**（体裁属内容域、由该文件裁，见 `design_spec.md` 附录 authority 表）。「跨所有世界观冻结 · 任何 recipe 都不可 override」的意思是**世界观 recipe 不许改这些条**，**不是**"每个体裁都必须勾上每一条"——两者是不同的轴，别读串。按 §0.5 表：B6「不剧透」对 B/C/D/E 体裁（理论 / 综述 / 方法 / 立场）**不适用**（主定理 / 论点前置），B7「被试漏斗」对无样本体裁**退化为"引证准确"**，B5「结果页三段式」在理论体裁**退化为"命题 → 证明梗概 → 意义"**。**先判体裁（`paper_decomposition.md §0.5`），再按表加载 B 组**；按表换成该体裁的对应结构**不是** override，那正是 §0.5 授权的加载动作。
 
 ---
 
 ## A · 科学诚实（最高优先 · 含 render-QA P0 一票否决）
 1. **真图必真 · 绝不自绘数据图**：屏上任何「像数据」的东西（曲线/散点/趋势/均值图）必来自论文真图 `<img>` 或真实数值表；版权受阻图→明确标注「示意」的占位/抽象替身/诚实流程图。→ `render_qa.md A.3a`（P0）、`creative_stance.md §2 L1`、`paper_correctness.md` Gate 5。**铁证：本 skill 就是被「agent 自绘假数据图、活过 5 轮」逼出来的；这条在「自由生成」的 C-craft 页最易破——故 render_qa 设了结构硬闸（见 `reuse_spectrum.md` C-craft 行 + `render_qa.md`），不靠 recipe 散文。**
+   - **例外的 SSOT**：本条两条线要分开——**刺激图**（版权受阻的照片类）→ 占位/抽象替身/诚实流程图，且**不给数据语义色**；**数据图**（原图确不可得时）→ 例外判准在 **`paper_correctness.md` Gate 5 ⑦（真图纪律的 SSOT）**：⑥ 的路径表全数受阻时，**诚实标注的结构示意**（"示意复刻 · 非原图"）是**授权回退**，且**必用论文的数据语义色**（A2）。分界是**诚实标注 + 不发明数字**（读得出论文没给的数字＝发明数据＝P0），不是"不许画"。本条与 `creative_stance §2 L1` / `render_qa A.3a` / `reuse_spectrum §4` 同为**复述**，遇 ⑦ 一律退为指针（`design_spec.md` 附录 authority 表：能不能画属科学域）。
+   - **闸的现状（别把 rail 押错地方）**：上句「render_qa 设了结构硬闸」是**设计意图、不是现状**——`scripts/render_qa.mjs` 目前**未实现**本条的任何检测（无 `<img>` 计数闸、无 tokens 外饱和色扫描、无 SVG 数据方向词检测；脚本化留 **v1.1 候选**）。这条 rail 今天实际由**设计评审**那道把关承担（`pipeline.md` §3.5 / `creative_stance.md` §6，**有权打回**）。详见 `render_qa.md` A.3a 注。
 2. **零造数据语义色**：论文图数据编码色（如 Grisanzio 金=正/蓝=中/绿=负）属论文、不可改、绝不复用世界 accent；重绘结果数据图必用论文语义色。→ `design_system.md §3`。**推论：世界观 accent 必须取暖/中性、远离论文真图的数据色（否则打架）。**
 3. **统计排版**：拉丁单字母统计量斜体（仅 `<em>`）、希腊/缩写正体、数字正体、`tabular-nums`。→ `design_spec.md §3`、`paper_correctness.md` Gate 1。**字体随世界观变、但「斜体/tabular 规则」不变**（各 recipe 的 type-scale 必含科学内容 token：`stat-figure`/`stat-symbol-italic`/`table-cell-num`/`fig-caption`/`source-line`，其存在冻结、取值随世界）。
 4. **内容归因 + APA 引用 + DOI 核验 + 作者 bio 多源核实**。→ `paper_correctness.md` Gate 2/3/4、`paper_decomposition.md §6.3`。

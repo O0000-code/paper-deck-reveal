@@ -4,8 +4,8 @@
  * WHAT  : 一个自包含、零依赖、Shadow DOM 隔离的注入式审阅工具。它让审阅者在放映成片上
  *         「指一个地方、说一句话」——点元素 / 选文字 → 写诉求 → 落编号 pin → 跨页攒成队列
  *         → 总览清单（跳转 / 删 / 改） → 一键复制结构化 markdown 交给你的 coding agent 落地。
- *         设计真源 = `_mockup_v2_tool_ui.html`（功能版外观逐像素照搬）；
- *         交互真源 = `02_交互与UI设计规范.md` V2 节；实现契约 = `03_P0实现建规.md`。
+ *         外观、交互、实现契约三者各有构建期真源——一份功能版 UI 原型 + 两份设计/实现
+ *         规范（内部记录·未随发布）。本文件是它们的唯一现行载体：要改，以本文件为准。
  * INPUT : 无。在 reveal.js + Reveal.initialize(...) 之后引入（与 reveal_focus_patch.js 同族）。
  *         可批注元素需在生成期由 inject_edit_ids.py 打上 data-edit-id；deck 根打 data-deck-id。
  * OUTPUT: 默认完全隐身；快捷键 `e` 进 / 出审阅态；`a` 唤出 / 收起总览；ESC 逐层逃生回「看」态。

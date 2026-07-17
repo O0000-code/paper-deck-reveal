@@ -18,7 +18,14 @@
 
 name: render-QA
 
-on: [push, pull_request]
+# Scoped so a commit is gated once, not twice: `[push, pull_request]` fires both
+# events for every push to a PR branch, and each run costs ~20 min of a macOS
+# runner. Pushes gate main (the branch a release is cut from); everything else
+# is gated as a pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
 
 permissions:
   contents: read

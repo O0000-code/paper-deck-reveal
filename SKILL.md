@@ -74,8 +74,8 @@ metadata:
 | 统计量斜体、APA 引用、内容核实、图表审计、拼图 | `references/paper_correctness.md` |
 | 验收成片（render-QA 该查什么） | `references/render_qa.md` |
 | 换一套整体视觉世界观（非默认气质；**experimental**） | `references/worldviews/_index.md`（入口与时机在 `pipeline.md §1.5` 外观决策点） |
-| 判某页主内容「复用还是生成」、定 craft 权重（两速系统） | `references/reuse_spectrum.md` |
-| 换肤/换世界观时守哪些科学底线（跨世界冻结不变量） | `references/science_invariants.md` |
+| 判某页主内容「复用还是生成」、定 craft 权重（两速系统） | `references/reuse_spectrum.md`（世界观子系统 · **experimental**） |
+| 换肤/换世界观时守哪些科学底线（跨世界冻结不变量） | `references/science_invariants.md`（世界观子系统 · **experimental**；默认 #0 下这些底线由 design_spec / paper_correctness 直接承载） |
 | 想看「同一套 skill 因论文不同而异形」的实证对照自测 | `references/self_test_two_papers.md` |
 | 换强调色（机构色 / 自报 hex 校验修正 / 8 预设 / 数据色冲突判定） | `references/accent_presets.md`（可跑工具：`scripts/accent_tools.py`） |
 

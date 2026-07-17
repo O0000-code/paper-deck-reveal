@@ -276,12 +276,17 @@ token 的**单一真源是 `assets/tokens.css`**（`:root` 变量），本节只
 - [ ] 表格有顶线且与表头下线同粗（2px ink）？无幽灵空白？
 
 **内容 / 学术**
+
+> **体裁 scope（管下面「结果页三段式」与「被试漏斗」两条）**：这两条是**实证体裁**的检查项。非实证体裁（理论 / 数学 / 综述 / 方法 / 立场）改按 `paper_decomposition.md §0.5`「不变量按体裁加载表」的对应项自检——如理论体裁的结果页退化为「命题 → 证明梗概 → 意义」，无样本故无被试漏斗（退化为"引证准确"）。**这两条勾不上不等于不合格**，那是体裁判定的正常结果，别硬凑一个漏斗出来。体裁属**内容域**、由 `paper_decomposition.md` 裁（附录 authority 表）——本文件的设计 authority 不裁体裁，「冲突时本文赢」不适用于此。
+
 - [ ] 结果页是 方法→数据→结论(沉底)？统计方法那行在？
 - [ ] 关键统计量被拎出来、右对齐、tabular-nums？
 - [ ] 被试有招募→剔除(标准)→分析 N 的完整漏斗？字段放全？
 - [ ] 变量按统计角色（IV/DV/中介/操纵）标注无误？
 - [ ] 文案学术克制？无"最终回答""点到为止"之类？无元注释上屏？
 - [ ] **【硬闸·命中即失败】无自绘"数据图"？无自造数据语义色？屏上像数据的都来自论文真图 / 真实数值表？**（详 `creative_stance.md §2 L1`、`render_qa.md A.3a`）
+
+> **上条硬闸的唯一例外**：**原图确不可得**（`paper_correctness.md` Gate 5 ⑥ 的路径表全数受阻／版权／无逐图来源）时，**诚实标注的结构示意**（"示意复刻 · 非原图"）是**授权回退**，不算命中——判准见 **`paper_correctness.md` Gate 5 ⑦（真图纪律的 SSOT）**。"能不能画"属**科学域**、由 ⑦ 裁，本条与 `creative_stance §2 L1`、`render_qa A.3a` 同为复述、遇 ⑦ 退为指针（附录 authority 表）。分界是**诚实标注 + 不发明数字**（读得出论文没给的数字＝发明数据＝P0），不是"不许画"。
 
 **工程**
 - [ ] 全页 `scrollHeight-clientHeight` 溢出 ≤ 2px（亚像素容差，见 `render_qa.md`）？
@@ -294,9 +299,14 @@ token 的**单一真源是 `assets/tokens.css`**（`:root` 变量），本节只
 
 | 层级 | 文件 | 对什么有 authority |
 |---|---|---|
-| **Decisional（本文）** | `design_spec.md` | 操作级设计规则 · §4 组件库 · §7 检查清单 · §2 翻车点。**冲突时本文赢。** |
+| **Decisional（本文 · 设计域）** | `design_spec.md` | 操作级设计规则 · §4 组件库 · §7 检查清单 · §2 翻车点。**设计 / 版面 / 排版动作冲突时本文赢**（限定域见本文件头 :3；本文**不裁决**内容 / 科学 / 体裁——那三域见下三行）。 |
+| **Decisional（姿态域 · 与本文不重叠）** | `creative_stance.md` | 创作姿态 · L1/L2/L3 三层架构 · 每层"能不能动"的裁量 |
+| **Decisional（科学域 · 与本文不重叠）** | `paper_correctness.md` | 科学正确性五门（统计排版 / 引用 / 内容归因 / DOI / 图）。**含真图纪律的 SSOT：Gate 5 ⑦**（"原图不可得时能不能画示意图"由它裁，不由本文或 `render_qa.md` 裁） |
+| **Decisional（体裁 · 内容域 · 与本文不重叠）** | `paper_decomposition.md` | 内容拆解 · 判结构树 · 体裁判定。**含不变量按体裁加载表：§0.5**（"这条不变量适不适用本体裁"由它裁） |
 | Referential | `design_system.md` | "为什么这样定"的设计哲学 + token 真值指针 + 两色域分治；不复述操作规则 |
 | Referential | `page_types_and_layout.md` | 页型菜单 + "按内容形态选形式"决策树 + 逐页审核 rubric + 扩展指引 |
 | Referential | `render_qa.md` | §7 中可机器核验项的执行实现（怎么量） |
+
+**域边界与裁决规则（四个 Decisional 互不重叠，故不存在"谁压过谁"）**：`design_spec` ＝ **怎么排**（设计 / 版面 / 排版）｜`creative_stance` ＝ **以什么姿态排、哪一层可动**｜`paper_correctness` ＝ **科学上成不成立**｜`paper_decomposition` ＝ **排什么内容、按哪个体裁**。裁决只有一步：**看争议动作落在哪个域，就由该域的 Decisional 文件裁**——本文的「冲突时本文赢」只在设计域内成立。两个易错例：①"这张图能不能自己画"是**科学域**，由 `paper_correctness.md` Gate 5 ⑦ 裁（本文 §7 的自绘图硬闸与 `creative_stance §2 L1`、`render_qa A.3a` 都是它的复述，遇 ⑦ 退为指针）；②"本篇体裁要不要被试漏斗 / 结果页三段式"是**体裁域**，由 `paper_decomposition.md §0.5` 加载表裁（本文 §7 那两条清单项是**实证体裁**的，见 §7「内容 / 学术」组的体裁 scope 注）。Referential 文件在任一域内遇到该域的 Decisional 文件，一律退为指针。**同域内同级冲突才上报用户**；跨域冲突按本表自动裁决，不必上报。
 
 真值落点：色值/字体/间距变量 → `assets/tokens.css`；页型/子版式 CSS → `assets/theme.css`；可复制骨架 → `assets/section_templates.html`。

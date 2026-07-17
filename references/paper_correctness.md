@@ -16,6 +16,16 @@
 >
 > Gate 4 ("is the citation real?") and gate 3 ("is the statement right?") are complementary: one
 > checks the reference, the other checks the sentence. Both are required.
+>
+> **Non-paper input (the direct-MD entry, `pipeline.md` §0.5): the gates idle — they are not skipped.**
+> All five still run. A gate with nothing of its kind to check simply comes up empty: no statistics →
+> Gate 1 finds nothing to italicize; no citations → Gates 2 and 4 have no references to judge or verify;
+> no source paper → Gate 3 degrades from "check the claim against the original" to "**the deck is
+> faithful to the input material — nothing added, nothing embellished**", which is the same gate aimed
+> at the material the user actually gave you. **"Idle" and "skipped" are different states**: idle is a
+> *result* you report ("Gate 2: no borrowed claims on any slide — empty"); skipped is a *discipline
+> failure*. `pipeline.md` §0.5's 「正确性门按输入性质裁剪」 means the first, and the two statements do
+> not conflict. Declaring a gate inapplicable **without running it** is the thing 「不可省」 forbids.
 
 ---
 
@@ -202,10 +212,11 @@ does the paper exist, do author/journal/year match. These are complementary; run
 
 **Do not reimplement verification.** The `academic-ref-check` skill owns it. **If the skill is
 present in this environment, load it via the `Skill` tool first**; loading is also what locates
-it, so do not hardcode an absolute path. Then drive its HTTP entry point — its
-`scripts/verify_http.py` lives under the skill's own directory (resolve it from the loaded skill,
-e.g. discover it under `~/.claude/skills/academic-ref-check/` if present rather than assuming that
-path exists on every machine):
+it, so do not hardcode an absolute path. Then drive its HTTP entry point — a script named
+`verify_http.py` that ships **inside that skill's own directory, not this repo** (nothing by that
+name exists here; resolve it from the loaded skill, e.g. discover it under
+`~/.claude/skills/academic-ref-check/` if present rather than assuming that path exists on every
+machine):
 
 ```bash
 # OpenAlex + CrossRef public HTTP, no API key. Parses a raw citation list itself.
@@ -324,6 +335,31 @@ fabricates data — it visualizes the *reported* relationship (slope direction, 
 reversal) without inventing numbers. Rule: **a schematic that honestly diagrams what the paper reported
 is legitimate and high-quality; a guessed/AI-generated *facsimile* of the original figure is forbidden**
 (that crosses into fabrication, I-3). The honest label is the line between the two.
+
+> **⑦ is the SSOT for the real-figure discipline's one authorized exception.** Three other files state
+> the prohibition — `creative_stance.md` §2 L1 (绝对禁令), `render_qa.md` A.3a (设计硬闸),
+> `reuse_spectrum.md` §4 (C-craft 结构硬闸) — and each now defers here for the exception. Precedence is
+> not a contest: "may this figure be drawn?" is a **science-domain** question and this file is the
+> science-domain authority (`design_spec.md` 附录 authority 表). Those three state the rule; ⑦ states
+> its boundary.
+>
+> **The operational test — so the boundary is checkable, not a matter of taste.** A sanctioned schematic
+> may render only **directions and orderings the paper itself reported** (this slope rises; A > B; the
+> curve reverses at the reported age). It must carry **no axis tick values, no data labels, no point
+> coordinates, no legend magnitudes** the paper did not print. **The one-line test: if a viewer can read
+> a *number* off your schematic that the paper never stated, you have invented data — P0.** Reported
+> numbers may still appear as *text* (a caption reading *b* = .66), because that is transcription, not
+> depiction.
+>
+> **Two boundaries that stay hard:**
+> - **The precondition is a genuinely empty path table (⑥), not an inconvenient one.** A schematic is
+>   never a shortcut around a figure you could have fetched. Record the blocked paths as ⑥'s table; an
+>   undrawn path table means the fallback is not yet authorized.
+> - **⑤'s data-semantic colors apply only where the schematic encodes data.** A copyright-blocked
+>   *stimulus* stand-in (an IAPS photo, a face) encodes no data, so it gets **no** data-semantic palette
+>   — placeholder / abstract stand-in only. That case is exactly what `creative_stance.md` §2 L1's
+>   「更不准为此引入金/蓝/绿」 governs, and the two rules do not collide: **data figure → the paper's
+>   colors are mandatory; stimulus stand-in → they are forbidden.**
 
 ---
 

@@ -12,8 +12,8 @@ node_modules/
 _render_qa/
 
 # --- Backup / pre-rework artifacts ---
-# Backups produced by the backup-before-irreversible-rework rule should sit
-# outside the repo tree. Defensively ignore any that leak in.
+# Back up a deck before any irreversible rework — and keep the backup outside
+# the repo tree. Defensively ignore any that leak in.
 .backup-before-*/
 *.before-*.css
 *.backup

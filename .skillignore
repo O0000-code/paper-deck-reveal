@@ -5,19 +5,33 @@
 
 # --- Repo-level documents (for human visitors browsing the GitHub repo) ---
 # Anthropic's skill spec is explicit: "Don't include README.md inside your
-# skill folder." The repo-root README, license trio, and changelog exist for
-# GitHub visitors and legal clarity of the REPOSITORY; they are excluded from
-# the skill bundle but stay git-tracked. NOTE: the per-directory license files
-# under assets/fonts/, assets/worldviews/fonts/, and assets/reveal/ are
-# deliberately NOT excluded — font and reveal.js redistribution obligations
-# travel with the assets, so those license copies ship with every bundle.
+# skill folder." The repo-root READMEs address GitHub visitors, not the Skill
+# runtime, so they are excluded from the bundle but stay git-tracked.
+# CITATION.cff is the same kind of repo-level metadata (defensive entry — no
+# such file exists yet).
 /README.md
 /README.zh.md
-/LICENSE.txt
-/NOTICE.md
-/THIRD_PARTY.md
-/CHANGELOG.md
 /CITATION.cff
+
+# --- Licenses and attribution: never exclude these ---
+# Redistribution obligations travel with the thing redistributed — and that
+# rule has no exception for our own work. The per-directory license files under
+# assets/fonts/, assets/worldviews/fonts/, and assets/reveal/ ship with every
+# bundle because the fonts and reveal.js do (OFL 1.1 §2; MIT). By exactly the
+# same logic LICENSE.txt, NOTICE.md, and THIRD_PARTY.md ship with every bundle
+# too: the bundle IS the Apache-2.0 work, SKILL.md's frontmatter points at
+# LICENSE.txt for the complete terms, and Apache-2.0 §4(a) requires that every
+# recipient of the Work receive a copy of the License — a recipient who never
+# gets one cannot redistribute in turn, which is the freedom the license exists
+# to grant. CHANGELOG.md ships alongside them: it costs a few KB and tells the
+# recipient what they actually have.
+#   => Do NOT add /LICENSE.txt, /NOTICE.md, /THIRD_PARTY.md, or /CHANGELOG.md
+#      here. A leaner bundle comes out of assets/, never out of the licenses.
+
+# --- Version-control internals ---
+# rsync-style filters walk .git/ like any other directory. Most packagers strip
+# it on their own; say it explicitly so no bundle ever carries repo history.
+.git/
 
 # --- Developer-only directories ---
 # Checked into the GitHub repo so contributors can use them, but the Skill

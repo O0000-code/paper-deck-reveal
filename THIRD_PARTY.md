@@ -9,6 +9,13 @@ Every component below is vendored (committed to this repository) and
 therefore redistributed; each entry keeps its original license text
 alongside the bundled files.
 
+The table covers the **skill bundle**. The demo deck under
+`examples/cwiek-2022-bouba-kiki/` additionally redistributes the figures of a
+CC-BY 4.0 research article; that material is accounted for separately, with
+full attribution, in
+[`examples/cwiek-2022-bouba-kiki/CREDITS.md`](examples/cwiek-2022-bouba-kiki/CREDITS.md)
+(mirrored at [`docs/CREDITS.md`](docs/CREDITS.md) for the published demo).
+
 ---
 
 ## Bundled components

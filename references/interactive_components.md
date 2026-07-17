@@ -164,15 +164,25 @@ manipulation control" becomes the audience's own image choice; QC disappears.
 
 ### 3.1 Accessibility & state hygiene (universal, invisible, load-bearing)
 
-Two details that separate a polished interaction from a leaky one — keep them when you adapt:
+Two details that separate a polished interaction from a leaky one — mind them when you adapt:
 
-- **Inert off-screen scenes.** On scene switch, set `inert` + `aria-hidden` on inactive scenes and
-  `tabindex=-1` on their focusable children, so Tab never wanders into a hidden screen. (`exp1.html`
-  `setSceneInteractive()`.) Plus a `prefers-reduced-motion` kill-switch for transitions.
-- **Answer state survives re-render.** Keep each answer (`likingAns[]`, `mcAns`, …) in state
-  *independent of the DOM*, and on re-render repaint the selected state from it. This is why
-  flipping the core manipulation and returning to the measure screen doesn't lose answers. A
-  declarative-schema interaction re-renders constantly; without this it drops inputs.
+- **Focus cannot leak into a scene that isn't mounted.** The shipped templates keep **one scene in
+  the DOM at a time**: `render()` clears `elHost` and appends only the current scene
+  (`faithful.html:333-341`, `faithful_choice.html:216-218`), so there is no off-screen scene for Tab
+  to wander into and nothing to mark `inert`. The `.scene` CSS is nonetheless written for stacking
+  (`position:absolute; inset:0; opacity:0`, revealed by `.on` — `faithful.html:108-113`), because
+  that is the cheap way to get the cross-fade. **So the guarantee is architectural, not defensive:
+  if you switch to keeping every scene mounted and merely toggling `.on`, it evaporates** — hidden
+  scenes stay focusable, and you must then set `inert` + `aria-hidden` on the inactive ones and
+  `tabindex=-1` on their focusable children. Either architecture is defensible; drifting from the
+  first into the second without adding the guards is what leaks. Independent of both: a
+  `prefers-reduced-motion` kill-switch for transitions (`faithful.html:205`).
+- **Answer state survives re-render.** Keep each answer in state *independent of the DOM* — the
+  templates hold them in `answers`, keyed by measure index (`faithful.html:258`) — and on re-render
+  repaint the selected state from it (`:405`, `:425`). This is why flipping the core manipulation
+  and returning to the measure screen doesn't lose answers, and it is what `serialize()` / `restore()`
+  hand to the speaker-view sync (`:487-490`). A declarative-schema interaction re-renders
+  constantly; without this it drops inputs.
 - **两个会复发的布局陷阱（实测踩过，无悬浮动画也照样出）。** ① **绝对定位的 scene 别加 `max-width`**：
   scene 是 `position:absolute; inset:0`（满宽），再叠 `max-width` 而无 `margin:auto` → 盒子缩到该
   宽度却**锚死在左边**，内容看着偏左（指导语"没居中"的真因）。要约束宽度就放到**内层包裹**或子元素上，
