@@ -17,3 +17,5 @@ _render_qa/
 .backup-before-*/
 *.before-*.css
 *.backup
+_render_qa*/
+*.before-*.html

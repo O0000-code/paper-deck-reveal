@@ -251,6 +251,7 @@
 }
 .reveal table thead th{
   color: var(--ink); font-weight: 600;
+  border-top: 2px solid var(--ink);      /* P1-1：表格顶线与表头下线同粗同色（design_spec §1D.4 / 翻车11），消「幽灵空白」 */
   border-bottom: 2px solid var(--ink); letter-spacing: .01em; font-size: var(--ts-sub);
 }
 .reveal table tbody tr:last-child td{ border-bottom: 1px solid var(--line-2); }
@@ -319,11 +320,14 @@
 /* 提高选择器特异性，覆盖通用 .reveal .slides section 的 64px padding —— 否则 iframe 净高被吃掉 */
 .reveal .slides section.interactive-slide{
   display: flex !important; flex-direction: column; height: 720px;
-  padding: 40px 56px 24px;
+  padding: 64px 56px 24px;   /* P1-4：顶 40→64，页头 y 对齐内容网格 65（iframe 净高仍 ≥540，交互实测 530 无溢出） */
 }
+/* P1-4：页头（标题/眉注/红线/小注）对齐内容网格 x=105 —— 左右各让 48px（56+48+1px 边=105）；
+   iframe 保持全宽（1168）不动，只有 deck 层页头入网格。 */
 .reveal .interactive-slide .iv-head{
   display: flex; align-items: baseline; gap: .9em;
   flex: 0 0 auto; line-height: 1.1;
+  margin: 0 48px;
 }
 .reveal .interactive-slide .iv-head h2{
   font-size: 1.4em; margin: 0; font-family: var(--font-cn); line-height: 1.1;
@@ -341,7 +345,7 @@
 /* 交互页标题红线（与内容页 title-rule 同款，上下边距收紧以保 iframe 净高）*/
 .reveal .interactive-slide .iv-rule{
   width: 44px; height: 2px; background: var(--accent); border: 0;
-  margin: 8px 0 8px 0; flex: 0 0 auto;
+  margin: 8px 0 8px 48px; flex: 0 0 auto;   /* P1-4：随页头入网格 x=105 */
 }
 .reveal .interactive-slide iframe{
   flex: 1 1 auto; width: 100%; min-height: 0;
@@ -847,7 +851,8 @@
 .reveal .meta-flag{
   display: inline-block; font-family: var(--font-cn); font-size: var(--ts-meta);
   color: var(--ink-3); letter-spacing: .04em; margin-bottom: 16px;
-  padding: 5px 12px; border: 1px solid var(--line-2); border-radius: 999px;
+  padding: 5px 14px; border: 1px solid var(--line-2); border-radius: 999px;
+  align-self: flex-start;   /* P2-4：pill 收紧到文字宽（flex 列里不再被拉伸成整行） */
 }
 .reveal .reason-grid{
   display: grid; grid-template-columns: 1fr 1fr; gap: 26px;
@@ -1188,7 +1193,7 @@
 
 /* 机制卡（.mech-cards · 机制页）：并列互补解释，等高发丝卡 + 字母节点，无单一焦点，仅末尾理论推测注 */
 .reveal .mech-cards{ flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; margin: 6px 0 16px; }
-.reveal .mech-card{ border: 1px solid var(--line); border-radius: 10px; padding: 26px 30px; display: flex; flex-direction: column; justify-content: center; }
+.reveal .mech-card{ border: 1px solid var(--line); border-radius: 10px; padding: 40px 30px 26px; display: flex; flex-direction: column; justify-content: flex-start; }   /* P1-5：内容顶对齐（等上内边距），两卡字母锚点同一水平线（§1D 考究＝可测量的精确） */
 .reveal .mech-n{ width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--ink-2); font-family: var(--font-display); font-style: italic; font-size: var(--ts-sub); font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
 .reveal .mech-card h4{ font-family: var(--font-cn); font-size: var(--ts-cardmain); font-weight: 600; color: var(--ink); margin: 0 0 12px; }
 .reveal .mech-card p{ font-size: var(--ts-body); line-height: 1.62; color: var(--ink-2); margin: 0; }
@@ -1239,9 +1244,10 @@
   align-items: center; justify-content: center; margin: 8px 0 6px;
 }
 .reveal .figure .fig-band img{
-  max-height: 100%; max-width: 96%; width: auto; object-fit: contain;
+  height: 100%; max-height: 100%; max-width: 96%; width: auto; object-fit: contain;
+  /* height:100%：money figure 撑满图带（§1C.3 图占内容区约⅔为主角）——max-* 不会放大小于自然尺寸的图 */
   border: 1px solid var(--line); border-radius: 6px;
-  box-shadow: 0 1px 8px rgba(0,0,0,.04); background: var(--surface);
+  box-shadow: 0 1px 8px rgba(0,0,0,.04); background: var(--bg);   /* P1-3：白底，object-fit 信箱化不露灰板（design_spec 翻车8） */
 }
 .reveal .figure .fig-cap{
   font-size: var(--ts-meta); color: var(--ink-3); line-height: 1.5;
@@ -1250,7 +1256,7 @@
 .reveal .figure .fig-cap .fc-lbl{ color: var(--accent); font-weight: 600; }
 /* 结果页统计量分组横排（不贴边、分组清晰）*/
 .reveal .figure .stat-line{
-  display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 2px 0 6px;
+  display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 12px 0 6px;
 }
 .reveal .figure .stat-line .si{
   display: inline-flex; align-items: baseline; gap: .55em;
@@ -1261,6 +1267,8 @@
   font-family: var(--font-latin);
   font-variant-numeric: tabular-nums; font-size: var(--ts-stat); color: var(--accent-deep);
 }
+/* P0-1(p18)：chips 只留头号统计一枚红，其余值转近黑（红是点睛，全红＝无重点） */
+.reveal .figure .stat-line .si.quiet .sv{ color: var(--ink); }
 
 /* —— 结果页判据裁决 + 证据区：让结果页从“文字宣告”变成“结论—判据—证据”。 —— */
 .reveal .res-decision{
@@ -1878,13 +1886,28 @@
 /* ③ 交互页观众层小注（slide 小注 · 不进被试程序卡） */
 .reveal .interactive-slide .iv-note{
   flex: 0 0 auto; font-size: var(--ts-micro); color: var(--ink-3);
-  line-height: 1.5; margin: 0 0 7px 0;
+  line-height: 1.5; margin: 0 48px 7px;   /* P1-4：随页头入网格 x=105 */
 }
 .reveal .interactive-slide .iv-note b{ color: var(--ink-2); font-weight: 600; }
 
 /* compare 左栏标签归中性（design_spec §1B「左中性右强调」；deck 主题默认把两 ctag 都染红，
    这里把非强调侧退回灰，红只留强调侧——同时把每页红点收回预算内） */
 .reveal .compare .c-lead .ctag{ color: var(--ink-3); }
+
+/* —— P4b gatefix 通用小件（只调间距/断行，不引新样式语言）—— */
+/* 统计表达式整体不断行：断点只落在字段之间，绝不断进括号/等号内（P1-2） */
+.reveal .nb{ white-space: nowrap; }
+/* §1C.5 稀疏页铺满（p8/p10）：slide-body 单一 gap 掌控、子元素 margin 清零，
+   对照卡行 flex:1 吸收纵向余量（卡内容居中）——末块自然落在公共底线 655 */
+.reveal .content.fill-y .slide-body{ gap: 24px; }
+.reveal .content.fill-y .slide-body > *{ margin: 0; }
+.reveal .content.fill-y .slide-body > :first-child{ margin-top: 4px; }
+.reveal .content.fill-y .slide-body .compare{ flex: 1 1 auto; min-height: 0; }
+/* P2-3(p15) 整页上收：脚注距底回到安全区（≥25px），间距按比例同收不破节奏 */
+.reveal .content.snug .sub-lede{ margin-bottom: 12px; }
+.reveal .content.snug .footnote-line{ margin-top: 10px; }
+/* P2-7(p24)：行内容仍对整块垂直居中，但编号与首行走同一基线（内层 nl-in 承接原 gap） */
+.reveal .num-list .nl-in{ display: flex; gap: 20px; align-items: baseline; min-width: 0; }
 
 /* 密页收紧件（沿用 token，仅调间距/尺寸，不引新样式语言） */
 .reveal .info-list.compact .row{ padding: 12px 0; }
