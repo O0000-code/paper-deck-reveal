@@ -1,0 +1,66 @@
+# render-QA smoke — the deck the repo ships must still render.
+#
+# What this gates: `scripts/render_qa.mjs --phase 1` on the vendored demo deck
+# (examples/cwiek-2022-bouba-kiki). Phase 1 = per-slide statics (zero overflow /
+# zero console errors / zero broken links / zero broken images), offline purity
+# (no external http(s) request), interaction states, and standalone-open. The
+# script exits non-zero when it finds any P0 or P1, so "exit 0" is the gate.
+#
+# Why macos-latest and not ubuntu: decks fall back to the system CJK face
+# (PingFang SC) for Chinese — see assets/tokens.css --font-cn. Linux runners have
+# no PingFang, so the fallback face has different metrics and the pixel overflow
+# assertions produce failures that do not reproduce on a real presenter's machine.
+# macOS runners ship PingFang, which matches the target projection environment.
+#
+# Why phase 1 and not phase 2: phase 2 adds speaker-view / BroadcastChannel /
+# focus assertions, which are legitimate but more brittle headless. Phase 1 is the
+# PR gate; phase 2 stays a local pre-release step (references/render_qa.md).
+
+name: render-QA
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Phase-1 render-QA (demo deck)
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # --no-save keeps the repo free of a package.json it does not otherwise need:
+      # Playwright is a QA-time tool, not a dependency of the Skill.
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install chromium
+
+      # --playwright . points the script's module resolution at the repo root,
+      # where the step above installed it (the script otherwise resolves from the
+      # deck directory, which has no node_modules).
+      # --interaction-config carries this deck's chrome contract (its choice
+      # buttons are `.choice`, not the template default) plus the per-paper
+      # result-leak signal words. Without it the interaction probe degrades to
+      # "gated" and the boundary-nav / leak assertions never actually run.
+      - name: Phase-1 render-QA on the demo deck
+        run: |
+          node scripts/render_qa.mjs \
+            --deck examples/cwiek-2022-bouba-kiki \
+            --phase 1 --playwright . \
+            --interaction-config examples/cwiek-2022-bouba-kiki/interaction_config.json
+
+      - name: Upload render-QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-qa-report
+          path: examples/cwiek-2022-bouba-kiki/_render_qa/
+          if-no-files-found: warn

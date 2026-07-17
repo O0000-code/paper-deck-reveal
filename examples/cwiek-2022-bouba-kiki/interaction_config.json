@@ -1,0 +1,16 @@
+{
+  "nextSelector": "#btnNext",
+  "prevSelector": "#btnPrev",
+  "stateSelectors": ["#progCap", ".scene.on", "[data-scene].on"],
+  "autofillSelectors": [".choice", ".scale button", ".opt", "[role=\"radio\"]"],
+  "resultSignals": [
+    "M =", "M=", "p <", "p<", "p =", "显著", "SD =",
+    "\\d+(?:\\.\\d+)?\\s*%",
+    "[Cc]redible [Ii]nterval",
+    "\\bCrI\\b",
+    "[Aa]verage", "[Mm]ajority", "多数人",
+    "[Cc]ongruen",
+    "(Albanian|Armenian|Danish|Georgian|German|Japanese|Mandarin|Polish|Portuguese|Romanian|Turkish|Zulu)\\b"
+  ],
+  "bridgeSignals": ["你像", "你属于", "你的选择像", "匹配.{0,4}岁", "匹配.{0,4}组", "Matches", "[Yy]ou (are|chose) like", "[Yy]our (choice|answer) matches"]
+}

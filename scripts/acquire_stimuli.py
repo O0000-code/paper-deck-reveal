@@ -34,9 +34,12 @@ WHY 这一步存在：
 import argparse, json, os, ssl, sys, urllib.request, urllib.parse
 
 UA = "Mozilla/5.0 (academic-presentation representative-image acquisition)"
+# TLS 校验保持开启（默认上下文）：本脚本按搜索结果去**任意第三方图床**取图，
+# 关掉校验等于让任何中间人替换刺激图片——对"刺激材料真实性"是致命的。
+# macOS 上若报 CERTIFICATE_VERIFY_FAILED，是 Python 没装根证书，跑一次
+# `/Applications/Python 3.x/Install Certificates.command`（或 `pip install certifi`）即可，
+# 不要靠关校验绕过。
 _CTX = ssl.create_default_context()
-_CTX.check_hostname = False
-_CTX.verify_mode = ssl.CERT_NONE
 
 
 def _get(url, timeout=25):
