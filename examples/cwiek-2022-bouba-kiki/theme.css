@@ -81,9 +81,9 @@
 }
 .reveal em{ font-style: italic; }
 
-/* 统计量：Inter tabular + 斜体 */
+/* 统计量：Inter tabular；斜体只来自内部 <em>（Gate 1 容器前置条件：值容器不带 font-style，数字恒正体） */
 .reveal .stat, .reveal .stat em{
-  font-family: var(--font-latin); font-style: italic;
+  font-family: var(--font-latin);
   font-variant-numeric: tabular-nums; font-size: var(--ts-sub);
   color: var(--accent-deep); letter-spacing: 0;
 }
@@ -288,7 +288,7 @@
 .reveal .figure img{
   max-height: 100%; max-width: 80%; width: auto; object-fit: contain;
   border: 1px solid var(--line); border-radius: 4px;
-  box-shadow: 0 1px 8px rgba(0,0,0,.04); background: var(--surface);
+  box-shadow: 0 1px 8px rgba(0,0,0,.04); background: var(--bg);   /* 白底：object-fit 信箱化时不露灰板（design_spec 翻车8） */
 }
 .reveal .figure .read-hint{
   font-size: var(--ts-body); color: var(--ink-2); line-height: 1.72;
@@ -307,7 +307,7 @@
 }
 .reveal .effect-bar .ef-label{ font-size: var(--ts-body); color: var(--ink-2); }
 .reveal .effect-bar .ef-val{
-  font-family: var(--font-latin); font-style: italic;
+  font-family: var(--font-latin);
   font-variant-numeric: tabular-nums; color: var(--accent-deep); font-size: var(--ts-sub);
 }
 
@@ -473,7 +473,7 @@
 /* 被试 N 大数字点睛 */
 .reveal .study-block .n-big{
   font-family: var(--font-latin); font-variant-numeric: tabular-nums;
-  font-style: italic; color: var(--accent-deep); font-weight: 600;
+  color: var(--accent-deep); font-weight: 600;
 }
 
 /* —— 一行内的指标小卡（被试/平台/时长）—— */
@@ -752,7 +752,7 @@
 /* 结论句尾内联统计量 */
 .reveal .res-concl .ef-inline{
   display: block; margin-top: 6px;
-  font-family: var(--font-latin); font-style: italic;
+  font-family: var(--font-latin);
   font-variant-numeric: tabular-nums; font-size: var(--ts-stat); color: var(--accent-deep);
 }
 /* 小标题（分析 / 解读）：克制的节段标 */
@@ -784,7 +784,7 @@
 .reveal .figure.result .rv-dh{ font-family: var(--font-cn); font-size: var(--ts-micro); font-weight: 600; letter-spacing: .1em; color: var(--ink-3); margin-bottom: 11px; }
 .reveal .figure.result .a-stat{ margin-bottom: 16px; }
 .reveal .figure.result .a-stat .lab{ font-size: var(--ts-compact); color: var(--ink); font-weight: 600; margin-right: .55em; }
-.reveal .figure.result .a-stat .bv{ font-family: var(--font-latin); font-style: italic; font-weight: 600; font-size: 1.32em; color: var(--accent-deep); }
+.reveal .figure.result .a-stat .bv{ font-family: var(--font-latin); font-weight: 600; font-size: 1.32em; color: var(--accent-deep); }
 .reveal .figure.result .a-stat .x{ display: block; margin-top: 5px; font-family: var(--font-latin); font-variant-numeric: tabular-nums; font-size: var(--ts-compact); color: var(--ink-2); }
 .reveal .figure.result .rv-table{ border-collapse: collapse; width: 100%; font-size: var(--ts-compact); font-family: var(--font-text); }
 .reveal .figure.result .rv-table th, .reveal .figure.result .rv-table td{ border: none; border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; line-height: 1.4; vertical-align: middle; }
@@ -1258,7 +1258,7 @@
 }
 .reveal .figure .stat-line .si .sl{ font-size: var(--ts-body); color: var(--ink-2); }
 .reveal .figure .stat-line .si .sv{
-  font-family: var(--font-latin); font-style: italic;
+  font-family: var(--font-latin);
   font-variant-numeric: tabular-nums; font-size: var(--ts-stat); color: var(--accent-deep);
 }
 
