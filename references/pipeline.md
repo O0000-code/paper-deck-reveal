@@ -30,7 +30,7 @@
    （D-⑫：无 build 脚本）   → interactive_template
         ↓                   ↓
    ┌──── render-QA #1（装配后）────────────────────────────┐  → render_qa.md / render_qa.mjs --phase 1
-   │  逐页零溢出/零error/零断链/零坏图 + grep -i cdn 应空    │
+   │  逐页零溢出/零error/零断链/零坏图 + 零真实外链请求        │
    │  + 交互各态能推进/边界翻页/结果泄漏分档 + 独立打开       │
    └──────────────────────────────────────────────────────┘
         ↓
@@ -105,7 +105,7 @@
 
 详清单见 `render_qa.md`，脚本见 `render_qa.mjs`。这里只说**落点与命令**：
 
-- **#1 装配后**：`node scripts/render_qa.mjs --deck <deck> --phase 1`。此时讲稿未装入，跳过 notes/双屏检查（否则全报 notes 为空假阳性）。盯：溢出、坏图、断链、CDN 残留、交互推进/边界/结果泄漏。
+- **#1 装配后**：`node scripts/render_qa.mjs --deck <deck> --phase 1`。此时讲稿未装入，跳过 notes/双屏检查（否则全报 notes 为空假阳性）。盯：溢出、坏图、断链、真实外链请求、交互推进/边界/结果泄漏。
 - **#2 装入后**：`node scripts/render_qa.mjs --deck <deck> --phase 2`。复跑 #1 全部 + notes 分层 + 双屏同步 + 焦点。
 - 脚本**只报问题不改码**（输出 `_render_qa/render_qa_report.md`），喂下面的 audit 闭环。有 P0/P1 时脚本非 0 退出，便于判停。
 - **参数化**：换论文时按 `render_qa.md`「泛化」节填 `--interaction-config`（chrome 选择器 + 结果信号词 + 双屏频道名随论文变，别用 SadArt 默认硬扛 Grisanzio）。

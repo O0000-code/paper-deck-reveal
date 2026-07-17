@@ -31,7 +31,7 @@
 | 内嵌交互页 | `interactive` | `interactive-slide`（+ `data-state="iframe"`） | data-state 是焦点守卫/翻页转发的识别标志，必带 |
 | 收尾 | `closing` | `closing` | |
 
-**为什么 data-template 必带且要对**：它是装配后所有自动化的抓手。漏了或写错，render-QA 数不对页、讲稿装不进对的 `<aside>`、交互页焦点守卫不生效。
+**为什么 data-template 必带且要对**：它是**给人和审核用的页型标记**——render-QA 逐页报问题时按它指认页型、同类页同构横扫按它聚类、设计评审按它判「这类页该长什么样」。（运行时真正驱动行为的是另外两个抓手：`data-state="iframe"` 触发焦点守卫、`<section>` 文档序对位讲稿装入——它们与 data-template 各司其职，别混。）漏了或写错，横向审核就失去聚类依据。
 
 **★ 章节编号从「目录之后」才开始，front matter 不算章（实测栽过）。** 封面 + 前置页（元数据 / 作者 / 汇报结构=目录）是 **front matter**，**不给它们套罗马数字 `section-divider`**；真正的章节（`section-divider` 的 I / II / III…）从**目录页之后**才开始，且编号与目录(agenda)列出的章节**一一对应**。错法：给"论文概览/前言"单做一张 `section-divider`（它占了 I），结果正文每章罗马数字整体后移、和目录里的 I–N 对不上。改法：删掉这种"前置内容分割页"，前置页直接平铺在封面与第一章分割页之间，第一张 `section-divider` 紧跟目录页。
 
