@@ -4,7 +4,7 @@ description: 把一篇学术论文（尤其实证心理学）做成可放映、�
 license: Apache-2.0. LICENSE.txt has complete terms
 compatibility: Requires Node.js 18+ with Playwright (render QA) and Python 3.10+ with Pillow (figure tooling). Built for Claude Code; runs on any agent that loads SKILL.md.
 metadata:
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # paper-deck-reveal

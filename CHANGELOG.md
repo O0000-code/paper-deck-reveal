@@ -5,7 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - unreleased
+## [1.0.1] - 2026-07-17
+
+### Fixed
+
+- Install path table named the wrong skills directory for three of four agents
+  (Goose, Roo, Cursor) and mislabelled Codex's current path as legacy. Every
+  wrong path was a legal directory, so following the table installed the skill
+  where the agent would never read it — without an error. Corrected against the
+  `npx skills` agent table.
+- `THIRD_PARTY.md` linked to `examples/` and `docs/` relatively; inside an
+  installed bundle `.skillignore` has removed both, leaving a dead link to the
+  document that discharges the demo's CC-BY attribution. Now links out
+  absolutely and states that the demo is repository-only.
+- Demo deck slide 13: the measurement callout overflowed its grid cell 33px into
+  the bottom safe area on every machine, and past the slide edge on runners
+  whose text metrics wrap it one line further (caught by CI on macOS). Copy
+  tightened per the design system's own rule — trim the copy, never touch the
+  edge.
+
+## [1.0.0] - 2026-07-17
 
 First public release. The Skill was developed and validated on two real
 paper-to-deck cases, then generalized and re-engineered for open source.
