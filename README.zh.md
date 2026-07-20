@@ -22,7 +22,7 @@
 <a href="SKILL.md"><img src="https://img.shields.io/badge/agent-Skill-000?style=flat-square" alt="Agent Skill"/></a>
 <img src="https://img.shields.io/badge/Node-18+_·_Playwright-000?style=flat-square" alt="Node 18+ · Playwright"/>
 <img src="https://img.shields.io/badge/Python-3.10+_·_Pillow-000?style=flat-square" alt="Python 3.10+ · Pillow"/>
-<img src="https://img.shields.io/badge/version-1.0.1-000?style=flat-square" alt="v1.0.0"/>
+<img src="https://img.shields.io/badge/version-1.0.2-000?style=flat-square" alt="v1.0.2"/>
 
 </div>
 
@@ -194,10 +194,11 @@ git clone https://github.com/O0000-code/paper-deck-reveal.git \
 
 ## 配套 Skill，以及没有它们会怎样
 
-有两个配套 Skill 接在这条链上，且都不随仓分发。每一条降级路径都是写死的契约：没有它们，这个 Skill 照样跑，而那几道门照样关着。每个依赖的分发档位在 [`docs/DEPENDENCY-MATRIX.md`](docs/DEPENDENCY-MATRIX.md)。
+配套 Skill 接在这条链上，且都不随本仓分发。每一条都有写死的降级契约——没有它们，这个 Skill 照样跑，那几道门照样关着。每个依赖的分发档位在 [`docs/DEPENDENCY-MATRIX.md`](docs/DEPENDENCY-MATRIX.md)。
 
 - **`academic-ref-check`** 驱动 DOI 核验门。它在 [`O0000-code/meta-analysis-skill`](https://github.com/O0000-code/meta-analysis-skill) 的 `skills/academic-ref-check/` 下，**刻意不随本仓分发**：它的非商用条款（PolyForm-NC-1.0.0 ＋ CC-BY-NC-SA-4.0）是跟着它走的，把它 vendor 进一个 Apache-2.0 仓库，等于把那条限制悄悄转嫁给你。没有它，这道门退回 MCP 或逐条人工核验——但无论如何它都不会为你打开。
-- **`academic-voice-zh` ＋ `humanizer-zh`** 是中文去 AI 味的那一趟。它们是作者自己的，且**尚未公开**——本仓不假装不是这样。没有它们，这两步跳过，而随仓分发的 `scripts/check_notes_voice.py` 继续强制那两条硬禁忌。任何契约兼容的去 AI Skill 都能顶替最后那一扫；[`humanizer`](https://github.com/blader/humanizer)、[`humanizer-academic-zh`](https://github.com/cangtianhuang/humanizer-academic-zh)、[`humanizer-zh-academic`](https://github.com/redbaronyyyyy-eng/humanizer-zh-academic) 与 [`humanize-academic-writing`](https://github.com/momo2young/humanize-academic-writing) 均为 MIT，且都收录在 [awesome-academic-skills](https://github.com/O0000-code/awesome-academic-skills) 里。*第三方元数据，未经核实——2026-07-17 的快照。*
+- **`humanizer-zh`** 是讲稿写后的 AI 痕迹终扫。它是 **op7418 的公开 MIT skill**（派生链 [`blader/humanizer`](https://github.com/blader/humanizer) © Siqi Chen → [`op7418/Humanizer-zh`](https://github.com/op7418/Humanizer-zh) → `hardikpandya/stop-slop`）。**不随本仓分发**；当讲稿去 AI 那步用得到它、而环境里没装时，运行本 skill 的 agent 就地把它装上再用——`npx skills add op7418/Humanizer-zh`，或 `git clone` 到你的 skills 目录——装完即用。若确实装不了（离线 / 沙箱），终扫退化为随仓分发的 `scripts/check_notes_voice.py`（强制那两条硬禁忌）。本仓只作 humanizer-zh 的使用者，保留其完整归属链。英文成片则用它的英文上游 [`blader/humanizer`](https://github.com/blader/humanizer)（同为 MIT）。
+- **`academic-voice-zh`** 是写前的写作理念内化。它是**作者自己的、尚未公开**，无法自动安装；没有它，这一步退回 [`references/speaker_notes_method.md`](references/speaker_notes_method.md) §1–§4 已写死的口吻纪律 + 同样的硬禁忌。
 
 <br/>
 

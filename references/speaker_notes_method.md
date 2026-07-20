@@ -116,7 +116,12 @@
 
 **去 AI 不在本 skill 里另造逻辑**——直接加载两个现成 skill。重写它们就是给本 skill 加税，而且它们已经是完整方法论。
 
-**这两个 skill 为作者体系工具、暂未开源（Pending 档）。环境装有则必须按下述顺序加载；未装则这两步跳过——写前以本文件 §1–§4 的口吻纪律 + §5.1/§5.2 禁忌自查替代，写后终扫退化为 `check_notes_voice.py`（英文场景可用 contract-compatible 的通用 humanizer 类 skill 替代终扫）。无论装没装，§5.1 两条 grep 级硬禁忌都强制（脚本随本 skill 分发、必跑、配额=0）：**
+**这两个 skill 归属不同、处理也不同，务必分开对待：**
+
+- **`humanizer-zh` ＝ op7418 的公开 MIT skill**（派生链 blader/humanizer © Siqi Chen → op7418/Humanizer-zh → hardikpandya/stop-slop；仓库 https://github.com/op7418/Humanizer-zh）。**写后终扫用得到它、而环境里没装时，就地自己把它装上再用**——装进你（运行本 skill 的 agent）自己的 skills 目录：`npx skills add op7418/Humanizer-zh`，或 `git clone https://github.com/op7418/Humanizer-zh` 到该目录；装完加载、做终扫。**只有确实装不了（离线 / 沙箱）时才跳过它**，退化为 §5.1 的 `check_notes_voice.py`。本仓只作它的使用者：不打包它的字节、保留其归属链。英文成片则用它的英文上游 blader/humanizer（同为 MIT）。
+- **`academic-voice-zh` ＝ 作者自己的、尚未公开（Pending 档）**，没有可拉取的公开仓、装不了——就跳过它，写前以本文件 §1–§4 的口吻纪律 + §5.1/§5.2 禁忌自查替代。
+
+装上 / 已装后，按下述顺序加载。**无论装没装，§5.1 两条 grep 级硬禁忌都强制**（`check_notes_voice.py` 随本 skill 分发、必跑、配额=0）：**
 
 - **写前 → `academic-voice-zh`**：**动笔前**加载，内化写作理念（信任经济学 / 注意力经济性 / 判断即人味 / 删除测试 + 六个错误前提）。它自己就写明"务必在执笔类任务开始写作之前加载——事前内化远比事后清扫有效"。
 - **写后 → `humanizer-zh`**：全文写完后做模式终扫（去通用 AI 痕迹）。

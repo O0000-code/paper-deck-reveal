@@ -22,7 +22,7 @@ Faithful in-slide experiment walkthroughs · paper-grade correctness gate · spe
 <a href="SKILL.md"><img src="https://img.shields.io/badge/agent-Skill-000?style=flat-square" alt="Agent Skill"/></a>
 <img src="https://img.shields.io/badge/Node-18+_·_Playwright-000?style=flat-square" alt="Node 18+ · Playwright"/>
 <img src="https://img.shields.io/badge/Python-3.10+_·_Pillow-000?style=flat-square" alt="Python 3.10+ · Pillow"/>
-<img src="https://img.shields.io/badge/version-1.0.1-000?style=flat-square" alt="v1.0.0"/>
+<img src="https://img.shields.io/badge/version-1.0.2-000?style=flat-square" alt="v1.0.2"/>
 
 </div>
 
@@ -199,10 +199,11 @@ The routing table in [`SKILL.md`](SKILL.md) says which of the 18 documents in [`
 
 ## Companion skills, and what happens without them
 
-Two companion skills are wired into the chain, and neither is bundled. Each degrade path is a written contract: the Skill runs without them, and the gates stay shut. Distribution tiers for every dependency are in [`docs/DEPENDENCY-MATRIX.md`](docs/DEPENDENCY-MATRIX.md).
+Companion skills are wired into the chain, and none is bundled here. Each has a written degrade contract — the Skill runs without any of them, and the gates stay shut. Distribution tiers for every dependency are in [`docs/DEPENDENCY-MATRIX.md`](docs/DEPENDENCY-MATRIX.md).
 
 - **`academic-ref-check`** drives the DOI-verification gate. It lives in [`O0000-code/meta-analysis-skill`](https://github.com/O0000-code/meta-analysis-skill) at `skills/academic-ref-check/` and is deliberately **not bundled here**: its noncommercial terms (PolyForm-NC-1.0.0 + CC-BY-NC-SA-4.0) travel with it, and vendoring them into an Apache-2.0 repo would quietly transfer that restriction to you. Without it, the gate falls back to MCP or manual per-reference verification — it does not open either way.
-- **`academic-voice-zh` + `humanizer-zh`** are the Chinese de-AI writing pass. They are the author's, and **not yet public** — this repo does not pretend otherwise. Without them, those two steps are skipped and `scripts/check_notes_voice.py`, which ships here, keeps enforcing the two hard taboos. Any contract-compatible de-AI skill substitutes for the final sweep; [`humanizer`](https://github.com/blader/humanizer), [`humanizer-academic-zh`](https://github.com/cangtianhuang/humanizer-academic-zh), [`humanizer-zh-academic`](https://github.com/redbaronyyyyy-eng/humanizer-zh-academic) and [`humanize-academic-writing`](https://github.com/momo2young/humanize-academic-writing) are all MIT and indexed in [awesome-academic-skills](https://github.com/O0000-code/awesome-academic-skills). *Third-party metadata, unverified — a snapshot as of 2026-07-17.*
+- **`humanizer-zh`** is the write-after AI-tells sweep on speaker notes. It is **op7418's public MIT skill** (chain: [`blader/humanizer`](https://github.com/blader/humanizer) © Siqi Chen → [`op7418/Humanizer-zh`](https://github.com/op7418/Humanizer-zh) → `hardikpandya/stop-slop`). It is **not bundled**; when the notes de-AI step needs it and it is not installed, the running agent installs it on demand — `npx skills add op7418/Humanizer-zh`, or `git clone` it into your skills directory — then uses it. If that is not possible (offline/sandbox), the sweep degrades to `scripts/check_notes_voice.py`, which ships here and enforces the two hard taboos. This repo is only a user of humanizer-zh; its attribution chain is preserved. For English decks, its English upstream [`blader/humanizer`](https://github.com/blader/humanizer) (MIT) applies.
+- **`academic-voice-zh`** is the write-before writing-philosophy pass. It is **the author's own and not yet public**, so it cannot be auto-installed; without it, that step falls back to the writing discipline written into [`references/speaker_notes_method.md`](references/speaker_notes_method.md) §1–§4 plus the same hard taboos.
 
 <br/>
 

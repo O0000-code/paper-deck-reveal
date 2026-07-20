@@ -5,6 +5,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-07-20
+
+### Changed
+
+- `humanizer-zh` is now handled as an **on-demand dependency**. When the speaker-notes
+  de-AI sweep needs it and it is not installed, the running agent installs it itself from
+  its public repository (`npx skills add op7418/Humanizer-zh`, or `git clone`), then uses
+  it. It is not bundled; if installation is impossible (offline/sandbox) the sweep degrades
+  to `scripts/check_notes_voice.py`, which keeps the two hard taboos mandatory.
+
+### Fixed
+
+- Corrected the provenance of `humanizer-zh`: it is [op7418](https://github.com/op7418/Humanizer-zh)'s
+  public **MIT** skill (chain: blader/humanizer © Siqi Chen → op7418 → hardikpandya/stop-slop),
+  not an author-private, unpublished skill. `academic-voice-zh` remains the author's own and
+  genuinely pending. `README.md`, `README.zh.md`, `docs/DEPENDENCY-MATRIX.md`, and
+  `references/speaker_notes_method.md` were updated to reflect this and to preserve the
+  attribution chain. This repository is only a *user* of humanizer-zh.
+
 ## [1.0.1] - 2026-07-17
 
 ### Fixed

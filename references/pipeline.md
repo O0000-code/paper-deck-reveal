@@ -35,7 +35,7 @@
    └──────────────────────────────────────────────────────┘
         ↓
    〔讲稿〕：先问用户 路径 A（AI 起草可改稿）or 路径 B（用户自写）   → speaker_notes_method.md
-        │  去 AI：（装有则）写前 academic-voice-zh → 写后 humanizer-zh；check_notes_voice 必跑（两禁忌=0）
+        │  去 AI：写前 academic-voice-zh（装有则）→ 写后 humanizer-zh（缺则自装 op7418，见 speaker_notes §5）；check_notes_voice 必跑（两禁忌=0）
         ↓
    〔file→note 装入〕：replace_notes_from_md（只机械替换，修笔误是装入前人工过，不进脚本 D-⑮）
         ↓
