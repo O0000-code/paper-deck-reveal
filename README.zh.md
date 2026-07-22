@@ -22,7 +22,7 @@
 <a href="SKILL.md"><img src="https://img.shields.io/badge/agent-Skill-000?style=flat-square" alt="Agent Skill"/></a>
 <img src="https://img.shields.io/badge/Node-18+_·_Playwright-000?style=flat-square" alt="Node 18+ · Playwright"/>
 <img src="https://img.shields.io/badge/Python-3.10+_·_Pillow-000?style=flat-square" alt="Python 3.10+ · Pillow"/>
-<img src="https://img.shields.io/badge/version-1.0.2-000?style=flat-square" alt="v1.0.2"/>
+<img src="https://img.shields.io/badge/version-1.1.0-000?style=flat-square" alt="v1.1.0"/>
 
 </div>
 
@@ -189,6 +189,18 @@ git clone https://github.com/O0000-code/paper-deck-reveal.git \
 ```
 
 [`SKILL.md`](SKILL.md) 里的路由表告诉你每一步该翻开 [`references/`](references/) 18 份文档里的哪一份；[`scripts/`](scripts/) 里的 10 个脚本干确定性的活。
+
+<br/>
+
+## 本仓也含 `deck-craft`（pptx 轨姊妹）
+
+本仓还带 [`deck-craft/`](deck-craft/)——本 skill 的 pptx 轨对应物。同一套设计哲学与工序，介质不同：它把源材料做成投影就绪、内容密集的 **`.pptx`** 报告成片（python-pptx），而 `paper-deck-reveal` 产出可交互的离线 **HTML**。它是**自包含的姊妹 skill——不是本 skill 的依赖**，故本 README 不再对它展开叙述。完整 `git clone` 会一并带上它；若想单独安装：
+
+```bash
+npx skills add https://github.com/O0000-code/paper-deck-reveal/tree/main/deck-craft
+```
+
+分流：要可交互离线 HTML → `paper-deck-reveal`；要内容密集的 `.pptx` 报告 → `deck-craft`；轻量单次 `.pptx` → 公开的 `pptx` skill。
 
 <br/>
 

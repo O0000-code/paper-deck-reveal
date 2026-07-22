@@ -5,6 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-07-21
+
+### Added
+
+- **`deck-craft`** — the pptx-track sibling skill, folded into the repo at
+  [`deck-craft/`](deck-craft/). Same design philosophy and pipeline as
+  `paper-deck-reveal`, different medium: it turns source material into a
+  projection-ready, content-dense `.pptx` report deck (python-pptx), where
+  `paper-deck-reveal` produces interactive, offline HTML. It is a self-contained
+  skill (its own `SKILL.md`, `LICENSE.txt`, scripts, and references), installable
+  on its own with `npx skills add https://github.com/O0000-code/paper-deck-reveal/tree/main/deck-craft`
+  or bundled with a full `git clone`. Cleaned of private-environment coupling for
+  public release: no `~/.claude/rules/` references, `practical-ui` softened to an
+  optional runtime pointer (its copyrighted content is never bundled), and
+  `humanizer-zh` handled as op7418's public MIT skill installed on demand.
+
+### Changed
+
+- `SKILL.md` routing now distinguishes three targets: interactive offline HTML →
+  `paper-deck-reveal`; a content-dense `.pptx` report → `deck-craft`; a light
+  one-off `.pptx` → the public `pptx` skill. `README.md` / `README.zh.md` gain a
+  non-narrated "Also in this repo" note for `deck-craft`.
+
 ## [1.0.2] - 2026-07-20
 
 ### Changed

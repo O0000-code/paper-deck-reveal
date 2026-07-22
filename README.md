@@ -22,7 +22,7 @@ Faithful in-slide experiment walkthroughs · paper-grade correctness gate · spe
 <a href="SKILL.md"><img src="https://img.shields.io/badge/agent-Skill-000?style=flat-square" alt="Agent Skill"/></a>
 <img src="https://img.shields.io/badge/Node-18+_·_Playwright-000?style=flat-square" alt="Node 18+ · Playwright"/>
 <img src="https://img.shields.io/badge/Python-3.10+_·_Pillow-000?style=flat-square" alt="Python 3.10+ · Pillow"/>
-<img src="https://img.shields.io/badge/version-1.0.2-000?style=flat-square" alt="v1.0.2"/>
+<img src="https://img.shields.io/badge/version-1.1.0-000?style=flat-square" alt="v1.1.0"/>
 
 </div>
 
@@ -194,6 +194,18 @@ Serial trunk, one three-way fork. The order is load-bearing, not decorative: con
 ```
 
 The routing table in [`SKILL.md`](SKILL.md) says which of the 18 documents in [`references/`](references/) to open at each step; 10 scripts in [`scripts/`](scripts/) do the deterministic work.
+
+<br/>
+
+## Also in this repo: `deck-craft` (the pptx sibling)
+
+The repo also ships [`deck-craft/`](deck-craft/) — the pptx-track counterpart to this skill. Same design philosophy and pipeline, different medium: it turns source material into a projection-ready, content-dense **`.pptx`** report deck (via python-pptx), where `paper-deck-reveal` produces interactive, offline **HTML**. It is a self-contained sibling skill — **not a dependency of this one** — so this README does not narrate it further. A full `git clone` brings it along; to install it on its own:
+
+```bash
+npx skills add https://github.com/O0000-code/paper-deck-reveal/tree/main/deck-craft
+```
+
+Routing: interactive offline HTML → `paper-deck-reveal`; a content-dense `.pptx` report → `deck-craft`; a light one-off `.pptx` → the public `pptx` skill.
 
 <br/>
 
