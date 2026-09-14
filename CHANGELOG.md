@@ -5,6 +5,48 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-09-14
+
+### Changed
+
+- **Cover** — new default archetype "framed text block" (`.cover`): two hairlines
+  (120px from top/bottom edges) enclose only the title group; the kicker sits above
+  the top rule and the citation / presenter line below the bottom rule, fully mirrored;
+  a single left axis shared with inner pages (104px); red only on kicker + short rule;
+  title Fraunces 400 / 60px, auto-centred between the rules for 1–3 lines; the hook
+  lives in `.cv-sub` as near-black `<b>` keywords. The previous stacked cover is kept as
+  `.cover.cover-stack` (hook variant `.cover-hook` on top of it). Ported from the
+  author's Claude Design refinement (2026-06-30, "C′ framed · revised"), with the
+  canvas-local 112px axis normalised to the deck's 104px and the short rule to 44×2.
+- **Content-page title** — `h2.t2` "red head word · grey dot · near-black subtitle"
+  is now the default for every content page (`study-h2` remains as an alias). The
+  `design_system` Don't entry "coloured titles" is narrowed to "whole-sentence coloured
+  titles"; only the head word takes the accent.
+- **Metadata page** — `.content.fill-y` + `.info-list` becomes an evenly distributed
+  ledger: rows share the slide height, inline grey notes via `.sub`; label one step
+  smaller than the value; at most one `.warm` per page.
+
+### Added
+
+- `section_templates.html` sub-layouts **M · AUTHORS-2COL** (author page default:
+  two columns, name → topic → affiliation·position + role, red only on the corresponding
+  author), **N · DEF-NEQ** (definition band + single "≠" pair; the paper's own concept
+  card uses white + 3px red top rule `.is-this`), **O · RQ-TRAJECTORY** (question band →
+  prediction sketch SVG with mandatory "预测示意 · 非数据" tag → two-column footnote).
+- Generic `.focus-topline` — the only vetted "second focus" device when a page already
+  carries its one pink band.
+- `design_spec` §1A.5 / §4 / §7, `creative_stance` §3 archetype menu (cover ①②③,
+  research-question page, author page), `page_types_and_layout` §2/§3,
+  `paper_decomposition` §6.1/§6.2 (author page two tiers; positions never inferred),
+  `design_system` (display tier for the cover; leaf-only sizing rule for nested tokens).
+
+### Not synced (deliberately)
+
+- The refined export's truncated Title-Case cover title, the italic emphasis on one
+  title word, and the removal of English term annotations on the concept page were
+  inherited from a pre-2026-06-26-14:21 snapshot, not design decisions; the skill keeps
+  its full-exact-title and English-annotation rules.
+
 ## [1.1.0] - 2026-07-21
 
 ### Added

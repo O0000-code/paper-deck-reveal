@@ -10,13 +10,16 @@
      1) 每个 section 必带 data-template（页型路由：QA/笔记装入/交互识别都靠它）。class 与
         data-template 通常同名（content/table 例外见下）；语义名↔data-template↔class 对照表见
         references/page_types_and_layout.md。
-     2) 内容页骨架恒为：<h2> 标题 → <hr class="title-rule"> 短强调线 → <div class="slide-body"> 容器。
+     2) 内容页骨架恒为：<h2 class="t2"> 标题 → <hr class="title-rule"> 短强调线 → <div class="slide-body"> 容器。
         slide-body 里再放子版式。标题与 slide-body 之间不要塞别的。
+        标题形态全片统一「红主词 · 灰点 · 黑副题」：<span class="ex">主词</span><span class="dot">·</span><span class="sub">副题</span>
+        ——主词是这页的名词（研究问题 / 核心概念 / 实验 2），副题是这页的主张或张力（一行装得下）。
+        整句标题不染红。实验页的 .study-h2 是同一形态的别名。
      3) 每个 section 末尾留一个 <aside class="notes">——这是讲稿装入点（一页一个，重复会显示两次）。
         骨架里先放空 <ul><li>，由 D 域讲稿流程填。
 
      这些是 ~7 个一级页型的菜单，不是上限——论文论证结构需要新页型就新增（D-⑯）。
-     子版式同理：下面 ~12 个是高频样例，按「内容形态」选（决策树见 page_types_and_layout.md），
+     子版式同理：下面 ~15 个是高频样例，按「内容形态」选（决策树见 page_types_and_layout.md），
      不够就照同一视觉语言（token/字号阶/8px/发丝边）造新的。
      强调色一律 var(--accent)；论文图表的数据语义色（如 正=金/负=绿）是另一色域、不复用 --accent。
      ============================================================ -->
@@ -24,18 +27,44 @@
 
 <!-- ╔══════════════════════════════════════════════════════════╗
      ║  一级页型 1 · COVER（封面）   data-template="cover"        ║
-     ║  垂直构图、纯白、无色块；论文名走 Fraunces（.en/默认 h1）  ║
+     ║  默认 = 框界版心：两道发丝线只夹标题组，kicker 出框在上、  ║
+     ║  出处 / 汇报人出框在下，上下镜像；全页一条左轴（= 内页）。 ║
+     ║  纯白、无色块；红只 kicker + 短横两处。                    ║
+     ║  ★ h1 = 论文完整、确切标题：逐字、不截断、casing 照原文    ║
+     ║    （page_types_and_layout.md 封面行）；中文钩子进 .cv-sub ║
+     ║    用 <b> 近黑关键词承载，不染红。                         ║
      ╚══════════════════════════════════════════════════════════╝ -->
 <section class="cover" data-template="cover">
-  <div class="kicker">〔场合 · 类型，如「X 月 X 日组会 · 文献精读」〕</div>
-  <h1>〔论文英文标题<br>可两行〕</h1>
-  <p class="subtitle">〔一句中文副题：这篇研究在问什么〕</p>
+  <div class="cv-kicker">〔场合 · 类型，如「周五组会 · 文献精读」〕</div>
+  <div class="cv-rule top"></div>
+  <div class="cv-body">
+    <h1>〔论文英文完整标题<br>可两到三行，标题组自动在两线间居中〕</h1>
+    <div class="cv-redrule"></div>
+    <p class="cv-sub">〔一句中文副题：这篇研究在问什么，<b>关键短语</b>近黑加粗，<br>可两行〕</p>
+  </div>
+  <div class="cv-rule bot"></div>
+  <div class="cv-foot">
+    <div class="cite">〔作者 (年份), <em>期刊名</em>, 卷(期), 文章号 · DOI〕</div>
+    <div class="who">汇报人 〔署名〕　·　〔日期〕</div>
+  </div>
+  <aside class="notes"><ul><li></li></ul></aside>
+</section>
+
+<!-- 备选 · 纵向堆叠式（archetype ②）：<section class="cover cover-stack">，kicker → h1 → .subtitle → .meta
+     整组垂直居中（2026-09 前的默认）。钩子式（③）= 把 .subtitle 换成 <p class="cover-hook">…<b>钩子</b>…</p>
+     （红左线 + 红关键词）——它的 border-left 会让副题离开左轴，钩子能用默认封面的 <b> 承载时优先默认。
+<section class="cover cover-stack" data-template="cover">
+  <div class="kicker">〔场合 · 类型〕</div>
+  <h1>〔论文英文完整标题〕</h1>
+  <p class="subtitle">〔一句中文副题〕</p>
   <div class="meta">
     <div class="cite">〔作者 (年份), <em>期刊名</em>, 卷(期), 文章号〕</div>
     <div class="who">汇报人：〔署名〕　｜　〔日期〕</div>
   </div>
   <aside class="notes"><ul><li></li></ul></aside>
 </section>
+-->
+
 
 
 <!-- ╔══════════════════════════════════════════════════════════╗
@@ -63,7 +92,7 @@
      ║  确需居中的稀疏页才给 slide-body 加 .vcenter。             ║
      ╚══════════════════════════════════════════════════════════╝ -->
 <section class="content" data-template="content">
-  <h2>〔页标题〕</h2>
+  <h2 class="t2"><span class="ex">〔主词〕</span><span class="dot">·</span><span class="sub">〔副题：这页的主张或张力〕</span></h2>
   <hr class="title-rule">
   <div class="slide-body">
     <!-- ↓ 这里放一个子版式骨架（从下半「子版式库」复制） -->
@@ -81,7 +110,7 @@
      ║  仅横向发丝线、表头 2px 近黑下框；唯一焦点行 tr.hl 极淡强调底║
      ╚══════════════════════════════════════════════════════════╝ -->
 <section class="content table-slide" data-template="table">
-  <h2>〔表格页标题〕</h2>
+  <h2 class="t2"><span class="ex">〔主词〕</span><span class="dot">·</span><span class="sub">〔副题〕</span></h2>
   <hr class="title-rule">
   <div class="slide-body">
     <table>
@@ -204,13 +233,17 @@
      ════════════════════════════════════════════════════════════ -->
 
 
-<!-- 子版式 A · INFO-LIST（标签|值 信息行）
+<!-- 子版式 A · INFO-LIST（标签|值 信息行 · 等距账本）
      何时用：罗列型信息（基本信息、元数据），一项一行。
-     ★ 反 R1 返工：罗列信息绝不用一排等宽卡片，用「标题 + 信息行/小表」。 -->
+     ★ 反 R1 返工：罗列信息绝不用一排等宽卡片，用「标题 + 信息行/小表」。
+     ★ 元数据页默认给 <section class="content fill-y">：信息行均分页高、末行落在底部安全区，
+       不再「内容堆上半、底部留白」（4–6 行为宜；≤3 行改 .vcenter）。
+       附注（期刊分区 / 数据仓库）用 <span class="sub"> 跟在值后同行灰小字；确需另起一行才用 .ln。
+       红收敛：全页 .warm 至多一处（主线构念），其余关键词 <strong> 近黑。 -->
 <div class="info-list">
-  <div class="row"><div class="k">〔字段〕</div><div class="v">〔值，可含 <em>斜体期刊名</em> / <strong>加粗</strong>〕</div></div>
+  <div class="row"><div class="k">〔字段〕</div><div class="v">〔值，可含 <em>斜体期刊名</em> / <strong>加粗</strong>〕<span class="sub">〔同行灰小注〕</span></div></div>
   <div class="row"><div class="k">〔字段〕</div><div class="v">〔值〕</div></div>
-  <div class="row"><div class="k">〔字段〕</div><div class="v">〔值<span class="ln">可换行补一句灰色小字</span></div></div>
+  <div class="row"><div class="k">〔字段〕</div><div class="v">〔值<span class="ln">确需换行的补充〕</span></div></div>
 </div>
 
 
@@ -384,4 +417,110 @@
     <div class="takeaway"><div class="tn">3</div><h4>〔要点〕</h4><p>〔一句〕</p></div>
   </div>
   <div class="final-limit"><strong>限定</strong>：〔边界与适用范围；存疑数字宁删不赌。〕</div>
+</div>
+
+
+<!-- 子版式 M · AUTHORS-2COL（作者页默认形态「双栏 · 只讲四件事」）
+     何时用：作者页（元数据页之后）。每位作者只交代四件事：姓名（最重）→ 研究主题（次之）→
+     履历「院校 · 职位」与署名角色（安静辅文）。左栏 1–3 作者 / 右栏 4–6，中缝竖线、块间横线左右对齐，
+     块均分页高（section 加 fill-y）。红只点通讯一处（.role.is-corr）；引用校验提醒 / 实验室合作 /
+     职能分工对这页是噪音——进演讲者备注，不上版面（paper_decomposition §6.2）。
+     ★ 信息密（要放 h-index / 现任去向 / 实验室）→ 改用 .table-slide 四列表（同 §6.2）。
+     ★ 内容纪律不变：角色列按论文实际标（并列一作两人都 *、通讯可不是一作）；「院校 · 职位」要答清
+       是该校的什么（博士生 / 研究者 / 教授），研究时期与现任别混在一格，都不能凭记忆（§6.3）。
+     接法：<section class="content fill-y" data-template="content"> → .slide-body > .authors-2col -->
+<div class="authors-2col">
+  <div class="col">
+    <div class="author">
+      <div class="name-row"><span class="name">〔作者 1〕</span><span class="role">〔并列一作 *〕</span></div>
+      <div class="affil">〔院校 · 职位（研究时期）〕</div>
+      <div class="topic">〔研究主题一句〕</div>
+    </div>
+    <div class="author">
+      <div class="name-row"><span class="name">〔作者 2〕</span><span class="role">〔并列一作 *〕</span></div>
+      <div class="affil">〔院校 · 职位〕</div>
+      <div class="topic">〔研究主题〕</div>
+    </div>
+    <div class="author">
+      <div class="name-row"><span class="name">〔作者 3〕</span><span class="role">〔第三作者〕</span></div>
+      <div class="affil">〔院校 · 职位〕</div>
+      <div class="topic">〔研究主题〕</div>
+    </div>
+  </div>
+  <div class="col">
+    <div class="author">
+      <div class="name-row"><span class="name">〔作者 4〕</span><span class="role">〔第四作者〕</span></div>
+      <div class="affil">〔院校 · 职位〕</div>
+      <div class="topic">〔研究主题〕</div>
+    </div>
+    <div class="author">
+      <div class="name-row"><span class="name">〔作者 5〕</span><span class="role">〔资深作者〕</span></div>
+      <div class="affil">〔院校 · 职位〕</div>
+      <div class="topic">〔研究主题〕</div>
+    </div>
+    <div class="author">
+      <div class="name-row"><span class="name">〔作者 6〕</span><span class="role is-corr">〔通讯 · 资深〕</span></div>
+      <div class="affil">〔院校 · 职位〕</div>
+      <div class="topic">〔研究主题〕</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- 子版式 N · DEF-NEQ（概念页 archetype「定义带 + 单一『≠』对照 + 操作化脚注」）
+     何时用：核心是「一个易混区分」的概念页（状态追求 ≠ 刺激追求 / 选择 ≠ 体验）。
+     ★ 焦点纪律：定义带是本页唯一一处粉底；「本文测的那张」卡用 白底 + 3px 红顶线（.is-this）承载第二焦点，
+       不开第二块粉底（两块粉底会撞、把红稀释成套路）。任何页面第二个要标记的块都可用 .focus-topline。
+     ★ 术语首次出现括注英文原词（这页正是术语最密的地方，别为整洁删掉）。 -->
+<div class="kc-def">
+  <div class="sec-l">概念定义</div>
+  <h3>〔构念（英文原词）= 一句话定义〕</h3>
+  <p>〔为什么它成立 / 反例性在哪：<span class="warm">主线词</span>〕</p>
+</div>
+<div class="kc-pair">
+  <div class="kc-card">
+    <div class="kc-t"><span class="t">〔概念 A（英文）〕</span></div>
+    <p>〔一句区分：<strong>落点</strong>〕</p>
+    <span class="src">〔出处作者 · 出处作者〕</span>
+  </div>
+  <div class="kc-op-sym">≠</div>
+  <div class="kc-card is-this">
+    <div class="kc-t"><span class="t">〔概念 B（英文）〕</span><span class="tag">本文测此</span></div>
+    <p>〔一句区分：<strong>落点</strong>〕</p>
+    <span class="src">〔出处作者 · 出处作者〕</span>
+  </div>
+</div>
+<div class="kc-foot"><span class="lbl">操作化</span><span class="ft">〔用什么任务（英文）把「想不想」转成可观测的「选不选」；原话引一句〕</span></div>
+
+
+<!-- 子版式 O · RQ-TRAJECTORY（研究问题页 archetype「问句带 → 预测轨迹示意 → 方法主张 / 假设依据」）
+     何时用：研究问题本身是「某量沿某轴怎么变、峰值落哪」的轨迹型问题；问句与页标题分区，
+     不把问句塞进标题。中部 SVG 画的是「原假设的形状」不是数据：只画方向与次序，不出现论文没印的刻度值，
+     ★ 必带 .sketch-tag「预测示意 · 非数据」（paper_correctness Gate 5 ⑦；漏标即 P0）。
+     SVG 呈现属性不吃 var()：stroke/fill 写 tokens.css 里的字面 hex，并在注释里对照 token 名。
+     另一种研究问题页（问句 + 变量节点图 .rq-map）见 theme.css「rq-slide」。 -->
+<div class="rq-ask">
+  <div class="rq-t">〔问句：主体<strong>如何随 X 变化</strong>、<strong>峰值落在哪一段</strong>？〕</div>
+  <div class="rq-lede">〔一句：把这一描述性现象变成一条可检验的轨迹。〕</div>
+</div>
+<div class="rq-traj">
+  <span class="sketch-tag">预测示意 · 非数据</span>
+  <!-- 轨迹示意 SVG：色值对照 #8B0012=--accent · #6E000E=--accent-deep · #DCDCDC=--line-2 · #9A9A9A=--ink-3 · #1A1A1A=--ink -->
+  <svg viewBox="0 0 1200 240" font-family="PingFang SC, sans-serif">
+    <line x1="80" y1="188" x2="1120" y2="188" stroke="#DCDCDC" stroke-width="1.5"/>
+    <path d="〔虚线：无预设段〕" fill="none" stroke="#C9C9C9" stroke-width="2.5" stroke-dasharray="1 8" stroke-linecap="round"/>
+    <path d="〔虚线：假设轨迹〕" fill="none" stroke="#8B0012" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round"/>
+    <circle cx="〔峰 x〕" cy="〔峰 y〕" r="7" fill="#8B0012"/>
+    <text x="〔峰 x〕" y="20" font-size="16.5" font-weight="600" fill="#6E000E" text-anchor="middle">〔原假设：X 最高 · 待检验〕</text>
+    <g text-anchor="middle" font-size="17" font-weight="600" fill="#1A1A1A">
+      <text x="300" y="216">〔组 1〕</text><text x="600" y="216">〔组 2〕</text><text x="900" y="216">〔组 3〕</text>
+    </g>
+    <g text-anchor="middle" font-size="12" fill="#9A9A9A">
+      <text x="300" y="234">〔范围〕</text><text x="600" y="234">〔范围〕</text><text x="900" y="234">〔范围〕</text>
+    </g>
+  </svg>
+</div>
+<div class="rq-foot">
+  <div><span class="fl">方法主张</span><span class="ft">〔为什么这样测：<strong>行为而非自陈</strong>——控住什么混淆〕</span></div>
+  <div><span class="fl">假设依据</span><span class="ft">〔原假设来自哪几篇（作者 年份）〕</span></div>
 </div>

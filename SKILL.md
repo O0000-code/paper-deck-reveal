@@ -4,7 +4,7 @@ description: 把一篇学术论文（尤其实证心理学）做成可放映、�
 license: Apache-2.0. LICENSE.txt has complete terms
 compatibility: Requires Node.js 18+ with Playwright (render QA) and Python 3.10+ with Pillow (figure tooling). Built for Claude Code; runs on any agent that loads SKILL.md.
 metadata:
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # paper-deck-reveal
@@ -81,7 +81,7 @@ metadata:
 
 ## 你复制进 deck 的 assets / 跑的 scripts
 
-**assets/**（复制到 deck）：`tokens.css`(设计 token 单一真源，换肤只改这里) · `theme.css`(设计系统，@import tokens) · `deck_scaffold.html`(index.html 骨架) · `section_templates.html`(7 一级页型+12 子版式骨架) · `interactive_template/{faithful,faithful_choice}.html`+`speaker_sync.js`+`iframe_nav.js` · `reveal_focus_patch.js`(双屏焦点层) · `deck_edit_overlay.js`(**页内审阅 + 直接编辑工具**：注入即用、Shadow DOM 隔离、file:// 离线；**`e` 批注态**〔点元素/选文字写批注 → `a` 总览 → 复制 markdown 交 Agent·复制即清空〕；**`t` 直接编辑态**〔就地改字，localStorage 无感持久·刷新不丢·不必 Agent；FS 写回源文件为可选 opt-in〕) · `reveal/`+`fonts/`(本地内置) · `md_templates/` · `increment_points_template.md`。
+**assets/**（复制到 deck）：`tokens.css`(设计 token 单一真源，换肤只改这里) · `theme.css`(设计系统，@import tokens) · `deck_scaffold.html`(index.html 骨架) · `section_templates.html`(7 一级页型+15 子版式骨架) · `interactive_template/{faithful,faithful_choice}.html`+`speaker_sync.js`+`iframe_nav.js` · `reveal_focus_patch.js`(双屏焦点层) · `deck_edit_overlay.js`(**页内审阅 + 直接编辑工具**：注入即用、Shadow DOM 隔离、file:// 离线；**`e` 批注态**〔点元素/选文字写批注 → `a` 总览 → 复制 markdown 交 Agent·复制即清空〕；**`t` 直接编辑态**〔就地改字，localStorage 无感持久·刷新不丢·不必 Agent；FS 写回源文件为可选 opt-in〕) · `reveal/`+`fonts/`(本地内置) · `md_templates/` · `increment_points_template.md`。
 
 **scripts/**：`extract_stimuli.py`(刺激 file→file) · `acquire_stimuli.py`(取 CC 代表性刺激图) · `render_qa.mjs`(Playwright 验收) · `stat_italic_lint.py`(扫裸统计符号) · `accent_tools.py`(强调色准入带校验+三槽推导) · `stitch_panels.py`(PIL 拼图) · `contact_sheet.py`(content-hash 辨图) · `check_notes_voice.py`(去 AI 硬禁忌扫) · `replace_notes_from_md.py`(用户讲稿机械装入，不改原文) · `inject_edit_ids.py`(生成期给可批注元素注入 `data-edit-id` + deck 根 `data-deck-id`；审阅批注工具三层定位的稳定主键，无损幂等)。
 
@@ -89,7 +89,8 @@ metadata:
 
 - **一致性 > 创新（同类页必须同构）**：结构相同的页面（各实验的目的/设计/结果页）必须用**完全相同的形式**，别给每页换花样——论文重复度高，强行换形式＝制造不一致＝降质。只有内容确实不同（如某实验是全新范式）才允许形式分化，且仍落在同一套组件语言里。改一类页就**一改全改**该类所有平行页（同一组 CSS 类驱动），交付前横向扫同构。完整规则与 12 翻车点见 `references/design_spec.md`（设计 authority）。
 - **横贯带要对齐主内容右缘、别让 max-width 卡在中间**：焦点带/注释带/读图提示（`.callout` / 结论带 / `.read-hint` 一族）一律 `max-width:none`，对齐上方卡片/主内容的**右边缘**，绝不在页面中间就收边——通用类上的 em 上限（40em/46em 之类）是"带宽不对齐、卡在中间"的头号根因（design_spec §2 翻车9）。需要更窄由具体页面容器约束，不在通用类设 em 截断。
-- **焦点带一律淡粉 + 左红线，无实心红块**：结论/预测/小结回答全用 `--accent-tint` + `border-left` 红线（与 `.callout`/`.sum-answer`/`.concl-band` 同语言）；整块实心红已退役，哪怕"最终结论"也不用（design_spec §1A.4）。
+- **焦点带一律淡粉 + 左红线，无实心红块**：结论/预测/小结回答全用 `--accent-tint` + `border-left` 红线（与 `.callout`/`.sum-answer`/`.concl-band` 同语言）；整块实心红已退役，哪怕"最终结论"也不用（design_spec §1A.4）。**一页只一处粉底**：还要标记第二个块（概念页「本文测的那张」）用白底 + 3px 红顶线 `.focus-topline`，不开第二块粉底（design_spec §1A.5）。
+- **页标题全片「红主词 · 灰点 · 黑副题」（`h2.t2`）**：主词是这页的名词、副题是这页的主张或张力（一行装得下）；整句标题不染红。封面默认「框界版心」（两道发丝线只夹标题组，kicker / 出处出框，上下镜像），**h1 是论文完整原题**——不截断、casing 照原文、不给原题加斜体重音；钩子进副题用近黑关键词。元数据页 / 作者页给 section 加 `fill-y`，行块均分页高、不留底部空白（2026-09 自 Claude Design 精修稿同步，见 design_spec §4 组件清单）。
 - **被试信息别用一排等宽卡**：用「二级标题 + 紧凑信息行/小表」罗列；四页同模板就是"千篇一律"硬伤。
 - **交互 = 还原被试当年真正用的程序本身（§0 根本视角，最高原则）**：判断每个元素只问"被试当年屏上看得到吗"。① 纯被试**第一人称、零旁白**——只放被试屏上所见（指导语/练习/做任务/结束），**绝不**出现"你将作为被试/室内设置/实验员在身后"这类第三方解释；② **结果永不进程序**（无均值/系数/曲线/"你像 X 岁组"——结果归结果页；旧 experiential"揭示结果作高潮"已废弃）；③ **一切说明/方法学/标签/版权声明/效价界定移到观众层**（设计页 / slide 小注 / 讲者备注），被试看不到的就不进程序；④ **删到不能再删**（如无必要勿增实体，第一版必过量、复盘就是删）；⑤ **动画极简**，选中只用红框、无悬浮上浮/阴影/花哨过渡。Grisanzio 连栽两轮（结果揭晓秀 + 旁白/标签堆砌）才逼出这条。
 - **刺激/讲稿正文 file→file**，你绝不直接键入敏感正文（内容安全 + 单一真源）。

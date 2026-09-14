@@ -22,7 +22,7 @@ Faithful in-slide experiment walkthroughs · paper-grade correctness gate · spe
 <a href="SKILL.md"><img src="https://img.shields.io/badge/agent-Skill-000?style=flat-square" alt="Agent Skill"/></a>
 <img src="https://img.shields.io/badge/Node-18+_·_Playwright-000?style=flat-square" alt="Node 18+ · Playwright"/>
 <img src="https://img.shields.io/badge/Python-3.10+_·_Pillow-000?style=flat-square" alt="Python 3.10+ · Pillow"/>
-<img src="https://img.shields.io/badge/version-1.1.0-000?style=flat-square" alt="v1.1.0"/>
+<img src="https://img.shields.io/badge/version-1.2.0-000?style=flat-square" alt="v1.2.0"/>
 
 </div>
 

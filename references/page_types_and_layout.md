@@ -23,9 +23,9 @@
 
 | 语义（这页是什么） | `data-template` | section `class` | 备注 |
 |---|---|---|---|
-| 封面 | `cover` | `cover` | ★ 标题用论文**完整、确切**标题：逐字、**不截断**（"…from childhood to early adulthood"这种半句也不能丢）、不改写、casing 照原文；中文译名/hook 可加但**不替代**英文原题（实测栽过：封面只写了半句标题） |
+| 封面 | `cover` | `cover`（默认框界版心；备选 `cover cover-stack`） | ★ 标题用论文**完整、确切**标题：逐字、**不截断**（"…from childhood to early adulthood"这种半句也不能丢）、不改写、casing 照原文、**不给原题里的词加斜体重音**；中文译名/hook 可加但**不替代**英文原题（实测栽过：封面只写了半句标题）。默认封面的标题组在两道发丝线之间自动居中，一到三行都不必调位置；钩子写进 `.cv-sub`，关键短语 `<b>` 近黑，不染红 |
 | 章节分割 | `section` | `section-divider` | ★ class 与 template 不同名 |
-| 通用内容页 | `content` | `content`（+ 内容修饰类如 `exp-method`/`exp-logic`） | 主力壳；修饰类微调该页节奏 |
+| 通用内容页 | `content` | `content`（+ 内容修饰类如 `exp-method`/`exp-logic`/`fill-y`） | 主力壳；修饰类微调该页节奏。标题全片统一 `h2.t2`「红主词 · 灰点 · 黑副题」：主词是这页的名词、副题是这页的主张或张力（一行装得下）；整句标题不染红 |
 | 表格页 | `table` | `content table-slide` | ★ class 复用 content 骨架 + table-slide |
 | 图 / 结果页 | `figure` | `figure` 或 `figure result` | result 子型 = 统计方法→数据+大图→结论沉底 |
 | 内嵌交互页 | `interactive` | `interactive-slide`（+ `data-state="iframe"`） | data-state 是焦点守卫/翻页转发的识别标志，必带 |
@@ -37,16 +37,19 @@
 
 ## 3. 子版式库 + "按内容形态选形式"决策树
 
-子版式放进 `content` 页的 `.slide-body`。**选哪个由内容形态决定**，骨架见 `section_templates.html` 子版式 A–L。决策树（识别内容形态 → 选形式）：
+子版式放进 `content` 页的 `.slide-body`。**选哪个由内容形态决定**，骨架见 `section_templates.html` 子版式 A–O。决策树（识别内容形态 → 选形式）：
 
 | 内容形态（你手里是什么） | 用哪个子版式 | 反模式（别这么干） |
 |---|---|---|
-| 罗列型信息：基本信息 / 元数据 / 被试 | `info-list`（标签\|值行）/ 被试用 `exp-method` 漏斗+三列 | ✗ 一排等宽描边卡（R1 头号返工） |
+| 罗列型信息：基本信息 / 元数据 / 被试 | `info-list`（标签\|值行；元数据页给 section 加 `fill-y` → 信息行均分页高、附注同行灰小字 `.sub`）/ 被试用 `exp-method` 漏斗+三列 | ✗ 一排等宽描边卡（R1 头号返工）；✗ 内容堆上半、底部留白 |
+| 作者页：每人姓名 / 研究主题 / 院校·职位 / 署名角色 | `authors-2col`（子版式 M：双栏、块均分页高、红只点通讯）；要放 h-index / 现任去向 / 实验室等密信息 → `table-slide` 四列表 | ✗ 引用校验提醒 / 实验室合作 / 职能分工上版面（进备注） |
 | 编号目录 / 汇报结构 | `agenda`（agenda-tall 撑满） | ✗ 普通项目符号列表 |
 | 现象 / 背景：一句主张 + 几个具象例 | `phenom-panel`（claim→三例→收束） | ✗ 按"文学/音乐/电影"做媒介分类标签（用具象例子） |
 | 两个并列且要对比的概念/条件 | `compare`（两栏，左中性右强调）/ 多维对照用 `contrast-grid` | ✗ 把一两句话撑进大空卡 |
 | N 步层层递进、每步引出下一步 | `flow` / `a-flow`（横向箭头流程） | ✗ 并列等宽卡（掩盖递进关系，R2 返工） |
 | 概念/假设：定义 + 推理 + 检验 + 预测 | `hypothesis-layout`（def→chain→test-grid→prediction） | ✗ 松散卡片堆 / 跳过概念定义直接讲测量 |
+| 概念：核心是「一个易混区分」（A ≠ B，本文测其一） | `kc-def` + `kc-pair` + `kc-foot`（子版式 N：定义带是唯一粉底，本文测的那张用白底 + 红顶线 `.is-this`） | ✗ 两块粉底撞色；✗ 为版面整洁删掉术语的英文括注 |
+| 研究问题：某量沿某轴怎么变、峰值在哪 | `rq-ask` + `rq-traj` + `rq-foot`（子版式 O：问句带 → 预测轨迹示意 → 方法主张 / 假设依据双栏；示意 SVG 必带「预测示意 · 非数据」） | ✗ 把问句塞进页标题；✗ 示意图不标「示意」、或画出论文没印的刻度值 |
 | 实验目的 + 被试 | `exp-method`（目的段 + 漏斗 + 三列人口学） | ✗ 被试信息做成等宽卡 |
 | 变量与测量 | `var-table`（IV/DV 分组，新增=焦点行） | ✗ 不分组的平表 |
 | 多条证据收敛于一个构念 | `ev-ledger`（统计量右对齐，末条 is-converge） | |
