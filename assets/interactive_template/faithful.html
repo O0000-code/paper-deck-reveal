@@ -105,12 +105,13 @@
 
   /* ── body: stacked scenes ── */
   .body{ flex:1 1 auto; min-height:0; position:relative; }
+  /* 换屏动效在 screen_swap.js（照案例 F 终版）；这里不写 transition，免得和脚本动画抢同一属性 */
   .scene{
     position:absolute; inset:0; display:flex; flex-direction:column;
     opacity:0; pointer-events:none;
-    transition:opacity .26s ease, transform .26s cubic-bezier(.16,1,.3,1); transform:translateY(8px);
   }
-  .scene.on{ opacity:1; pointer-events:auto; transform:none; }
+  .scene.on{ opacity:1; pointer-events:auto; }
+  .scene.leaving{ pointer-events:none; }
 
   /* STEP framing (centered hero) */
   .framing{ align-items:center; justify-content:center; text-align:center; }
@@ -219,6 +220,7 @@
     </div>
   </div>
 
+<script src="../assets/interactive_template/screen_swap.js"></script>
 <script src="../assets/interactive_template/speaker_sync.js"></script>
 <script src="../assets/interactive_template/iframe_nav.js"></script>
 <script>
@@ -330,15 +332,15 @@
   function mkSegBtn(text,on){ var b=document.createElement("button"); b.type="button"; b.textContent=text; if(on) b.classList.add("on"); return b; }
 
   /* ---- scene builders (one per PLAN entry) ---- */
+  var lastStep=null;
   function render(){
-    elHost.innerHTML="";
+    var dir=(lastStep===null||lastStep===step)?0:(step>lastStep?1:-1); lastStep=step;
     var plan = PLAN[step];
     var scene;
     if(plan==="framing")        scene=sceneFraming();
     else if(plan==="stimulus")  scene=sceneStimulus();
     else                        scene=sceneMeasure(plan.measure, plan.kind);
-    scene.classList.add("on");
-    elHost.appendChild(scene);
+    ScreenSwap(elHost, scene, dir);
     paintSteps(); refreshNav(); paintHint();
   }
 

@@ -237,7 +237,11 @@
   function choose(side){
     if(step!==1 || advancing) return;
     picks[trialIdx]={ side:side };
-    render(); sync.broadcast();
+    // Keep the choice in focus and the audio player intact until the trial advances.
+    elHost.querySelectorAll(".choice").forEach(function(button, index) {
+      button.classList.toggle("sel", side === (index === 0 ? "a" : "b"));
+    });
+    refreshNav(); sync.broadcast();
     advancing = true;
     setTimeout(function(){
       advancing = false;

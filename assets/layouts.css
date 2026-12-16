@@ -1,0 +1,225 @@
+/* layouts.css — 页型版式（paper-deck-reveal 1.8.0 · 黑白灰组件系统）
+   只管网格、位置、撑满与对齐；字号、字重、颜色原则上只在 components.css 定义（例外三处：参考文献长条目、示意聊天窗、少数行内标签的字重），数值一律来自 tokens.css。
+   加载顺序（deck_scaffold.html）：fonts → theme.css → layouts.css → components.css → deck.css（本篇专属，可无）→ motion.css。
+   来源：2026-11 一份 38 页成片的终版版式，删掉历次迭代留下的死规则后按页型整理；与原成片逐页像素比对一致。
+   每个页型的 HTML 骨架在 section_templates.html，类名一一对应（section 上加 pg-*）。 */
+
+/* ===== 通用：正文区间距、两栏「小节标题 + 容器」、撑满与均分、三段流程栅格 ===== */
+.reveal .content .slide-body{ gap: var(--sp-5); }
+.reveal .content .slide-body > *{ margin: 0; }
+.reveal .section-divider .ui-badges{ max-width: 860px; }
+.reveal .slide-number a{ border-bottom: 0; text-decoration: none; }
+.reveal .cols2{ display: grid; grid-template-columns: minmax(0, var(--c1, 1fr)) minmax(0, var(--c2, 1fr)); gap: var(--sp-6); flex: 1 1 auto; min-height: 0; }
+.reveal .cols2 > .col{ display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.reveal .cols2 > .col > .ui-section{ margin: 0 0 var(--sp-3); }
+.reveal .cols2 > .col > .ui-card, .reveal .grow{ flex: 1 1 auto; min-height: 0; }
+.reveal .cols2 > .col > .ui-alert{ margin-top: var(--sp-4); }
+.reveal .blk{ display: flex; flex-direction: column; gap: var(--sp-3); min-height: 0; }
+.reveal .blk > .ui-section{ margin: 0; }
+.reveal .ui-items.plain > .ui-item + .ui-item{ border-top: 0; }
+.reveal .ui-items.plain > .ui-item{ padding: 0; }
+.reveal .ui-items.spread{ flex: 1 1 auto; justify-content: space-between; gap: var(--sp-4); }
+.reveal .ui-items.rows > .ui-item{ flex: 1 1 0; align-content: center; padding: 12px 0; }
+.reveal .ui-items.rows{ justify-content: stretch; gap: 0; }
+.reveal .ui-table-wrap.grow > table, .reveal .fillpage .slide-body > .ui-table-wrap > table{ height: 100%; }
+.reveal .fillpage .slide-body > .ui-table-wrap{ flex: 1 1 auto; min-height: 0; }
+.reveal .fillpage .ui-table td{ vertical-align: middle; }
+.reveal .spread-page .slide-body{ justify-content: space-between; }
+.reveal .ui-flow.cols3{ grid-template-columns: minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr); }
+.reveal .lfoot{ border-top: 1px solid var(--line); padding-top: var(--sp-3); display: flex; flex-direction: column; gap: 2px; }
+.reveal .kk{ font-weight: 500; color: var(--ink); margin-right: var(--sp-2); }
+.reveal .ui-card.parallel{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--sp-6); padding: var(--sp-4) 20px; }
+.reveal .parallel .pgrp{ display: flex; flex-direction: column; gap: var(--sp-1); }
+.reveal .parallel .ui-points{ gap: 0; }
+.reveal .parallel .ui-points .ui-cite{ margin-left: 4px; }
+.reveal .with-num{ display: flex; align-items: center; gap: 10px; }
+.reveal .with-num .ui-num{ width: 28px; height: 28px; flex: 0 0 28px; }
+.reveal .dtable td .ui-strong, .reveal .dtable td .ui-meta{ display: block; }
+.reveal .dtable .ui-node{ display: inline-flex; align-items: center; text-align: center; }
+.reveal .dtable th, .reveal .dtable td{ padding-left: 8px; padding-right: 8px; }
+.reveal .ui-kpis.spread{ flex: 1 1 auto; justify-content: space-between; }
+.reveal .ui-kpis.spread > .ui-kpi{ align-content: center; flex: 0 0 auto; padding: 8px 0; }
+.reveal table.ui-table.dtable th, .reveal table.ui-table.dtable td{ padding-left: 8px; padding-right: 8px; }
+.reveal table.ui-table.dtable td.ctr{ white-space: nowrap; }
+.reveal .ui-items .ui-item > .mk{ display: inline-flex; align-items: center; height: 28px; color: var(--ink-3); }
+.reveal .ui-items .ui-item > .mk svg.ic{ width: 20px; height: 20px; }
+.reveal .ui-items.gaps > .ui-item{ grid-template-columns: 20px minmax(0,1fr); column-gap: var(--sp-3); align-items: start; }
+.reveal .rqcard .rq-en{ font-family: var(--font-latin); margin-top: var(--sp-2); }
+.reveal .rqcard .ui-lead{ text-wrap: balance; }
+
+/* ===== 封面 · 标题组左对齐、垂直居中：徽章 → 论文原题 → 一句中文副题；底部只放汇报人与日期 ===== */
+.reveal .cover.pg-cover{ display: flex !important; flex-direction: column; padding: 64px 104px !important; box-sizing: border-box; }
+.reveal .pg-cover .cv-main{ flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--sp-5); }
+.reveal .pg-cover .cv-badge{ padding: 4px 12px; }
+.reveal .pg-cover .cv-badge svg.ic{ width: 16px; height: 16px; }
+.reveal .pg-cover h1{ margin: 0; font-family: var(--font-latin); font-weight: 600; font-size: 46px; line-height: 56px; letter-spacing: -.03em; color: var(--ink); max-width: 21em; text-wrap: balance; }
+.reveal .pg-cover .cv-sub{ margin: 0; font-family: var(--font-text); font-size: var(--fs-lg); line-height: var(--lh-lg); color: var(--ink-3); }
+.reveal .pg-cover .cv-who{ display: flex; gap: var(--sp-5); font-family: var(--font-text); font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 500; color: var(--ink-2); }
+.reveal .pg-cover .cv-who svg.ic{ width: 16px; height: 16px; color: var(--ink-3); }
+
+/* 仅在标准封面与结尾页放映时隐藏页码和进度。 */
+.reveal:has(> .slides > section.present:is(.cover.pg-cover, .closing[data-template="closing"])) > :is(.slide-number, .progress){ visibility: hidden; }
+
+/* ===== 基本信息：期刊卡 + 发表时间线，下方属性卡（机构 / 资助 / 研究规范 / 研究类型） ===== */
+.reveal .pg-basics .b-top{ display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); }
+.reveal .pg-basics .ui-card.is-list{ padding: var(--sp-1) var(--sp-5); }
+.reveal .pg-basics .ui-prop{ padding: 14px 0; }
+
+/* ===== 作者与研究团队 · 成员：左列作者条目（头像 + 姓名 + 角色徽章 + 方向），右列与本篇相关的团队记录 ===== */
+.reveal .pg-team .cols2{ --c1: 1.4fr; --c2: 1fr; }
+.reveal .pg-team .ui-item{ align-items: center; }
+.reveal .pg-team .nm{ display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; letter-spacing: var(--tracking-name); }
+.reveal .pg-team .nm .ui-badge{ letter-spacing: 0; }
+.reveal .pg-team .col:last-child .ui-item{ align-items: start; }
+
+/* ===== 作者与研究团队 · 研究脉络：前作 → 本篇 → 后续三卡一行，下方同期平行方向 ===== */
+.reveal .pg-lineage .slide-body{ justify-content: space-between; }
+
+/* ===== 汇报结构：每章一行描边卡，右侧本章各页徽章 ===== */
+.reveal .pg-agenda .slide-body{ gap: var(--sp-3); }
+.reveal .pg-agenda .agrow{ flex: 1 1 0; display: grid; grid-template-columns: 200px minmax(0,1fr); align-items: center; column-gap: var(--sp-5); padding: 0 var(--sp-5); }
+
+/* ===== 研究背景：三张卡一条推理链（现状 → 前提 → 疑问），卡内短句各挂引用；底部一行本研究要问的 ===== */
+.reveal .pg-background .cols3{ grid-template-columns: minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr); flex: 1 1 auto; min-height: 0; }
+.reveal .pg-background .ui-points li{ font-size: var(--fs-base); line-height: var(--lh-base); }
+.reveal .pg-background .ui-points li::before{ top: 14px; }
+.reveal .pg-background .ui-points{ gap: var(--sp-3); }
+
+/* ===== 理论预期：两张卡并排，各列一组理论（名称 + 原文英文 + 一句本质与推论）；作者的假设用实心徽章标出 ===== */
+.reveal .pg-theory .pair{ display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); flex: 1 1 auto; min-height: 0; }
+.reveal .pg-theory .pk{ color: var(--ink-3); font-weight: 500; margin-right: var(--sp-1); }
+.reveal .pg-theory .ui-item{ padding: 14px 0; }
+.reveal .pg-theory .ui-card-top{ padding-bottom: var(--sp-2); }
+.reveal .pg-theory .ui-items.rows{ flex: 1 1 auto; }
+
+/* ===== 已有发现与研究空白：撑满页面的对照表（研究 / 做了什么 / 发现 / 设计条件 ✓—），本研究一行；底部研究空白 ===== */
+.reveal .pg-prior .ui-table td{ padding-top: 12px; padding-bottom: 12px; }
+.reveal .pg-prior .ui-table td .ui-badge{ margin: 0 0 2px; }
+
+/* ===== 研究问题：问题卡（构念层的问句 + 原文英文）+ 作者预期列表 ===== */
+.reveal .pg-rq .rqcard{ gap: var(--sp-2); }
+.reveal .pg-rq .hyp{ padding: var(--sp-4) var(--sp-5) var(--sp-2); }
+.reveal .pg-rq .hyp .ui-section{ margin: 0; }
+.reveal .pg-rq .hyp .ui-item{ grid-template-columns: 64px minmax(0,1fr); padding: 14px 0; align-items: baseline; }
+.reveal .pg-rq .hk{ justify-content: center; width: 52px; }
+
+/* ===== 被试：招募 → 剔除 → 分析样本三个数字卡，下方样本构成属性卡 ===== */
+.reveal .pg-sample .cols3{ grid-template-columns: minmax(0,1fr) 40px minmax(0,1fr) 40px minmax(0,1fr); }
+.reveal .pg-sample .ui-section + .ui-flow, .reveal .pg-sample .ui-section + .ui-props{ margin-top: calc(-1 * var(--sp-3)); }
+.reveal .pg-sample .ui-props{ column-gap: var(--sp-6); }
+.reveal .pg-sample .ui-card.is-list{ padding: 0 var(--sp-5); }
+.reveal .pg-sample .ui-prop{ padding: 10px 0; }
+
+/* ===== 变量与测量：左列实验因素（自变量 / 被试内因素），右列因变量格；底部探索变量徽章行；每个变量带论文原文英文 ===== */
+.reveal .pg-vars .slide-body{ gap: var(--sp-4); }
+.reveal .pg-vars .vgrid{ display: grid; grid-template-columns: 250px 40px minmax(0,1fr); align-items: stretch; }
+.reveal .pg-vars .vcol{ display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.reveal .pg-vars .vcol > .ui-section{ margin: 0; }
+.reveal .pg-vars .vcol > .ui-card{ flex: 1 1 0; }
+.reveal .pg-vars .vgrid > .ui-arrow{ padding-top: 44px; }
+.reveal .pg-vars .vtiles{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--sp-3); flex: 1 1 auto; }
+.reveal .pg-vars .vtiles .wide{ grid-column: span 2; }
+.reveal .pg-vars .xrow > .ui-section{ margin-bottom: var(--sp-2); }
+.reveal .pg-vars .ui-title .gloss{ display: block; margin-left: 0; font-size: var(--fs-xs); line-height: var(--lh-xs); }
+
+/* ===== 实验材料：材料介绍卡 + 编号要点小卡 2×2，右侧原文图 ===== */
+.reveal .pg-materials .mgrid{ flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,.45fr); gap: var(--sp-6); }
+.reveal .pg-materials .mcol{ display: flex; flex-direction: column; gap: var(--sp-5); min-width: 0; min-height: 0; }
+.reveal .pg-materials .ui-item-head{ display: flex; align-items: center; gap: var(--sp-4); }
+.reveal .pg-materials .tune{ display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); flex: 1 1 auto; }
+.reveal .pg-materials .tune .ui-card{ gap: var(--sp-2); justify-content: center; }
+.reveal .pg-materials .ui-figure{ min-height: 0; }
+.reveal .pg-materials .frame.dark{ background: #000; padding: 0; }
+
+/* ===== 规格表（条件页）：被构建出来的操纵物（提示词、刺激生成规则）按方面列要求与原文片段 ===== */
+.reveal .pg-spec .ui-table td.q{ font-size: var(--fs-xs); line-height: var(--lh-xs); color: var(--ink-3); white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* ===== 开发过程与空白（条件页）：左列迭代版本，右列两篇都没交代的事 ===== */
+.reveal .pg-devgaps .slide-body, .reveal .pg-boundary .slide-body{ gap: var(--sp-4); }
+.reveal .pg-devgaps .cols2{ --c1: 1.1fr; --c2: 1fr; }
+.reveal .pg-devgaps .ui-item{ align-items: start; }
+.reveal .pg-devgaps .ui-item-text{ gap: 0; }
+.reveal .pg-devgaps .ui-items .ui-num{ font-size: var(--fs-xs); }
+
+/* ===== 实验操纵：一行「两组相同」，两张路径卡（被告知什么 → 消息怎么走），底部操纵的是什么 ===== */
+.reveal .pg-manip .routes{ display: grid; grid-template-columns: 400px minmax(0,1fr); gap: var(--sp-4); }
+.reveal .pg-manip .ui-section .ui-desc{ font-weight: 400; }
+.reveal .pg-manip .ui-path .ui-node span{ display: block; }
+
+/* ===== 可信度 / 控制措施：左列措施条目，右列示意（如两组看到的同一段内容） ===== */
+.reveal .pg-cred .cols2{ --c1: .88fr; --c2: 1.12fr; }
+.reveal .pg-cred .ui-card{ padding: var(--sp-4) 20px; }
+.reveal .pg-cred .ui-items.spread{ gap: var(--sp-3); }
+.reveal .pg-cred .chatpair{ display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr; column-gap: var(--sp-3); align-items: stretch; min-height: 0; }
+.reveal .pg-cred .chatw .grp{ padding: 6px 12px; }
+.reveal .pg-cred .chatw .bar{ padding: 8px 12px; }
+.reveal .pg-cred .chatw .msgs{ padding: 8px; gap: 4px; }
+
+/* ===== 示意聊天窗（插图件，正文用注脚档 16px） ===== */
+.reveal .chatpair{ display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: var(--sp-3); row-gap: var(--sp-2); flex: 1 1 auto; min-height: 0; align-items: start; }
+.reveal .chatw{ border: 1px solid var(--line); border-radius: var(--r-card); display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+.reveal .chatw .bar{ display: flex; align-items: center; gap: var(--sp-2); padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.reveal .chatw .cav{ width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%; background: var(--muted); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.reveal .chatw .cav svg.ic{ width: 16px; height: 16px; }
+.reveal .chatw .bar b{ display: block; font-size: var(--fs-xs); line-height: 20px; font-weight: 600; color: var(--ink); }
+.reveal .chatw .bar span:not(.cav){ display: block; font-size: 14px; line-height: 18px; color: var(--ink-3); min-height: 18px; }
+.reveal .chatw .msgs{ padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.reveal .chatw .b{ font-size: var(--fs-xs); line-height: 1.5; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; }
+.reveal .chatw .b p{ margin: 0; }
+.reveal .chatw .b p + p{ margin-top: 6px; }
+.reveal .chatw .b.me{ align-self: flex-end; max-width: 88%; background: var(--bg); color: var(--ink-2); }
+.reveal .chatw mark{ background: var(--line); color: var(--ink); font-weight: 600; border-radius: 4px; padding: 0 3px; }
+.reveal .chatw .grp{ margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--line); font-family: var(--font-text); font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 500; color: var(--ink-2); }
+
+/* ===== 实验设计：左列设计表（实际怎么分组、何时测），右列要防的问题与作者的做法 ===== */
+.reveal .pg-design .cols2{ --c1: .92fr; --c2: 1fr; }
+.reveal .pg-design .ui-table td .with-ic{ align-items: flex-start; }
+.reveal .pg-design .ui-table td .with-ic svg.ic{ width: 18px; height: 18px; margin-top: 5px; color: var(--ink-3); }
+
+/* ===== 实验流程：步骤条，分组的那一步并列两个节点 ===== */
+.reveal .pg-procedure .slide-body{ justify-content: center; gap: var(--sp-6); }
+.reveal .pg-procedure .steps6{ grid-template-columns: 1fr 1.15fr .8fr 1.3fr 1.1fr .9fr; grid-auto-flow: row; }
+.reveal .pg-procedure .ui-step .ui-node{ white-space: normal; padding: 6px 10px; }
+.reveal .pg-procedure .ui-step .ui-node + .ui-node{ margin-top: var(--sp-2); }
+
+/* ===== 结果总览：效应卡一行（本假设对应的那张选中），下方读法刻度（如贝叶斯因子分档） ===== */
+.reveal .pg-overview .ecards{ display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--sp-4); }
+.reveal .pg-overview .bf > .ui-section{ margin-bottom: var(--sp-3); }
+.reveal .pg-overview .bf > .ui-foot{ margin-top: var(--sp-2); }
+
+/* ===== 结果页：研究问题 / 统计方法两行 → 数据表（垂直居中）+ 原文图 → 结论提示块 ===== */
+.reveal .pg-result .slide-body{ gap: var(--sp-4); }
+.reveal .pg-result .ui-qm{ padding-bottom: var(--sp-4); border-bottom: 1px solid var(--line); }
+.reveal .pg-result .res-grid{ flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); gap: var(--sp-5); }
+.reveal .pg-result .res-grid .ui-figure{ min-height: 0; }
+.reveal .pg-result table.ui-table col.c-k{ width: 25%; }
+.reveal .pg-result table.ui-table col.c-ar{ width: 21%; }
+.reveal .pg-result table.ui-table col.c-n{ width: 11%; }
+.reveal .pg-result table.ui-table.is-dense th, .reveal .pg-result table.ui-table.is-dense td{ padding-left: 10px; padding-right: 10px; }
+.reveal .pg-result.noline .ui-qm{ border-bottom: 0; padding-bottom: 0; }
+.reveal .pg-result .res-data{ display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; justify-content: center; }
+.reveal .pg-result.tight table.ui-table.is-dense td{ padding-top: 6px; padding-bottom: 6px; }
+
+/* ===== 结果 · 探索性分析：检验次数数字卡 + 显著项小表 → 结论 ===== */
+.reveal .pg-explore .slide-body{ gap: var(--sp-4); }
+.reveal .pg-explore .cols2{ --c1: .9fr; --c2: 1.1fr; }
+.reveal .pg-explore .ui-card.is-list{ display: flex; padding: var(--sp-2) var(--sp-5); }
+
+/* ===== 核心发现：编号条目，右侧成对的统计量 ===== */
+.reveal .pg-findings .slide-body{ justify-content: center; }
+.reveal .pg-findings .ui-card.is-list{ padding: var(--sp-2) var(--sp-5); }
+.reveal .pg-findings .ui-item{ grid-template-columns: 36px minmax(0,1fr) 260px; column-gap: var(--sp-5); align-items: center; padding: 24px 0; }
+.reveal .pg-findings .ui-item-text{ gap: var(--sp-1); }
+.reveal .pg-findings .cf-stat{ text-align: right; display: flex; flex-direction: column; gap: 2px; }
+
+/* ===== 研究讨论：撑满的两列表（需要解释的结果 / 作者的解释） ===== */
+.reveal .pg-discussion .ui-table td{ padding-top: 16px; padding-bottom: 16px; }
+
+/* ===== 附录 · 原文图表 ===== */
+.reveal .pg-apx-figure .ui-figure{ flex: 1 1 auto; min-height: 0; }
+.reveal .pg-apx-figure .frame img{ width: 100%; }
+
+/* ===== 参考文献：两栏，16px 悬挂缩进 ===== */
+.reveal .refs{ columns: 2; column-gap: 40px; }
+.reveal .refs p em{ font-style: italic; }
+.reveal .refs-page .refs p{ margin: 0 0 12px; break-inside: avoid; padding-left: 1.6em; text-indent: -1.6em; font-family: var(--font-text); font-size: var(--fs-xs); color: var(--ink-2); line-height: var(--lh-xs); margin-bottom: var(--sp-4); overflow-wrap: anywhere; }

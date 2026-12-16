@@ -1,57 +1,69 @@
 /* ============================================================
-   paper-deck-reveal · 设计 token 单一真源（the ONE source of truth）
-   theme.css 与每个交互 HTML 都 @import 本文件——绝不各自硬抄变量，否则双源漂移
-   （实测教训：交互曾 #FBF2F3 vs deck #FBF0F1）。
-   最终 deck 布局：本文件落 deck 根目录；theme.css @import "tokens.css"；
-   交互在 interactive/ 下 @import "../tokens.css"。
+   paper-deck-reveal · 设计 token 单一真源（1.8.0 · 黑白灰组件系统）
+   theme.css、layouts.css、components.css、各篇 deck.css 与每个交互 HTML 都只读这里的变量，不各自硬抄色值。
+   规范：references/design_spec.md。依据：shadcn/ui v4 neutral 主题、Vercel Geist 字阶、
+   Tailwind v4 间距与字距、Practical UI 的间距与字阶原则；按投影尺寸放大（正文 20px）。
+   换机构色：只改下面「旧名保留为别名」那三行 --accent*（预设与校验见 references/accent_presets.md）。
    ============================================================ */
 
 :root{
-  /* —— 中性 9 色阶（不变量，照搬，任何论文不动）—— */
-  --bg:        #FFFFFF;   /* 纯白页底（~90–95% 面积） */
-  --surface:   #FAFAF9;   /* 极淡浮起面（发丝差，卡片底/表头分组） */
-  --ink:       #1A1A1A;   /* 主文字：近黑（高对比、非纯黑） */
-  --ink-2:     #5C5C5C;   /* 次级文字：中灰 */
-  --ink-3:     #9A9A9A;   /* 三级 / 注释灰 */
-  --line:      #ECECEC;   /* 分隔线 / 表格线：极浅发丝 */
-  --line-2:    #DCDCDC;   /* 稍重发丝（表头下、卡片边） */
-  --canvas:    #EEEEF0;   /* 幻灯之外的画布灰——让白色幻灯成为可见的「页面」卡片 */
-  --card-edge: #E4E4E7;   /* 幻灯卡片细边 */
+  /* —— 颜色：只有中性灰阶，色度为 0（= shadcn neutral）。不再有任何彩色强调。 —— */
+  --bg:        #FFFFFF;   /* background / card */
+  --surface:   #FAFAFA;   /* neutral-50：表头底、数据格底（极少处） */
+  --muted:     #F5F5F5;   /* neutral-100（= shadcn muted）：次级徽章底、图标格底 */
+  --line:      #E5E5E5;   /* neutral-200（= shadcn border）：卡片边、表格线、分隔线 */
+  --line-2:    #D4D4D4;   /* neutral-300：时间线节点、连接线 */
+  --ink-4:     #A3A3A3;   /* neutral-400：只给非文字的弱标记（— 号、面包屑分隔符）；不用于文字 */
+  --ink-3:     #737373;   /* neutral-500（= muted-foreground，白底 4.7:1）：标签、元信息、来源 */
+  --ink-2:     #404040;   /* neutral-700：正文、字段值 */
+  --ink:       #0A0A0A;   /* neutral-950（= foreground）：标题、关键值 */
+  --primary:   #171717;   /* neutral-900（= shadcn primary）：选中边框、实心徽章、实心节点 */
+  --canvas:    #EEEEEE;   /* 幻灯之外的画布 */
+  --card-edge: #E5E5E5;
 
-  /* —— 框架强调色（唯一强调，点睛 <5%）：三槽，换肤只改这三行 ——
-     这三行是「框架强调色」域；论文图表的「数据语义色」（如 正=金/中=蓝/负=绿）
-     是另一色域、属论文语义不可改，绝不写进这里、也不复用 --accent。
-     默认预设 = 深学术红（可换，预设库与机构判定见 references/accent_presets.md）。换机构/论文时只改此三行。
-     中性 quiet-luxury 备选（oxblood，与默认预设视觉极近）：
-        --accent:#7A0C1E; --accent-deep:#5E0916; --accent-tint:#FBF1F2; */
-  --accent:      #8B0012;   /* 深学术红·默认（关键数字 / 焦点 / 主线 / 强调下划线 / 选中态） */
-  --accent-deep: #6E000E;   /* 更深，强调文字 */
-  --accent-tint: #FBF0F1;   /* 极低彩度底，仅 callout / 焦点行，整片至多一两处 */
+  /* 旧名保留为别名：theme.css 与交互里所有 var(--accent*) 自动变成中性色 */
+  --accent:      var(--primary);
+  --accent-deep: var(--ink);
+  --accent-tint: var(--muted);
 
-  /* —— 字体 token（英文承载设计身份；中文走系统体作中性载体，不内嵌设计型中文字体）——
-     display/latin 两槽可换（品味选择）；中文 PingFang 在 macOS 放映必然存在，故不内嵌。 */
-  --font-display:"Fraunces","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",serif;        /* 英文大标题 / 论文名（编辑感衬线） */
-  --font-latin:  "Inter",-apple-system,sans-serif;       /* 英文正文 / UI / 统计量（tabular-nums） */
-  --font-cn:     "PingFang SC","PingFang TC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; /* 中文：干净系统体 */
-  --font-text:   "Inter","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;       /* 中英混排正文 */
-  --serif-read:  "Fraunces","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",serif;         /* 阅读体（刺激正文/引文卡，编辑感衬线） */
+  /* —— 字体：拉丁与数字走 Geist（OFL，本地 woff2），中文走系统 PingFang。
+     Geist 只有字重轴、没有真斜体：统计符号的 <em> 由浏览器合成倾斜，字重与周围一致。 —— */
+  --font-latin:   "Geist","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-text:    "Geist","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-cn:      "PingFang SC","PingFang TC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --font-display: var(--font-text);
+  --serif-read:   var(--font-text);
+  --font-mono:    "Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
 
-  /* —— 字号标度（type scale 单一真源 · 全 em，相对各自父级；基准 .reveal{font-size:25px}）——
-     收敛自参考成片的 ~28 个散值 → 10 档正文 + 1 标题档；频率贴合、按角色分档。
-     纪律：① 正文一律走 var(--ts-*)，绝不再硬写 .73em 这类散值（漂移结构上杜绝）；
-           ② 同角色同档；标题档(--ts-title)不泄漏进正文，正文最高到 --ts-claim。
-     这些确切 em 值是「默认标度 token」（同 --accent，源自参考成片、可整体重定）；
-     绑定为 L1 不变量的是「固定小档位集 + 同角色同档 + 投影下限」这套原则，不是具体数字。
-     显示档（封面 / 分割页数字 / h1 / 统计 hero / arrows 等单次用值）保持字面、不入此表。 */
-  --ts-eyebrow:  .54em;   /* 眉标 / kicker（uppercase letter-spaced） */
-  --ts-micro:    .6em;    /* 小注 / 单位 / 小标签 */
-  --ts-meta:     .66em;   /* 次要说明 / 图注 / 小标签 */
-  --ts-compact:  .72em;   /* 紧凑正文 / 密集表格 / 标签 */
-  --ts-body:     .76em;   /* 正文主档 / 卡片正文（绝大多数文字在这档） */
-  --ts-stat:     .82em;   /* 统计量 / 强调正文 / lead */
-  --ts-lead:     .88em;   /* 引导句 / cn 600 小标 */
-  --ts-sub:      .94em;   /* 小标题 / 表头 / 数值强调 */
-  --ts-cardmain: 1.0em;   /* 卡片主名 / h4 / lead body */
-  --ts-claim:    1.1em;   /* 段首主张 / 强调 */
-  --ts-title:    1.5em;   /* 幻灯标题（.content h2 一族） */
+  /* —— 字阶（投影用，1280×720 画布上的 CSS 像素）。每档字号绑定行高（4 的倍数）。
+     角色：xs 注脚 · sm 次要 · base 正文 · lg 卡片标题 · xl 主张句 · 2xl 页标题 · stat 数字 —— */
+  --fs-xs:   16px;  --lh-xs:   24px;
+  --fs-sm:   18px;  --lh-sm:   28px;
+  --fs-base: 20px;  --lh-base: 32px;
+  --fs-lg:   24px;  --lh-lg:   32px;
+  --fs-xl:   28px;  --lh-xl:   40px;
+  --fs-2xl:  36px;  --lh-2xl:  44px;
+  --fs-stat: 48px;  --lh-stat: 52px;
+  /* 字重：400 正文 · 500 界面标签（徽章、表头、眉注）· 600 标题与名称 */
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600;
+  /* 字距：中文一律 normal；只有纯拉丁 / 数字的大字用负字距（Geist heading 与 Tailwind tracking-tight） */
+  --tracking-tight: -.025em;   /* 大数字 */
+  --tracking-display: -.035em; /* 封面标题、结尾大字 */
+  --tracking-name: -.02em;     /* 20px 拉丁姓名（= Geist heading-20 的 −0.4px） */
+
+  /* 旧的 em 字号名保留为别名（基准 .reveal{font-size:25px}），只给 theme.css 里没被组件替换的页型用 */
+  --ts-xs: .64em; --ts-sm: .72em; --ts-base: .8em; --ts-lg: .96em; --ts-xl: 1.12em; --ts-statnum: 1.92em;
+  --ts-eyebrow: var(--ts-xs); --ts-micro: var(--ts-xs); --ts-meta: var(--ts-sm); --ts-compact: var(--ts-sm);
+  --ts-body: var(--ts-base); --ts-stat: var(--ts-base); --ts-lead: var(--ts-lg); --ts-sub: var(--ts-lg);
+  --ts-cardmain: var(--ts-lg); --ts-claim: var(--ts-xl); --ts-title: 1.44em;
+  --lh-body: 1.6; --lh-meta: 1.5; --lh-tight: 1.35;
+
+  /* —— 间距：4 的倍数，由内到外递增（最内层 4–8，卡内区块 16，卡片内边距 24，栏间 32，区块间 48） —— */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+
+  /* —— 圆角：基准 10（= shadcn --radius .625rem）；卡片 14 · 内格 10 · 小件 8 · 徽章全圆 —— */
+  --r-card: 14px; --r-lg: 10px; --r-md: 8px; --r-cell: 10px; --r-full: 999px;
+
+  /* —— 图标（lucide，ISC）：行内 16 · 组件 20 · 图标格 40（内放 20） —— */
+  --ic-sm: 16px; --ic-md: 20px; --ic-tile: 40px;
 }

@@ -1,0 +1,402 @@
+/* components.css — 组件系统 v2（shadcn / Geist 风格，纯黑白灰，平铺）
+   规范：references/design_spec.md。文字的字号、字重、颜色、行高只在本文件定义；
+   layouts.css（页型）与各篇的 deck.css（本篇专属）只管网格与位置。所有数值取自 tokens.css。
+   数值来源：shadcn/ui v4（neutral 主题、Card / Badge / Alert / Breadcrumb / Item）、Vercel Geist 字阶、
+   Origin UI / ReUI / Untitled UI / Tremor 的进阶组件（表格卡、Stat、Stepper、Timeline），按投影尺寸放大（正文 20px）。
+
+   文字角色（一个角色只有一种样式）：
+     .ui-eyebrow   眉注      18/28  500 ink-3     卡片标题上方的类别、日期、编号
+     .ui-meta      次要      18/28  400 ink-3     描述、单位、来源说明
+     .ui-body      正文      20/32  400 ink-2     （.is-compact 内 18/28）
+     .ui-strong    条目名    20/32  600 ink
+     .ui-title     卡片标题  24/32  600 ink       （.is-compact 内 20/32）
+     .ui-lead      主张句    28/40  600 ink
+     .ui-foot      注脚      16/24  400 ink-3     引用、图注来源
+     .ui-badge     徽章      16/24  500           outline / secondary / solid 三种
+     .ui-prov      来历标签  16/24  500 ink-3     虚线边：汇报补充 / 汇报人梳理 / 按公开数据计算（1.9.5）
+     th            表头      18/28  500 ink-3     （.is-dense 表 16/24）
+     .ui-stat .n   数字      48/52  600 ink  tabular-nums  字距 −.025em                                  */
+
+/* ============================================================
+   0. 页面外壳：标题、页码、进度、封面、分割页、结尾
+   ============================================================ */
+.reveal{ font-family: var(--font-text); letter-spacing: 0; }
+.reveal .slides section{ box-shadow: none; }
+.reveal ::selection{ background: var(--muted); }
+
+/* 页标题 = 面包屑：上级（研究背景）次灰，本页（理论预期）近黑，中间一个 chevron。
+   取自 shadcn Breadcrumb：父级 muted-foreground、当前页 foreground、分隔符为 ChevronRight。 */
+.reveal h2.t2, .reveal h2.study-h2, .reveal .interactive-slide .iv-head h2{
+  font-family: var(--font-text); font-size: var(--fs-2xl); line-height: var(--lh-2xl);
+  font-weight: 600; letter-spacing: 0; color: var(--ink);
+  display: flex; align-items: center; white-space: nowrap; margin: 0 0 var(--sp-5);
+}
+.reveal h2.t2 .ex, .reveal h2.study-h2 .ex, .reveal .interactive-slide .iv-head h2 .ex{ color: var(--ink); font-weight: 600; }
+.reveal h2.t2 .ex:not(:last-child), .reveal h2.study-h2 .ex:not(:last-child){ color: var(--ink-3); }
+.reveal h2.t2 .sub, .reveal h2.study-h2 .sub{ color: var(--ink); font-weight: 600; }
+.reveal h2.t2 .dot, .reveal h2.study-h2 .dot{
+  display: inline-flex; align-items: center; margin: 0 var(--sp-2); color: var(--ink-4); font-size: 0;
+}
+.reveal h2.t2 .dot svg.ic, .reveal h2.study-h2 .dot svg.ic{ width: 28px; height: 28px; stroke-width: 2; }
+.reveal .title-rule, .reveal .interactive-slide .iv-rule{ display: none; }
+.reveal .interactive-slide .iv-head{ margin-bottom: var(--sp-4); }
+.reveal .interactive-slide .iv-head h2{ margin: 0; }
+.reveal .slide-body > :first-child{ margin-top: 0; }
+
+.reveal .slide-number{ font-family: var(--font-mono); font-size: 14px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.reveal .progress{ color: var(--primary); height: 2px; }
+
+/* 封面：眉注成徽章，Geist 600 标题，去掉短横 */
+.reveal .cover .cv-kicker{
+  top: 76px; display: inline-flex; align-items: center; gap: var(--sp-2);
+  font-family: var(--font-text); font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 500; letter-spacing: 0;
+  color: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r-full); padding: 4px 14px;
+}
+.reveal .cover .cv-rule{ border-top-color: var(--line); }
+.reveal .cover .cv-body h1, .reveal .cover.cover-long-title .cv-body h1{
+  font-family: var(--font-latin); font-weight: 600; font-size: 52px; line-height: 60px;
+  letter-spacing: var(--tracking-display); color: var(--ink); max-width: 20.5em; text-wrap: balance;
+}
+.reveal .cover .cv-redrule{ display: none; }
+.reveal .cover .cv-sub{ margin-top: var(--sp-5); font-size: var(--fs-lg); line-height: var(--lh-lg); color: var(--ink-3); }
+.reveal .cover .cv-foot{ font-family: var(--font-text); font-size: var(--fs-xs); line-height: var(--lh-xs); }
+.reveal .cover .cv-foot .cite, .reveal .cover .cv-foot .who{ font-size: var(--fs-xs); line-height: var(--lh-xs); }
+.reveal .cover .cv-foot .cite em{ font-family: var(--font-latin); font-style: italic; color: var(--ink-2); }
+.reveal .cover .cv-foot .who{ color: var(--ink); font-weight: 500; }
+
+/* 分割页：编号徽章 → 大标题 → 本节各页（徽章行） */
+.reveal .section-divider .dv-no{
+  font-family: var(--font-mono); font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 500; color: var(--ink-3);
+  border: 1px solid var(--line); border-radius: var(--r-full); padding: 4px 12px; margin: 0 0 var(--sp-5);
+}
+.reveal .section-divider .dv-title{
+  font-family: var(--font-text); font-size: 56px; line-height: 64px; font-weight: 600; color: var(--ink); margin: 0 0 var(--sp-5); letter-spacing: 0;
+}
+
+/* 结尾页 */
+.reveal .closing .th-redrule{ display: none; }
+.reveal .closing .th-big{ font-family: var(--font-latin); font-weight: 600; font-size: 112px; line-height: 1; letter-spacing: -.045em; color: var(--ink); }
+
+/* ============================================================
+   1. 文字角色
+   ============================================================ */
+.reveal .ui-eyebrow{ font-family: var(--font-text); font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 500; color: var(--ink-3); margin: 0; font-variant-numeric: tabular-nums; }
+.reveal .ui-meta{ font-family: var(--font-text); font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 400; color: var(--ink-3); margin: 0; font-variant-numeric: tabular-nums; }
+.reveal .ui-body{ font-family: var(--font-text); font-size: var(--fs-base); line-height: var(--lh-base); font-weight: 400; color: var(--ink-2); margin: 0; }
+.reveal .ui-strong{ font-family: var(--font-text); font-size: var(--fs-base); line-height: var(--lh-base); font-weight: 600; color: var(--ink); margin: 0; }
+.reveal .ui-title{ font-family: var(--font-text); font-size: var(--fs-lg); line-height: var(--lh-lg); font-weight: 600; color: var(--ink); margin: 0; }
+.reveal .ui-lead{ font-family: var(--font-text); font-size: var(--fs-xl); line-height: var(--lh-xl); font-weight: 600; color: var(--ink); margin: 0; }
+.reveal .ui-foot, .reveal .ui-cite{ font-family: var(--font-text); font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 400; color: var(--ink-3); margin: 0; }
+.reveal .ui-mono{ font-family: var(--font-mono); font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.reveal .is-compact .ui-title{ font-size: var(--fs-base); line-height: var(--lh-base); }
+.reveal .is-compact .ui-body{ font-size: var(--fs-sm); line-height: var(--lh-sm); }
+.reveal .lat{ font-family: var(--font-latin); }
+.reveal .nw{ white-space: nowrap; }
+.reveal [class*="ui-"] strong, .reveal .ui-table td strong{ color: var(--ink); font-weight: 600; }
+.reveal [class*="ui-"] em, .reveal .ui-table em{ font-style: italic; }
+.reveal [class*="ui-"] sub, .reveal .ui-table sub{ font-size: .68em; line-height: 0; vertical-align: -.22em; }
+.reveal [class*="ui-"] sup, .reveal .ui-table sup{ font-size: .68em; line-height: 0; vertical-align: .5em; }
+
+/* ============================================================
+   2. 图标（lucide 内联 SVG）与图标格
+   ============================================================ */
+.reveal svg.ic{ width: var(--ic-md); height: var(--ic-md); flex: 0 0 auto; display: inline-block; vertical-align: middle; stroke-width: 2; }
+.reveal .ic-sm svg.ic, .reveal svg.ic.sm{ width: var(--ic-sm); height: var(--ic-sm); }
+/* 图标格：= shadcn ItemMedia variant=icon（边框、圆角），放大到投影尺寸 */
+.reveal .ui-icon{
+  width: var(--ic-tile); height: var(--ic-tile); flex: 0 0 var(--ic-tile); box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--bg); color: var(--ink-2);
+}
+.reveal .ui-icon.is-solid{ background: var(--primary); border-color: var(--primary); color: #fff; }
+/* 标签前的小图标：与标签同色，16px，间距 8 */
+.reveal .ui-label{ display: inline-flex; align-items: center; gap: var(--sp-2); }
+.reveal .ui-label svg.ic{ width: var(--ic-sm); height: var(--ic-sm); color: var(--ink-3); }
+/* 卡片之间的先后箭头 */
+.reveal .ui-arrow{ display: flex; align-items: center; justify-content: center; color: var(--ink-3); }
+.reveal .ui-arrow svg.ic{ width: var(--ic-md); height: var(--ic-md); }
+
+/* ============================================================
+   3. 卡片：header（眉注 → 标题 → 描述）→ 内容 → footer
+   取自 shadcn Card：rounded-xl、border、padding 24、平铺（去掉 shadow-sm）
+   ============================================================ */
+.reveal .ui-card{
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-card);
+  padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4);
+  min-width: 0; box-sizing: border-box; box-shadow: none;
+}
+.reveal .ui-card.is-compact{ padding: var(--sp-4) 20px; gap: var(--sp-3); }
+.reveal .ui-card > *{ margin: 0; }
+.reveal .ui-card-head{ display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.reveal .ui-card-head > .ui-eyebrow + .ui-title, .reveal .ui-card-head > .ui-eyebrow + .ui-strong{ margin-top: 0; }
+.reveal .ui-card-head > .ui-title + .ui-meta, .reveal .ui-card-head > .ui-title + .ui-body,
+.reveal .ui-card-head > .ui-strong + .ui-meta, .reveal .ui-card-head > .ui-strong + .ui-body{ margin-top: var(--sp-1); }
+.reveal .ui-card-top{ display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+.reveal .ui-card-foot{ margin-top: auto !important; }
+/* 选中：一组里最多一张。深色 1px 边 + 实心徽章写明「本篇 / 本研究」——不靠颜色 */
+.reveal .ui-card.is-current{ border-color: var(--primary); }
+
+/* ============================================================
+   4. 徽章（shadcn Badge：rounded-full、px-2 py-0.5、500）
+   ============================================================ */
+.reveal .ui-badges{ display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.reveal .ui-badge{
+  display: inline-flex; align-items: center; gap: 6px; width: fit-content; white-space: nowrap; box-sizing: border-box;
+  padding: 2px 10px; border-radius: var(--r-full); border: 1px solid var(--line); background: var(--bg);
+  font-family: var(--font-text); font-size: var(--fs-xs); line-height: var(--lh-xs); font-weight: 500; color: var(--ink-2);
+}
+.reveal .ui-badge svg.ic{ width: 14px; height: 14px; }
+.reveal .ui-badge.is-secondary{ background: var(--muted); border-color: var(--muted); }
+.reveal .ui-badge.is-solid{ background: var(--primary); border-color: var(--primary); color: #fff; }
+.reveal .ui-badge.is-mono{ font-family: var(--font-mono); }
+/* 来历标签：屏上凡是论文里没有、听众可能当成论文结果的内容，挂在它的小标题或图注后面。
+   shadcn Badge 的 outline 变体，边框改虚线，和表示数据的实线徽章分开。三种固定措辞配固定图标：
+   汇报补充 pen-line（为汇报做的分析、引入的外部材料）· 汇报人梳理 layers（为讲清楚做的归纳与划分）· 按公开数据计算 hash。
+   案例 F 组会：自制模拟、外部效应量参照、重算的数都被听众当成了论文的结果（paper_decomposition.md §7.2）。 */
+.reveal .ui-prov{
+  display: inline-flex; align-items: center; gap: 5px; flex: none; width: fit-content; white-space: nowrap; box-sizing: border-box;
+  margin-left: var(--sp-2); padding: 0 9px 0 7px; height: 24px; vertical-align: 1px;
+  border: 1px dashed var(--line-2); border-radius: var(--r-full); background: transparent;
+  font-family: var(--font-text); font-size: var(--fs-xs); line-height: 1; font-weight: 500; letter-spacing: 0; color: var(--ink-3);
+}
+.reveal .ui-prov svg.ic{ width: 13px; height: 13px; flex: none; }
+.reveal .g-eyebrow:has(> .ui-prov), .reveal .g-sub:has(> .ui-prov), .reveal .ui-foot:has(> .ui-prov){ display: flex; align-items: center; flex-wrap: nowrap; }
+
+/* ============================================================
+   5. 小节标题：组件区上方的一行（标题 + 一句说明）
+   ============================================================ */
+.reveal .ui-section{
+  display: flex; align-items: baseline; gap: var(--sp-3); margin: 0 0 var(--sp-3);
+  font-family: var(--font-text); font-size: var(--fs-base); line-height: var(--lh-base); font-weight: 600; color: var(--ink);
+}
+.reveal .ui-section > svg.ic{ align-self: center; width: var(--ic-md); height: var(--ic-md); color: var(--ink-3); margin-right: -4px; }
+.reveal .ui-section .ui-meta{ font-weight: 400; }
+
+/* ============================================================
+   6. 键值列表（property list）：标签一列（灰）、值一列；行间细线
+   取自 Intelligo PropertyList / Element Plus Descriptions
+   ============================================================ */
+.reveal .ui-fields{ display: grid; grid-template-columns: max-content 1fr; column-gap: var(--sp-5); row-gap: var(--sp-2); align-items: baseline; margin: 0; }
+.reveal .ui-fields > dt{ font-family: var(--font-text); font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 400; color: var(--ink-3); margin: 0; display: flex; align-items: center; gap: var(--sp-2); }
+.reveal .ui-fields > dt svg.ic{ width: var(--ic-sm); height: var(--ic-sm); }
+.reveal .ui-fields > dd{ font-family: var(--font-text); font-size: var(--fs-base); line-height: var(--lh-base); color: var(--ink-2); margin: 0; min-width: 0; }
+.reveal .is-compact .ui-fields > dd, .reveal .ui-fields.is-compact > dd{ font-size: var(--fs-sm); line-height: var(--lh-sm); }
+.reveal .ui-fields > dd .ui-note{ display: block; font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--ink-3); margin-top: 2px; }
+.reveal .ui-fields.is-rows{ row-gap: 0; align-items: stretch; }
+.reveal .ui-fields.is-rows > dt, .reveal .ui-fields.is-rows > dd{ padding: 14px 0; border-top: 1px solid var(--line); }
+.reveal .ui-fields.is-rows > dt{ align-items: flex-start; padding-top: 16px; }
+.reveal .ui-fields.is-rows > dt:first-of-type, .reveal .ui-fields.is-rows > dt:first-of-type + dd{ border-top: 0; }
+/* 放进卡片里：行线贴卡片左右边 */
+.reveal .ui-card.is-list{ padding: var(--sp-2) var(--sp-5); gap: 0; }
+
+/* ============================================================
+   7. 条目列表（shadcn Item）：图标格 / 头像 + 文字，行间细线
+   ============================================================ */
+.reveal .ui-items{ display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.reveal .ui-item{ display: grid; grid-template-columns: auto minmax(0,1fr); column-gap: var(--sp-4); align-items: start; padding: var(--sp-4) 0; margin: 0; }
+.reveal .ui-items > .ui-item + .ui-item{ border-top: 1px solid var(--line); }
+.reveal .ui-item > .ui-icon{ margin-top: -4px; }
+.reveal .ui-item-text{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.reveal .ui-item.has-action{ grid-template-columns: auto minmax(0,1fr) auto; }
+
+/* ============================================================
+   8. 数据表：带外框的组件式表格（Origin Card Table / Untitled TableCard）
+   外框 1px、圆角 14、表头 #FAFAFA 底；行间 1px；数字列右对齐、等宽数字
+   ============================================================ */
+.reveal .ui-table-wrap{ border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; background: var(--bg); }
+.reveal table.ui-table{ width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; font-family: var(--font-text); }
+.reveal table.ui-table th{
+  font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 500; color: var(--ink-3); text-align: left; vertical-align: bottom;
+  background: var(--surface); padding: 10px var(--sp-4); border: 0; border-bottom: 1px solid var(--line); white-space: normal;
+}
+.reveal table.ui-table td{
+  font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--ink-2); vertical-align: top; text-align: left;
+  padding: 14px var(--sp-4); border: 0; border-bottom: 1px solid var(--line);
+}
+.reveal table.ui-table tbody tr:last-child td{ border-bottom: 0; }
+.reveal table.ui-table .num{ text-align: right; font-family: var(--font-latin); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reveal table.ui-table .ctr{ text-align: center; }
+.reveal table.ui-table td.k{ color: var(--ink); font-weight: 600; }
+.reveal table.ui-table td .ui-strong{ display: block; font-size: var(--fs-sm); line-height: var(--lh-sm); }
+.reveal table.ui-table td .ui-cite{ display: block; margin-top: 2px; }
+.reveal table.ui-table td .ui-badge{ margin-top: var(--sp-1); }
+.reveal table.ui-table.is-dense th{ font-size: var(--fs-xs); line-height: var(--lh-xs); padding: 8px 12px; }
+.reveal table.ui-table.is-dense td{ padding: 9px 12px; vertical-align: middle; }
+.reveal table.ui-table.is-mid td{ vertical-align: middle; }
+.reveal table.ui-table tr.is-muted td{ color: var(--ink-3); }
+/* ✓ / — ：形状区分有无，不靠颜色（Apple HIG：不只用颜色传达信息） */
+.reveal .ui-yes, .reveal .ui-no{ display: inline-flex; vertical-align: middle; }
+.reveal .ui-yes svg.ic{ width: 22px; height: 22px; color: var(--ink); stroke-width: 2.5; }
+.reveal .ui-no svg.ic{ width: 20px; height: 20px; color: var(--ink-3); }
+
+/* ============================================================
+   9. 数字块（ReUI Stat / shadcn SectionCards）：标签 → 数字 → 说明
+   ============================================================ */
+.reveal .ui-stat{ gap: var(--sp-2); }
+.reveal .ui-stat .n{
+  font-family: var(--font-latin); font-size: var(--fs-stat); line-height: var(--lh-stat); font-weight: 600; color: var(--ink);
+  letter-spacing: var(--tracking-tight); font-variant-numeric: tabular-nums; margin: var(--sp-1) 0 0; white-space: nowrap;
+}
+.reveal .ui-stat .n .u{ font-family: var(--font-text); font-size: var(--fs-base); line-height: 1; font-weight: 400; color: var(--ink-3); letter-spacing: 0; margin-left: var(--sp-2); }
+.reveal .ui-stat .n em{ font-style: italic; }
+.reveal .ui-stat .ui-meta{ margin-top: var(--sp-1); }
+
+/* ============================================================
+   10. 时间线（Origin Timeline）：16px 节点、2px 连线；完成的节点实心
+   ============================================================ */
+.reveal .ui-timeline{ list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.reveal .ui-timeline li{ position: relative; padding: 28px var(--sp-3) 0 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.reveal .ui-timeline li::before{ content: ""; position: absolute; left: 0; top: 2px; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; background: var(--bg); border: 2px solid var(--line-2); }
+.reveal .ui-timeline li::after{ content: ""; position: absolute; left: 24px; right: 8px; top: 9px; height: 2px; border-radius: 2px; background: var(--line); }
+.reveal .ui-timeline li:last-child::after{ display: none; }
+.reveal .ui-timeline li.on::before{ background: var(--primary); border-color: var(--primary); }
+.reveal .ui-timeline .t{ font-family: var(--font-text); font-size: var(--fs-base); line-height: var(--lh-base); font-weight: 600; color: var(--ink); }
+.reveal .ui-timeline .d{ font-family: var(--font-latin); font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   11. 步骤条（ReUI Stepper）：编号节点 + 连线，下方标题与说明
+   ============================================================ */
+.reveal .ui-steps{ list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; column-gap: var(--sp-4); }
+.reveal .ui-step{ position: relative; display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.reveal .ui-step .node{
+  width: 36px; height: 36px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line-2); background: var(--bg); color: var(--ink-2);
+  font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500; margin-bottom: var(--sp-3); position: relative; z-index: 1;
+}
+.reveal .ui-step.on .node{ background: var(--primary); border-color: var(--primary); color: #fff; }
+.reveal .ui-step::after{ content: ""; position: absolute; top: 17px; left: 48px; right: -4px; height: 2px; border-radius: 2px; background: var(--line); }
+.reveal .ui-step:last-child::after{ display: none; }
+
+/* ============================================================
+   12. 提示块（shadcn Alert）：白底、1px 边、圆角 14；图标一列，标题与正文从第二列起笔
+   ============================================================ */
+.reveal .ui-alert{
+  display: grid; grid-template-columns: var(--ic-md) minmax(0,1fr); column-gap: var(--sp-3); row-gap: 2px; align-items: start;
+  border: 1px solid var(--line); border-radius: var(--r-card); background: var(--bg); padding: var(--sp-4) 20px; margin: 0; box-sizing: border-box;
+}
+.reveal .ui-alert > svg.ic{ grid-row: 1 / span 2; color: var(--ink); margin-top: 6px; }
+.reveal .ui-alert .t{ grid-column: 2; font-family: var(--font-text); font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 600; color: var(--ink); margin: 0; }
+.reveal .ui-alert .d{ grid-column: 2; font-family: var(--font-text); font-size: var(--fs-base); line-height: var(--lh-base); color: var(--ink-2); margin: 0; }
+.reveal .ui-alert .d strong{ color: var(--ink); }
+/* 单行式：标题与正文同一行（短结论） */
+.reveal .ui-alert.is-inline{ grid-template-columns: var(--ic-md) auto minmax(0,1fr); column-gap: var(--sp-3); align-items: baseline; padding: 14px 20px; }
+.reveal .ui-alert.is-inline > svg.ic{ grid-row: 1; align-self: start; margin-top: 6px; }
+.reveal .ui-alert.is-inline .t, .reveal .ui-alert.is-inline .d{ grid-column: auto; }
+.reveal .ui-alert.is-inline .t{ font-size: var(--fs-base); line-height: var(--lh-base); }
+
+/* ============================================================
+   13. 问题与方法行（结果页、调节分析页顶部）：图标 + 灰标签 + 值，两行对齐
+   ============================================================ */
+.reveal .ui-qm{ display: grid; grid-template-columns: max-content minmax(0,1fr); column-gap: var(--sp-4); row-gap: var(--sp-1); margin: 0; align-items: baseline; }
+.reveal .ui-qm dt{ display: flex; align-items: center; gap: var(--sp-2); font-family: var(--font-text); font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 500; color: var(--ink-3); margin: 0; align-self: start; padding-top: 2px; }
+.reveal .ui-qm dt svg.ic{ width: var(--ic-sm); height: var(--ic-sm); }
+.reveal .ui-qm dd{ font-family: var(--font-text); font-size: var(--fs-base); line-height: var(--lh-base); color: var(--ink-2); margin: 0; }
+.reveal .ui-qm dd strong{ color: var(--ink); font-weight: 600; }
+
+/* ============================================================
+   14. 图框：原图放在 1px 边、圆角 10 的框里；图注在下
+   ============================================================ */
+.reveal .ui-figure{ display: flex; flex-direction: column; gap: var(--sp-2); min-height: 0; margin: 0; }
+.reveal .ui-figure .frame{ flex: 1 1 auto; min-height: 0; border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-2); display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg); }
+.reveal .ui-figure .frame img{ max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; border: 0; box-shadow: none; margin: 0; }
+.reveal .ui-figure figcaption{ display: flex; align-items: baseline; gap: var(--sp-2); font-family: var(--font-text); font-size: var(--fs-xs); line-height: var(--lh-xs); color: var(--ink-3); }
+.reveal .ui-figure figcaption b{ font-family: var(--font-latin); font-weight: 600; color: var(--ink); }
+
+/* ============================================================
+   15. 刻度（贝叶斯因子分档）：一条分段轨道，选中段实心
+   ============================================================ */
+.reveal .ui-scale{ display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+.reveal .ui-scale .z{ padding: 14px var(--sp-4); display: flex; flex-direction: column; gap: 2px; text-align: center; }
+.reveal .ui-scale .z + .z{ border-left: 1px solid var(--line); }
+.reveal .ui-scale .z.is-on{ background: var(--primary); }
+.reveal .ui-scale .z.is-on .ui-strong, .reveal .ui-scale .z.is-on .ui-meta{ color: #fff; }
+
+/* ============================================================
+   16. 平铺：图与交互窗口不浮起；旧的焦点块全部去底色、去竖条
+   ============================================================ */
+.reveal .figure img, .reveal .interactive-slide iframe{ box-shadow: none; }
+.reveal .interactive-slide iframe{ border-color: var(--line); border-radius: var(--r-card); }
+.reveal .callout, .reveal .kc-def, .reveal .figure.result .rv-concl{ background: var(--bg); border: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: var(--r-card); box-shadow: none; }
+.reveal .read-hint, .reveal .figure .read-hint{ border-left: 0; padding-left: 0; }
+.reveal .read-hint .lbl, .reveal .figure .read-hint .lbl{ color: var(--ink); }
+
+/* ============================================================
+   17. 补充组件
+   ============================================================ */
+/* 值：属性格、数据卡里的主值 */
+.reveal .ui-value{ font-family: var(--font-text); font-size: var(--fs-base); line-height: var(--lh-base); font-weight: 500; color: var(--ink); margin: 0; font-variant-numeric: tabular-nums; }
+
+/* 属性格：标签（图标 + 灰字）→ 值 → 补充；2–3 列，行间细线 */
+.reveal .ui-props{ display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0,1fr)); column-gap: var(--sp-6); margin: 0; }
+.reveal .ui-prop{ display: flex; flex-direction: column; gap: 2px; padding: var(--sp-4) 0; border-top: 1px solid var(--line); min-width: 0; }
+.reveal .ui-props.c2{ --cols: 2; } .reveal .ui-props.c3{ --cols: 3; }
+.reveal .ui-props.c2 > .ui-prop:nth-child(-n+2), .reveal .ui-props.c3 > .ui-prop:nth-child(-n+3){ border-top: 0; }
+.reveal .ui-prop > .ui-eyebrow{ display: flex; align-items: center; gap: var(--sp-2); font-weight: 400; margin-bottom: 2px; }
+.reveal .ui-prop > .ui-eyebrow svg.ic{ width: var(--ic-sm); height: var(--ic-sm); }
+
+/* 流程行：卡片之间放一个箭头格 */
+.reveal .ui-flow{ display: grid; grid-auto-flow: column; align-items: stretch; column-gap: 0; }
+.reveal .ui-flow > .ui-arrow{ width: 40px; }
+
+/* 短句列表：卡内 2–3 条短句，前面一个小点 */
+.reveal .ui-points{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.reveal .ui-points li{ position: relative; padding-left: 18px; margin: 0; font-family: var(--font-text); font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--ink-2); }
+.reveal .ui-points li::before{ content: ""; position: absolute; left: 2px; top: 12px; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-4); }
+.reveal .ui-points li strong{ color: var(--ink); font-weight: 600; }
+
+/* 头像（Untitled AvatarLabelGroup：头像与文字 16） */
+.reveal .ui-avatar{ width: 56px; height: 56px; flex: 0 0 56px; border-radius: 50%; object-fit: cover; display: block; box-sizing: border-box; border: 1px solid var(--line); }
+.reveal .ui-avatar.ini{ display: inline-flex; align-items: center; justify-content: center; background: var(--muted); font-family: var(--font-latin); font-size: var(--fs-sm); font-weight: 500; color: var(--ink-3); }
+
+/* 路径节点：小方块，主标签 + 一行说明 */
+.reveal .ui-path{ display: flex; align-items: center; gap: var(--sp-2); flex-wrap: nowrap; }
+.reveal .ui-node{ border: 1px solid var(--line); border-radius: var(--r-lg); padding: 8px 14px; background: var(--bg); display: flex; flex-direction: column; gap: 0; white-space: nowrap; }
+.reveal .ui-node b{ font-family: var(--font-text); font-size: var(--fs-sm); line-height: var(--lh-sm); font-weight: 600; color: var(--ink); }
+.reveal .ui-node span{ font-family: var(--font-text); font-size: var(--fs-xs); line-height: var(--lh-xs); color: var(--ink-3); }
+.reveal .ui-node.is-muted{ background: var(--muted); border-color: var(--muted); }
+.reveal .ui-node.is-dashed{ border-style: dashed; border-color: var(--line-2); }
+.reveal .ui-path > svg.ic{ color: var(--ink-4); width: var(--ic-md); height: var(--ic-md); }
+
+/* 数字行：数字在左、说明在右（一张卡里竖排几项指标） */
+.reveal .ui-kpis{ display: flex; flex-direction: column; margin: 0; }
+.reveal .ui-kpi{ display: grid; grid-template-columns: 112px minmax(0,1fr); column-gap: var(--sp-4); align-items: center; padding: var(--sp-4) 0; }
+.reveal .ui-kpi + .ui-kpi{ border-top: 1px solid var(--line); }
+.reveal .ui-kpi .n{ font-family: var(--font-latin); font-size: var(--fs-stat); line-height: var(--lh-stat); font-weight: 600; letter-spacing: var(--tracking-tight); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reveal .ui-kpi .n .u{ font-family: var(--font-text); font-size: var(--fs-base); font-weight: 400; color: var(--ink-3); letter-spacing: 0; margin-left: 6px; }
+.reveal .ui-kpi-text{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+/* 编号节点（核心发现、问题列表） */
+.reveal .ui-num{ width: 36px; height: 36px; flex: 0 0 36px; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-2); background: var(--bg); font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 500; color: var(--ink-2); }
+
+/* 描述：卡内、条目里的说明文字（比正文小一档，颜色仍是正文色） */
+.reveal .ui-desc{ font-family: var(--font-text); font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--ink-2); margin: 0; }
+.reveal .ui-desc strong{ color: var(--ink); font-weight: 600; }
+/* 标题前的 20px 图标 */
+.reveal .with-ic{ display: flex; align-items: center; gap: var(--sp-2); }
+.reveal .with-ic > svg.ic{ width: var(--ic-md); height: var(--ic-md); color: var(--ink-3); }
+.reveal .ui-num.is-solid{ background: var(--primary); border-color: var(--primary); color: #fff; }
+.reveal .ui-item.no-media{ grid-template-columns: minmax(0,1fr); }
+.reveal .ui-items.no-edge > .ui-item:first-child{ padding-top: 0; }
+.reveal .ui-items.no-edge > .ui-item:last-child{ padding-bottom: 0; }
+.reveal .ui-strong .gloss, .reveal .ui-title .gloss, .reveal .ui-section .gloss, .reveal .ui-body .gloss, .reveal .ui-badge .gloss{ font-family: var(--font-latin); font-size: var(--fs-sm); font-weight: 400; color: var(--ink-3); margin-left: var(--sp-2); white-space: nowrap; }
+.reveal .ui-scale .z.is-end{ background: var(--surface); }
+.reveal .ui-table td.key{ color: var(--ink); font-weight: 600; }
+.reveal .ui-table tr.is-current td{ background: var(--muted); }
+.reveal .ui-table td.ctr{ vertical-align: middle; }
+/* 组件列表不用主题的菱形项目符号（theme.css 的 ul > li::before） */
+.reveal .ui-items > li::before{ display: none; }
+.reveal .ui-items > li{ line-height: inherit; color: inherit; }
+.reveal .ui-points li::before{ transform: none; }
+/* 统计等式里的空格与等号不压字距 */
+.reveal .ui-stat .n .eq, .reveal .ui-kpi .n .eq{ letter-spacing: 0; margin: 0 .12em; }
+.reveal .ui-cite, .reveal .ui-desc .ui-cite{ white-space: nowrap; }
+.reveal .ui-figure figcaption b{ white-space: nowrap; flex: 0 0 auto; }
+.reveal table.ui-table th.ctr{ text-align: center; padding-left: 8px; padding-right: 8px; }
+.reveal .ui-figure figcaption{ display: block; }
+.reveal .ui-figure figcaption b{ margin-right: var(--sp-2); }
+.reveal .ui-kpi .n, .reveal .ui-kpi p{ margin: 0; }
+
+/* 论文原文英文跟在中文术语后：灰色、拉丁字体（.gloss 一族）；徽章与正文里的间距收窄 */
+.reveal .ui-badge .gloss{ font-size: inherit; margin-left: var(--sp-1); }
+.reveal .ui-body .gloss{ font-size: inherit; margin-left: var(--sp-1); }
+.reveal .ui-section .gloss{ margin-left: var(--sp-1); }

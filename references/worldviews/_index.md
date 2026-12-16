@@ -7,7 +7,7 @@
 
 | 世界观 | vibe 一句话 | 何时选 | 调色/字体速记 | recipe |
 |---|---|---|---|---|
-| **#0 安静奢华**（默认·serious） | 纯白 + 单一强调（默认深红 #8B0012）+ 发丝边的克制 B 端学术 | 最严肃场合 / 导师逐字审 / 想要"正确而克制" | 纯白+默认深红 #8B0012+Inter/Fraunces；现有 `theme.css`/`tokens.css` 资产**字节不动** | 无独立 recipe——#0 即默认资产本体（`tokens.css`/`theme.css`/`design_spec.md`），走 SKILL.md 主流程即是 |
+| **#0 默认 · 黑白灰组件系统**（1.8.0 起；1.7 及以前是纯白 + 深红强调） | 纯中性灰阶 + Geist + shadcn 式卡片 / 徽章 / 提示块，强调不靠颜色 | 最严肃场合 / 导师逐字审 / 想要"正确而克制" | 现有 `tokens.css` / `layouts.css` / `components.css` / `section_templates.html` 资产，规范 `design_spec.md` | 无独立 recipe——#0 即默认资产本体（`tokens.css`/`theme.css`/`design_spec.md`），走 SKILL.md 主流程即是 |
 | **W3 手记**（研究档案） | 被研究者翻阅·批注·归档过的现代学术工作手册；页边刻度=年龄轴、酒红批注=警示、ledger=统计 | 想要最强"质变"+ 内容结构天然适配（批注装增量点、刻度装连续变量、ledger 装统计） | 现代净纸+酒红 oxblood+冷灰蓝；现代衬线+IBM Plex Sans/Mono | `w3_dossier.md` |
 
 > 菜单可增：更多世界观（如书房 / 瑞士网格）在规划中，任何论文论证结构需要新世界时，可按 `_recipe_format.md` 自建一份 recipe + 入本表。反过拟合：世界观是"菜单样例"，非"每篇必换"。

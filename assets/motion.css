@@ -1,0 +1,57 @@
+/* motion.css — 翻页：整页像一条横向排开的纸带，当前页推出去、下一页同时推进来。
+   为什么是推移而不是「淡出再淡入」：观众心里的模型是「下一页在右边」。推移让每个字都有一条连续的轨迹，
+   画面上任何时刻都有内容，既没有空白的一帧，也没有两页文字叠在一起的残影。
+   曲线：临界阻尼弹簧（阻尼比 1.0，response 0.5 s）。依据：WWDC23「Animate with springs」把 bounce = 0 对应为临界阻尼；
+   SwiftUI 的 smooth 预设也是 bounce 0、duration 0.5，但两套参数是否完全等价，Apple 没有给出证据，这里不作等同。
+   起步就有速度（按键后 50 ms 走完 13%），中段减速，末段慢慢停稳（310 ms 到 90%，757 ms 时剩余不到 1 px）；
+   没有过冲——观众不是操作者，页面晃一下只会被读成「抖」。
+   方向由 reveal 的 past / future 决定：往后翻，旧页往左出、新页从右进；往前翻反之。 */
+:root{
+  --push: linear(0.0000 0.0%, 0.0042 1.0%, 0.0160 2.0%, 0.0337 3.0%, 0.0564 4.0%, 0.0829 5.0%, 0.1124 6.0%, 0.1440 7.0%, 0.1773 8.0%, 0.2115 9.0%, 0.2463 10.0%, 0.2813 11.0%, 0.3161 12.0%, 0.3506 13.0%, 0.3844 14.0%, 0.4174 15.0%, 0.4495 16.0%, 0.4806 17.0%, 0.5106 18.0%, 0.5394 19.0%, 0.5670 20.0%, 0.5934 21.0%, 0.6185 22.0%, 0.6425 23.0%, 0.6652 24.0%, 0.6868 25.0%, 0.7072 26.0%, 0.7265 27.0%, 0.7447 28.0%, 0.7618 29.0%, 0.7779 30.0%, 0.8073 32.0%, 0.8332 34.0%, 0.8559 36.0%, 0.8758 38.0%, 0.8931 40.0%, 0.9081 42.0%, 0.9211 44.0%, 0.9324 46.0%, 0.9421 48.0%, 0.9505 50.0%, 0.9577 52.0%, 0.9639 54.0%, 0.9693 56.0%, 0.9738 58.0%, 0.9777 60.0%, 0.9811 62.0%, 0.9839 64.0%, 0.9863 66.0%, 0.9884 68.0%, 0.9902 70.0%, 0.9917 72.0%, 0.9930 74.0%, 0.9940 76.0%, 0.9950 78.0%, 0.9957 80.0%, 0.9964 82.0%, 0.9970 84.0%, 0.9974 86.0%, 0.9978 88.0%, 0.9982 90.0%, 0.9985 92.0%, 0.9987 94.0%, 0.9989 96.0%, 0.9991 98.0%, 1.0000 100.0%, 1.0000 100.0%);
+  --push-dur: 757ms;
+}
+/* 757 ms 给视线足够时间跟上整页推移，临界阻尼使纸面平稳停住。 */
+/* 纸面就是窗口：内容推出纸边即被裁掉，不落到外面的灰底上 */
+.reveal.spring:not(.overview) .slides{ overflow: hidden; }
+.reveal.spring:not(.overview) .slides > section:not([data-transition]){
+  opacity: 1; visibility: visible;
+  transform: translate3d(0,0,0);
+  transition: transform var(--push-dur) var(--push), visibility 0s linear 0s;
+}
+/* 离开的那页走完推移再隐藏；其余不相邻的页本来就是隐藏的，换边时不会被看见 */
+.reveal.spring:not(.overview) .slides > section.future:not([data-transition]){
+  transform: translate3d(100%,0,0); visibility: hidden;
+  transition: transform var(--push-dur) var(--push), visibility 0s linear var(--push-dur);
+}
+.reveal.spring:not(.overview) .slides > section.past:not([data-transition]){
+  transform: translate3d(-100%,0,0); visibility: hidden;
+  transition: transform var(--push-dur) var(--push), visibility 0s linear var(--push-dur);
+}
+.reveal.spring.overview .slides section{ transition: none; }
+/* 系统开了「减少动态效果」：不位移，只做一个很短的交叉淡化 */
+@media (prefers-reduced-motion: reduce){
+  .reveal.spring .slides > section:not([data-transition]),
+  .reveal.spring .slides > section.past:not([data-transition]),
+  .reveal.spring .slides > section.future:not([data-transition]){
+    transform: none !important;
+    transition: opacity 160ms linear, visibility 0s linear 160ms !important;
+  }
+  .reveal.spring .slides > section.past:not([data-transition]),
+  .reveal.spring .slides > section.future:not([data-transition]){ opacity: 0; }
+}
+
+/* 纸面固定、内容移动：白底与细边放在页面容器上，各页本身透明。 */
+.reveal.spring:not(.overview) .slides{
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--card-edge), 0 4px 16px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.04);
+}
+.reveal.spring:not(.overview) .slides > section{
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* 下一页预览只供查阅。省去过渡与动画，让预览换页的工作避开主屏推移。 */
+html[data-deck-role="upcoming"] *,
+html[data-deck-role="upcoming"] *::before,
+html[data-deck-role="upcoming"] *::after{ animation: none !important; transition: none !important; }

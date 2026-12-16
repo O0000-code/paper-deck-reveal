@@ -31,6 +31,7 @@
 
 ## Table of contents (this file is >300 lines — jump to the gate you need)
 
+- **Where the findings go** — fix the content / speaker backup / verification record; never a disclaimer on the slide
 - **Why these and not "just proofread"** — the recurring trap stated once
 - **Gate 1 — Statistics italics** (APA 7 §6.44): container precondition · per-token algorithm · α/β stance · batchable
 - **Gate 2 — In-text APA citation judgment**: parenthetical=borrowed / none=own-view · three hard requirements
@@ -40,6 +41,16 @@
 - **Appendix — APA 7 Table 6.5** italic/upright reference + Grisanzio self-check
 
 ---
+
+## Where the findings go (read before running any gate)
+
+The gates find problems; they do not decide what the audience sees. Every finding has one of three destinations:
+
+- **Fix the content.** A wrong number, a mis-attributed claim, an upright *p* — correct it on the slide. Nothing else is added.
+- **Speaker backup** (the non-read block in the notes). Things the presenter may be asked about: a figure whose bars disagree with its table, a discrepancy between the preprint and the journal version, an analysis the paper did not report. One line on the slide at most ("数值以表为准"); the explanation lives in the backup as a question and a one-sentence answer.
+- **Verification record** (a file in the working directory, e.g. `核验记录.md`). Which version was used, which sources were checked, what could not be verified, which gate raised what. This never goes on a slide.
+
+Two decks of the same paper show the two ways this goes wrong. One carried 17 footers of the form "作者预印本 pp.9–11" and 23 phrases like "未完整列明 / 不猜改 / 预览版". The other carried 27 phrases like "原文未给… / 口径 / 疑似 / （汇报人）" plus a zoom step that put a figure-label discrepancy in the centre of the screen — the presenter's reaction was to ask whether the figure had been redrawn. Both decks were correct; neither could be presented as delivered. `scripts/visible_text_lint.py` flags this class of text on the visible layer.
 
 ## Why these and not "just proofread"
 
@@ -188,6 +199,44 @@ heading; **keep "empathy"** on the hypothesis page where it is a *precise constr
 against appropriation. Same word, different precision demand by context — **never a global
 find-replace.**
 
+**Case C — the conclusion outran the test (Astor 2026; a zero-context reader flagged it three times).** The
+inference strength on a slide may never exceed what the test can license. The recurring shapes, each fixed once
+in that deck: a non-significant difference was written as "treated the same" → *no equivalence test was run;
+say "no significant difference was detected"* (not "the difference is small" either — that needs an effect estimate
+and its interval, which a non-significant test alone does not give); "significant in the 8-year-olds, not in the
+6-year-olds" was written as a developmental difference → *the group × effect interaction was never tested and
+the CIs overlap; say it is a descriptive contrast*; "unrelated" → *"no significant association was found"*; the
+authors' mechanism story was written as a finding → *label it "the authors' interpretation"*. The conclusion
+page then carries only what stands without inference — behavioural observations — plus what exploratory
+analyses can **rule out** (e.g. "not because they thought the AI cannot err: 82% knew it can and chose it
+anyway"), never the mechanism itself. **Terminology is part of this gate**: every on-screen Chinese rendering
+of a construct must be an established usage in the field's journals (`paper_decomposition.md §7`), because a
+made-up rendering is a wrong attribution of the construct.
+
+**Case D — the evidence types were collapsed (Hu 2026; 21 of 79 changes between the first and final deck).** Three
+kinds of "no difference" must stay apart on screen and in the script: *no significant difference was detected* (a
+frequentist test, says nothing about equality); *the Bayes factor favours the no-difference model* (relative evidence,
+conditional on the model and prior — write "倾向无差异" / "支持没有差别的模型", with the model in quotes); *the effects
+are equivalent* (only after an equivalence test with stated bounds). A merged time effect does not test a hypothesis
+about one group; "randomisation" balances groups on average, it does not guarantee that the two groups received
+replies of equal quality. `scripts/claim_lint.py` catches the wording "改善的幅度没有差别 / 两组相同"; the other shapes
+need the claims ledger (`claims_ledger.md` column 2).
+
+**Case E — the authors' reasoning was borrowed without checking the cited study (Hu 2026).** The authors wrote that
+venting helps only when the response feels *genuine / sincere*, citing studies that manipulated *response style* and
+measured *perceived empathy* — none measured sincerity. Reproducing the sentence faithfully passes Gates 2–3 as written
+above and is still wrong as a premise on the slide. For every premise the deck takes from the introduction, check what
+the cited study actually manipulated and measured (`claims_ledger.md` column 4); if it does not carry the sentence,
+attribute it ("作者认为") and put on screen what the evidence does support; the original word and the reason go into
+the backup.
+
+**Case F — the criticism aimed at a question the paper did not ask (Hu 2026).** The first deck framed several points
+as flaws: the six outcomes are not a validated "emotional well-being" construct; the chatbot's efficacy was never
+tested; no benchmark. The paper claimed none of these — it compared two perceived identities under one shared
+chatbot. Judge every criticism against what the paper claims (`claims_ledger.md` column 1): if it targets a question
+the authors did not set out to answer, it belongs under "within its claims, this holds" or "a follow-up could test",
+not under flaws. The symmetric error to Case C: one overstates the paper, the other overstates the critique.
+
 ### The sub-procedure (the reusable method)
 
 1. For **any** "prior research / others found X" sentence, go back to the source and check three
@@ -202,6 +251,10 @@ find-replace.**
    use different words; do not unify them globally.
 5. **A doubtful exact count is better deleted than gambled** — SadArt deleted a self-written "(4
    studies total)" that was easy to challenge and did not affect the conclusion. Delete beats bet.
+
+### Take-away evidence binding (applies before the dedicated take-away page is assembled)
+
+A take-away is a claim about a **research move worth reusing**, not another wording of the result. For every item, verify four things against the paper: (1) the cited location exists; (2) the authors actually made the stated design/execution/analysis/reporting move there; (3) `evidence.basis` does not exceed what that location supports; and (4) the transfer statement is clearly the presenter's generalization, not attributed back to the authors. Keep `result_claims_for_dedup` beside the take-away input so an unchanged or near-unchanged result sentence can be rejected before layout. An unsupported group is `[]`; it is never completed from plausibility or taste.
 
 ---
 
@@ -336,7 +389,7 @@ reversal) without inventing numbers. Rule: **a schematic that honestly diagrams 
 is legitimate and high-quality; a guessed/AI-generated *facsimile* of the original figure is forbidden**
 (that crosses into fabrication, I-3). The honest label is the line between the two.
 
-> **⑦ is the SSOT for the real-figure discipline's one authorized exception.** Three other files state
+> **⑦ (with ⑧ for redraws from verified numbers) is the SSOT for the real-figure discipline's authorized exceptions.** Three other files state
 > the prohibition — `creative_stance.md` §2 L1 (绝对禁令), `render_qa.md` A.3a (设计硬闸),
 > `reuse_spectrum.md` §4 (C-craft 结构硬闸) — and each now defers here for the exception. Precedence is
 > not a contest: "may this figure be drawn?" is a **science-domain** question and this file is the
@@ -360,6 +413,30 @@ is legitimate and high-quality; a guessed/AI-generated *facsimile* of the origin
 >   — placeholder / abstract stand-in only. That case is exactly what `creative_stance.md` §2 L1's
 >   「更不准为此引入金/蓝/绿」 governs, and the two rules do not collide: **data figure → the paper's
 >   colors are mandatory; stimulus stand-in → they are forbidden.**
+
+
+**Recomputing an effect size? Identify the paper's formula first.** For a paired or within-person *d*, papers use different
+conventions (2*t*/√*df*, *M*diff / *SD*diff, pooled *SD*); a recomputation that differs by .01–.05 is usually a formula
+mismatch, not an error. Match the paper's formula before flagging a discrepancy (case G spent one investigation on this).
+
+**Extension ⑧ — redrawing a data figure from verified numbers (1.9.0; case F, Folk & Dunn 2026).** The
+original is available, but a redraw serves the talk better: it is legible from the back row, it can
+switch states in place (two models, four paths), and its axis can move with the data. This is **not**
+⑦'s fallback and needs no empty path table. It is legitimate when all four hold:
+1. **Every plotted number comes from the paper's tables or supplement, or from a recomputation on the
+   paper's public data**, generated by a script that keeps full precision and rounds once for display
+   (rounding twice turned 0.01449 into 0.015). Recomputed values the paper never printed are labelled
+   as such in the caption or the notes ("按公开数据复算").
+2. **The redraw is checked against the original** — each coefficient, direction, and significance mark —
+   by an assertion that fails on a mismatch (case F: 13 + 13 path coefficients identical to the paper's
+   figure after rounding).
+3. **The original stays reachable**: in a backup slide, an appendix, or the notes, with its figure number.
+4. **Colour**: either keep the paper's data-semantic colours (⑤), or use one deck-wide achromatic encoding
+   (light/dark, solid/dashed) that is stated in the legend and means the same thing on every slide. Never
+   tint the paper's categories with framework colours.
+The test from ⑦ still applies in its strict form: **no number a viewer can read off the redraw may be
+absent from both the paper and the documented recomputation.** Structural diagrams that carry
+coefficients (path models) follow the drafting rules in `explanatory_diagrams.md`.
 
 ---
 

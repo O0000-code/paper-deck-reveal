@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "fixture_notice": "Synthetic multi-study fixture for contract testing; not a claim about a real paper.",
+  "takeaway_input": {
+    "status": "ready",
+    "result_claims_for_dedup": [
+      {
+        "id": "R1",
+        "text": "三项研究的效应方向一致。"
+      }
+    ],
+    "outside_structure": [
+      {
+        "id": "O1",
+        "title": "后续研究一次只改一个识别环节",
+        "move": "把每项后续研究写成对上一项唯一缺口的回应，使递进理由可以逐项核对。",
+        "evidence": {
+          "locator": "Fixture Study 2 Introduction; Study 3 Introduction",
+          "basis": "两个研究起始段分别声明所排除的替代解释与唯一新增操纵。"
+        },
+        "transfer": {
+          "situation": "多研究论文需要建立累积证据时",
+          "action": "为每项研究写一行上一项未解决的问题与本项唯一增量。"
+        }
+      },
+      {
+        "id": "O2",
+        "title": "用跨研究证据链回收局部结论",
+        "move": "讨论段按识别任务重组各研究，而不是依次重述每项结果。",
+        "evidence": {
+          "locator": "Fixture General Discussion, paragraphs 1-3",
+          "basis": "讨论按效应、替代解释与机制三个问题串联三项研究。"
+        },
+        "transfer": {
+          "situation": "研究数量多、逐项小结容易重复时",
+          "action": "按论证功能建立证据链，再把每项研究放回对应节点。"
+        }
+      }
+    ],
+    "inside_structure": []
+  }
+}

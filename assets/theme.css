@@ -1,3 +1,7 @@
+/* ★ 1.8.0 起本文件是「底层」：reveal 外壳、旧页型的结构与少量通用件。颜色与字体全部经 tokens.css 变量取值——
+   tokens 已换成纯中性灰阶与 Geist，所以这里凡写 var(--accent*) / Fraunces / Inter 的地方实际渲染为黑白灰与 Geist。
+   默认外观由 layouts.css（页型）+ components.css（组件与文字角色）决定，骨架在 section_templates.html；
+   下面注释里提到的红色、粉底、左竖条、Fraunces 都是 1.7 及以前的默认，已不再使用。不要在这里加新页型。 */
 /* ============================================================
    paper-deck-reveal · 设计系统主题（学术论文 → 投影就绪 reveal.js 成片）
    北极星：如无必要勿增实体 · 投影就绪 · 当作产品做
@@ -55,6 +59,10 @@
 .reveal h4{ font-size: var(--ts-cardmain); }
 /* 标题里的拉丁词 / 论文名走 Fraunces */
 .reveal .en{ font-family: var(--font-display); font-weight: 500; letter-spacing: -.005em; }
+/* 术语括注（paper_decomposition §7 硬规则 ②）：可能被质疑译法的词首现处附论文原文——正体、常规字重、次灰、略小、不拆行，不抢中文。
+   不要复用 .en（那是 Fraunces 显示体的英文强调类，同名会撞）。 */
+.reveal .gloss{ font-family: var(--font-latin); font-weight: 400; font-style: normal; color: var(--ink-3); font-size: .86em; letter-spacing: 0; white-space: nowrap; }
+.reveal strong .gloss{ font-weight: 400; color: var(--ink-3); }
 
 /* ===== 正文 / 列表（行距 1.8）===== */
 .reveal p{ line-height: 1.8; color: var(--ink); margin: 0 0 .8em 0; }
@@ -64,7 +72,8 @@
   position: relative; padding-left: 1.3em; margin: .6em 0;
   color: var(--ink); line-height: 1.72;
 }
-/* 一级标记：强调色小菱点（克制） */
+/* 一级标记：强调色小菱点（克制）。给某个容器里的列表换别的符号（短横线等）时，
+   要同时写 transform: none; border-radius: 0，否则这里的 45° 旋转会被继承（7×1 的横线会被转成「、」）。 */
 .reveal ul > li::before{
   content:""; position: absolute; left: 0; top: .66em;
   width: .38em; height: .38em; background: var(--accent);
@@ -129,6 +138,10 @@
   margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 60px;
   line-height: 1.12; letter-spacing: -.018em; color: var(--ink); max-width: 17em;
 }
+/* 完整原题很长时的受控子版式：不截题、不临场手调 top/left，只切到一个已验收的字号与行宽档。
+   经验阈值写在 section_templates.html；这是 cover 的子版式，不新增一级页型。 */
+.reveal .cover.cover-long-title .cv-body h1{ font-size: 48px; line-height: 1.1; max-width: 21em; }
+.reveal .cover.cover-long-title .cv-redrule{ margin: 24px 0; }
 .reveal .cover .cv-redrule{ width: 44px; height: 2px; background: var(--accent); margin: 30px 0; }
 .reveal .cover .cv-sub{
   margin: 0; font-family: var(--font-cn); font-size: var(--ts-stat); line-height: 1.7;
@@ -371,13 +384,14 @@
 
 /* ===== 6. interactive =====
    A1：交互页标题与内容页一致——h2 1.5em + title-rule 红线。
-   底 padding 收紧（顶 64 对齐内容网格 / 底 24），标题区固定高度，给 iframe 留足净高。
-   计算：section 720 − padding(64+24) − iv-head(标题行≈47 + rule区16) → iframe 框 ~573，
-   减去 iframe 自身 1px 边 → 内容净高 ~571（Playwright 实测 571.1）；交互按 ≤560 设计即不溢出。 */
+   底 padding 60：页码 .slide-number 在 bottom:22px、字高约 15px，画布底缘必须留在它上方；
+   早先的 24px 让 iframe 画布压在页码与控制箭头上（案例 C 独立检查 B-1 实测 y≈696 vs 页码 680–698）。
+   计算：section 720 − padding(64+60) − iv-head(标题行≈47 + rule区≈14) → iframe 框 ~535，
+   减去 iframe 自身 1px 边 → 内容净高 ~533；交互按 ≤ 520 设计即不溢出。 */
 /* 提高选择器特异性，覆盖通用 .reveal .slides section 的左右 104px padding —— 否则 iframe 净宽被吃掉 */
 .reveal .slides section.interactive-slide{
   display: flex !important; flex-direction: column; height: 720px;
-  padding: 64px 56px 24px;   /* 顶 64：页头 y 对齐内容网格 65（= 通用 section padding-top 64 + 1px 边）；左右仍 56 让 iframe 走宽 */
+  padding: 64px 56px 60px;   /* 顶 64：页头 y 对齐内容网格 65（= 通用 section padding-top 64 + 1px 边）；左右仍 56 让 iframe 走宽；底 60 让开页码与箭头 */
 }
 /* 页头（标题/眉注/红线）对齐内容网格 x=105 —— 左右各让 48px（56 + 48 + 1px 边 = 105，与内容页 h2 同一竖直线）；
    iframe 保持全宽（1168）不动，只有页头入网格。不这么做，交互页页头会比每一张内容页左移 28px、上移 24px
@@ -388,7 +402,7 @@
   margin: 0 48px;
 }
 .reveal .interactive-slide .iv-head h2{
-  font-size: 1.4em; margin: 0; font-family: var(--font-cn); line-height: 1.1;
+  font-size: 1.5em; margin: 0; font-family: var(--font-cn); line-height: 1.1;   /* 与内容页 h2 同字号（曾是 1.4em，交互页标题看着小一号） */
   display: flex; align-items: baseline; white-space: nowrap;
 }
 .reveal .interactive-slide .iv-head h2 .ex{ color: var(--accent); font-weight: 600; }
@@ -403,7 +417,7 @@
 /* 交互页标题红线（与内容页 title-rule 同款，上下边距收紧以保 iframe 净高）*/
 .reveal .interactive-slide .iv-rule{
   width: 44px; height: 2px; background: var(--accent); border: 0;
-  margin: 8px 0 8px 48px; flex: 0 0 auto;   /* 随页头入网格 x=105 */
+  margin: 6px 0 6px 48px; flex: 0 0 auto;   /* 随页头入网格 x=105；上下 6px 让红线离字底的距离与内容页 title-rule 一致 */
 }
 .reveal .interactive-slide iframe{
   flex: 1 1 auto; width: 100%; min-height: 0;
@@ -424,11 +438,15 @@
   color: var(--ink-3); background: transparent; right: 30px; bottom: 22px;
 }
 .reveal .progress{ color: var(--accent); height: 2px; }
-.reveal .controls{ color: var(--ink-3); }
+.reveal .controls{ color: var(--ink-3); font-size: 9px; }   /* 配合 controlsLayout:'edges'：箭头贴左右边缘、垂直居中，小而淡；bottom-right 布局会骑在页码上 */
 .reveal .controls .navigate-left.enabled,
 .reveal .controls .navigate-right.enabled,
 .reveal .controls .navigate-up.enabled,
-.reveal .controls .navigate-down.enabled{ opacity: .28; }
+.reveal .controls .navigate-down.enabled{ opacity: 0; transition: opacity .18s ease; }   /* 平时不显示：全屏放映时箭头常驻很扎眼；鼠标移到边缘区域才出现 */
+.reveal .controls .navigate-left.enabled:hover,
+.reveal .controls .navigate-right.enabled:hover,
+.reveal .controls .navigate-up.enabled:hover,
+.reveal .controls .navigate-down.enabled:hover{ opacity: .55; }
 
 /* ============================================================
    全片新增模板 CSS（追加于锁定规则之外 · 同一视觉语言）
@@ -966,6 +984,14 @@
 .reveal .closing .meta .cite em{ font-family: var(--font-display); font-style: italic; }
 .reveal .closing .meta .who{ color: var(--ink); }
 
+/* 结尾页默认形态：只放一个大字 Thank you。Fraunces 显示档、与封面 h1 同一左缘（section padding 104px）
+   与同一红短线语言；垂直居中由 .closing 的 flex 承接。旧的 .kicker / h1 / .thanks-cn / .meta 规则保留给需要的 deck。 */
+.reveal .closing .th-redrule{ width: 44px; height: 2px; background: var(--accent); margin: 0 0 36px; }
+.reveal .closing .th-big{
+  margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 132px;
+  line-height: 1; letter-spacing: -.02em; color: var(--ink);
+}
+
 /* —— 跨媒介证据三栏（现象页：文学/音乐/电影）—— */
 .reveal .media-tri{
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
@@ -1266,6 +1292,14 @@
 .reveal .mech-card h4{ font-family: var(--font-cn); font-size: var(--ts-cardmain); font-weight: 600; color: var(--ink); margin: 0 0 12px; }
 .reveal .mech-card p{ font-size: var(--ts-body); line-height: 1.62; color: var(--ink-2); margin: 0; }
 .reveal .mech-card p strong{ color: var(--ink); font-weight: 600; }
+/* 机制证伪卡（子版式 K）的裁决槽：属于出厂模板，不要求每篇 deck 再补一份 CSS。
+   采纳项只用文字色点睛，否证项退到三级灰；不与页面的焦点带复用同一种粉底语言。 */
+.reveal .mech-verdict{
+  margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line);
+  font-size: var(--ts-body); font-weight: 600; line-height: 1.5;
+}
+.reveal .mech-verdict.is-accept{ color: var(--accent-deep); }
+.reveal .mech-verdict.is-reject{ color: var(--ink-3); }
 
 /* 理论贡献卡（.contrib2 · 贡献页）：多层贡献均衡发丝卡 + 红色「结果」收束带 */
 .reveal .contrib2{ flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; margin: 6px 0 16px; }
@@ -1412,10 +1446,14 @@
 }
 .reveal .exp-thread .etv strong{ color: var(--ink); }
 
-/* —— 最终页从列表收束为“回答 + 多个 takeaway + 限定”。 —— */
+/* —— 最终页 / 专门 take-away 页：回答 + 2–4 个可核支柱 + 限定。 —— */
 .reveal .final-answer{
   flex: 1; display: flex; flex-direction: column; min-height: 0;
 }
+.reveal .final-answer[data-takeaway-layout="grouped"]{
+  display: flex;
+}
+.reveal .final-answer [data-takeaway-groups]{ display: flex; gap: 24px; flex: 1; min-height: 0; align-items: flex-start; }
 /* ★ 焦点带一律淡粉底 + 左红线（design_spec §1A.4）：实心强调色块已全面退役。
    小结/最终回答带与 .sum-answer / .concl-band / .callout 同一焦点语言，绝不整块实心红。 */
 .reveal .answer-band{
@@ -1438,22 +1476,27 @@
   background-image: none; padding-bottom: 0;
 }
 .reveal .takeaway-grid{
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
-  margin: 0 0 20px;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px;
+  margin: 0 0 16px;
 }
+.reveal .final-answer [data-takeaway-group]{ display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; gap: 8px; }
+.reveal .final-answer:not([data-takeaway-layout="grouped"]) [data-takeaway-group] + [data-takeaway-group]{ margin-top: 10px; }
+.reveal .final-answer [data-takeaway-group] .h2sub{ margin: 0; }
 .reveal .takeaway{
-  border-top: 2px solid var(--accent); padding-top: 16px;
+  border-top: 2px solid var(--accent); padding-top: 12px;
 }
 .reveal .takeaway .tn{
   font-family: var(--font-latin); font-size: var(--ts-claim);
-  font-weight: 600; color: var(--accent); margin-bottom: 10px;
+  font-weight: 600; color: var(--accent); margin-bottom: 6px;
 }
 .reveal .takeaway h4{
-  font-size: var(--ts-lead); margin: 0 0 8px; font-weight: 600;
+  font-size: var(--ts-lead); margin: 0 0 6px; font-weight: 600;
 }
 .reveal .takeaway p{
-  font-size: var(--ts-compact); line-height: 1.62; color: var(--ink-2); margin: 0;
+  font-size: var(--ts-compact); line-height: 1.52; color: var(--ink-2); margin: 0;
 }
+.reveal .takeaway p + p{ margin-top: 4px; }
+.reveal .takeaway p strong{ color: var(--ink); }
 .reveal .final-limit{
   margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line);
   font-size: var(--ts-body); line-height: 1.62; color: var(--ink-2);
@@ -1926,8 +1969,14 @@
   color: var(--ink-3); white-space: nowrap;
 }
 .reveal .authors-2col .role.is-corr{ color: var(--accent-deep); }
-.reveal .authors-2col .affil{ font-family: var(--font-cn); font-size: var(--ts-meta); color: var(--ink-3); margin-top: 6px; }
-.reveal .authors-2col .topic{ font-family: var(--font-cn); font-size: var(--ts-compact); line-height: 1.4; color: var(--ink); margin-top: 4px; }
+/* 间距按信息分组：名字 + 机构是一组（6px），研究方向另起一组（12px），指标行是辅文（10px）。
+   原先 6 / 4 是倒挂的（组间比组内还小），机构行没有行高，折行后两行相贴（2026-10 成片实测，用户点名）。
+   一格里要放几件事时每件一行：<span class="ln">…</span>，不用分号挤在一行里从词中间折断。 */
+.reveal .authors-2col .affil{ font-family: var(--font-cn); font-size: var(--ts-meta); line-height: 1.5; color: var(--ink-3); margin-top: 6px; }
+.reveal .authors-2col .topic{ font-family: var(--font-cn); font-size: var(--ts-compact); line-height: 1.45; color: var(--ink); margin-top: 12px; }
+.reveal .authors-2col .affil .ln, .reveal .authors-2col .topic .ln{ display: block; }
+.reveal .authors-2col .metric{ font-family: var(--font-latin); font-size: var(--ts-meta); line-height: 1.5; color: var(--ink-3); letter-spacing: .01em; margin-top: 10px; }
+.reveal .authors-2col .metric .when{ margin-left: .7em; padding-left: .7em; border-left: 1px solid var(--line-2); }
 
 /* —— N · DEF-NEQ（概念页 archetype「定义带 + 单一『≠』对照」）——
    定义带 = 这页唯一一处粉底（--accent-tint + 左红线）；下面两张对照卡里「本文测的那张」是第二焦点，
@@ -1967,13 +2016,18 @@
 .reveal .rq-ask .rq-lede{ font-family: var(--font-cn); font-size: var(--ts-meta); line-height: 1.5; color: var(--ink-3); margin-top: 8px; }
 .reveal .rq-traj{ flex: 1; min-height: 0; display: flex; align-items: center; margin: 6px 0; position: relative; }
 .reveal .rq-traj svg{ width: 100%; height: auto; max-height: 100%; display: block; }
-.reveal .rq-traj .sketch-tag{ position: absolute; right: 0; top: 0; font-family: var(--font-cn); font-size: var(--ts-eyebrow); letter-spacing: .06em; color: var(--ink-3); }
+.reveal .rq-traj .sketch-tag{ position: absolute; right: 0; top: 8px; font-family: var(--font-cn); font-size: var(--ts-eyebrow); letter-spacing: .06em; color: var(--ink-3); }
 .reveal .rq-foot{ flex: 0 0 auto; border-top: 1px solid var(--line); padding-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 44px; }
 .reveal .rq-foot > div{ font-family: var(--font-cn); color: var(--ink-2); display: flex; align-items: baseline; gap: .5em; }
 .reveal .rq-foot > div + div{ border-left: 1px solid var(--line); padding-left: 44px; }
 .reveal .rq-foot .ft{ font-size: var(--ts-meta); line-height: 1.55; min-width: 0; }
 .reveal .rq-foot .fl{ flex: 0 0 auto; font-weight: 600; font-size: var(--ts-eyebrow); letter-spacing: .08em; color: var(--ink-3); }
 .reveal .rq-foot strong{ color: var(--ink); font-weight: 600; }
+
+/* 上下标：reveal 的 reset.css 把 sub/sup 拍平成 baseline 同字号，η_p² / R² 这类统计符号会渲染成「ηp2」。
+   出厂缺陷，2026-09 Jones et al. (2025) deck 装配时发现并回灌（pipeline §3.5「修完回灌出厂模板」）。 */
+.reveal sub, .reveal sup{ font-size: .68em; line-height: 0; position: relative; vertical-align: baseline; }
+.reveal sup{ top: -.55em; } .reveal sub{ bottom: -.2em; }
 
 @media (prefers-reduced-motion: reduce){
   .reveal *,
@@ -1985,3 +2039,36 @@
     scroll-behavior: auto !important;
   }
 }
+/* 箭头 hover 才现。reveal.css 用 `.reveal:not(.rtl) .controls[data-controls-back-arrows=faded] .navigate-left.enabled{opacity:.3}`
+   （特异度含 :not 内的类），这里照抄它的前缀再加自己的条件，后声明者胜 */
+.reveal:not(.rtl) .controls[data-controls-back-arrows] .navigate-left.enabled,
+.reveal:not(.rtl) .controls[data-controls-back-arrows] .navigate-right.enabled,
+.reveal:not(.rtl) .controls[data-controls-back-arrows] .navigate-up.enabled,
+.reveal:not(.rtl) .controls[data-controls-back-arrows] .navigate-down.enabled{ opacity: 0; transition: opacity .18s ease; }
+.reveal:not(.rtl) .controls[data-controls-back-arrows] .navigate-left.enabled:hover,
+.reveal:not(.rtl) .controls[data-controls-back-arrows] .navigate-right.enabled:hover,
+.reveal:not(.rtl) .controls[data-controls-back-arrows] .navigate-up.enabled:hover,
+.reveal:not(.rtl) .controls[data-controls-back-arrows] .navigate-down.enabled:hover{ opacity: .55; }
+
+/* ===== 结果页第 0 行「研究问题」· 表格型结果页 · 结果总览（design_spec §1E，案例 C 用户裁定：先让听众知道这页在问什么，再讲怎么检验） =====
+   .rv-q 与 .rv-method 同一语言：红色小标、标签同宽（4.4em）、不折行；正文各一行。 */
+.reveal .rv-q{ display: flex; align-items: baseline; gap: .8em; margin: 2px 0 6px; }
+.reveal .rv-q .mk{ font-family: var(--font-cn); font-size: var(--ts-micro); font-weight: 600; letter-spacing: .1em; color: var(--accent); flex: 0 0 4.4em; white-space: nowrap; }
+.reveal .rv-q .mt{ font-family: var(--font-text); font-size: var(--ts-compact); font-weight: 400; color: var(--ink-2); line-height: 1.5; }
+.reveal .rv-q .mt strong{ color: var(--ink); font-weight: 600; }
+.reveal .rv-method .mk{ flex: 0 0 4.4em; white-space: nowrap; }                 /* 与 .rv-q 标签同宽，正文左缘对齐 */
+.reveal .figure.result .rv-q{ margin: 2px 0 6px; }
+/* 表格型结果页（配对 t / 模型比较 / χ² 表这类不带原图的结果页）：研究问题行 + 方法行 + 近黑统计表 + 结论带沉底 */
+.reveal .rv-method-line{ display: flex; align-items: baseline; gap: .8em; padding: 2px 0 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.reveal .rv-method-line .mk{ font-family: var(--font-cn); font-size: var(--ts-micro); font-weight: 600; letter-spacing: .1em; color: var(--accent); flex: 0 0 4.4em; white-space: nowrap; }
+.reveal .rv-method-line .mt{ font-size: var(--ts-compact); line-height: 1.5; color: var(--ink-2); }
+.reveal .rv-method-line .mt strong{ color: var(--ink); font-weight: 600; }
+.reveal .rv-method-line .mt em{ font-family: var(--font-latin); font-style: italic; }
+/* 统计表用 .stattbl，不要用 .stat（.stat 是着色类：整表会变红——案例 C 踩过） */
+.reveal table.stattbl{ font-size: var(--ts-compact); }
+.reveal table.stattbl th, .reveal table.stattbl td{ padding: 10px 16px; }
+.reveal table.stattbl th.num, .reveal table.stattbl td.num{ text-align: right; font-family: var(--font-latin); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.reveal table.stattbl.narrow{ width: 62%; }
+/* 结果总览（≥ 4 个分析时，结果区第一页）：页 / 重要性 / 研究问题 / 统计方法 */
+.reveal .table-slide.dense table.ov td{ padding: 9px 14px; }
+.reveal .nw{ white-space: nowrap; }                                             /* 统计量与 p 值不拆行（design_spec 翻车 13） */

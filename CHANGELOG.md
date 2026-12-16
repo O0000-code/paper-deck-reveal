@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.8] - 2026-12-17
+
+Public update from 1.2.0. This entry covers the changes developed through 1.9.8.
+
+- Use white opening and closing slides, Geist and Geist Mono, a neutral component system and 30 layout templates.
+- Include a fictional [motion gallery](assets/motion_gallery/README.md), keyboard-driven tabs, stepwise diagrams, offline charts and synchronized presenter previews.
+- Add a claims ledger, short and full speaker-note templates, an optional presenter profile template, timing checks and in-window notes editing. Personal profiles and rehearsal materials stay local.
+- Add checks for wording, attribution, typography, layout, motion and interaction state. The runtime test now assembles its own fixture from the shipped assets.
+- Include PDF export and a packaging helper that skips unused vendor code. The PDF captures the initial state of each slide.
+- Update the example fixture to retain selection focus, identify layout families and leave room for footnotes. The hosted historical demo keeps its own files.
+
 ## [1.2.0] - 2026-09-14
 
 ### Changed

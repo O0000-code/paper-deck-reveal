@@ -29,7 +29,7 @@ check_notes_voice.py — 去 AI 味硬禁忌核验（写后扫描，D 域）
 
 用法：
   python check_notes_voice.py path/to/index.html             # 默认：唯一硬门=否定式排比
-  python check_notes_voice.py path/to/index.html --strict     # 审 path-A AI 稿：软提示升级为违规
+  python check_notes_voice.py path/to/index.html --strict     # 审 path-A AI 稿：软提示升级为违规（提词块的 label 密度本就不提示，--strict 也不会判它）
   python check_notes_voice.py path/to/index.html --label-density 0.6   # 调 label:colon 提示阈值
 """
 import argparse
@@ -92,7 +92,10 @@ def check_block(idx, block, label_density):
     # 软提示：label:colon 高密度（机器节奏的"嫌疑"，人工复审，不判罚）
     leads = direct_li_leads(block)
     countable = [t for (t, n) in leads if not n]  # 排除冒号后接嵌套 ul 的结构性引入
-    if len(countable) >= 3:
+    is_cue = bool(countable) and countable[0].lstrip().startswith('⏱')   # 提词块：首条是 ⏱ 预算行
+    # 提词（speaker_notes_method §3）的形态就是「**关键词**：短句」，label:colon 密度对它没有信息量——不提示；
+    # 硬门（否定式排比）照扫。讲稿（prep）不在 aside 里，它的两条禁忌在 md 阶段 grep。
+    if len(countable) >= 3 and not is_cue:
         labeled = [t for t in countable if LABEL_COLON.match(t)]
         if labeled:
             density = len(labeled) / len(countable)
@@ -103,10 +106,10 @@ def check_block(idx, block, label_density):
                     f'（"样本招募：" 合法）。示例：{labeled[0][:18]}… | {labeled[1][:18]}…'
                 )
 
-    # 软提示：破折号计数（路径 B 用户原文合法；路径 A AI 稿宜清）
+    # 软提示：破折号计数（来源 B 用户原文合法；来源 A AI 稿宜清）
     dash_n = len(DASH.findall(text))
     if dash_n:
-        soft.append(f'[块{idx}] 破折号 {dash_n} 处（路径 B 用户原文合法；路径 A 的 AI 稿建议清）')
+        soft.append(f'[块{idx}] 破折号 {dash_n} 处（来源 B 用户原文合法；来源 A 的 AI 稿建议清）')
 
     return hard, soft
 
@@ -118,7 +121,7 @@ def main():
                     help='label:colon 软提示阈值（默认 0.6）；同级 bullet 中标签起头占比 ≥ 此值才提示')
     ap.add_argument('--strict', action='store_true',
                     help='审 path-A 的 AI 生成稿时用：把软提示（label:colon / 破折号）升级为违规、影响 exit。'
-                         '路径 B（用户原文）不要开——会误杀用户合法口吻。')
+                         '来源 B（用户原文）不要开——会误杀用户合法口吻。')
     args = ap.parse_args()
 
     try:

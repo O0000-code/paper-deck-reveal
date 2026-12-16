@@ -63,6 +63,16 @@
       }
     }, false);
 
+    // step requests from the parent deck (reveal_focus_patch.js key bridge): paging keys that
+    // reach a deck window while an interaction slide is current — including keys the presenter
+    // view forwards via triggerKey — arrive here as {deckStep:'next'|'prev'} and take the same
+    // path as the arrow keys. Only the direct parent may send them.
+    global.addEventListener("message", function (e) {
+      var d = e.data && e.data.deckStep;
+      if (e.source !== global.parent) return;
+      if (d === "next") advance(1); else if (d === "prev") advance(-1);
+    });
+
     // exposed so an interaction's own nav buttons can route through the same logic
     return { advance: advance, isControlTarget: isControlTarget };
   }

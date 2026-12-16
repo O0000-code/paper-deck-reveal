@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "fixture_notice": "Synthetic single-study fixture for contract testing; not a claim about a real paper.",
+  "takeaway_input": {
+    "status": "ready",
+    "result_claims_for_dedup": [
+      {
+        "id": "R1",
+        "text": "选择负性材料的比例随年龄增长而下降。"
+      }
+    ],
+    "outside_structure": [
+      {
+        "id": "O1",
+        "title": "把发展趋势写成模型竞争",
+        "move": "先比较线性与非线性模型，再解释轨迹形状，避免凭图预设转折点。",
+        "evidence": {
+          "locator": "Fixture Methods > Analysis Strategy, paragraph 2",
+          "basis": "分析计划并列比较候选年龄模型，并以统一信息准则选择解释形式。"
+        },
+        "transfer": {
+          "situation": "理论关心连续发展变化的形状时",
+          "action": "先列竞争模型与选择判据，再解释最佳模型。"
+        }
+      }
+    ],
+    "inside_structure": [
+      {
+        "id": "I1",
+        "title": "用第二指标检查首要行为",
+        "move": "在首要选择指标之外加入过程指标，检查结论是否依赖单一操作化。",
+        "evidence": {
+          "locator": "Fixture Methods > Measures, paragraphs 1-2",
+          "basis": "同一任务同时记录选择与观看时长，并分别报告分析。"
+        },
+        "transfer": {
+          "situation": "核心构念可能被反应偏好污染时",
+          "action": "加入机制不同但指向同一构念的收敛指标。"
+        }
+      }
+    ]
+  }
+}

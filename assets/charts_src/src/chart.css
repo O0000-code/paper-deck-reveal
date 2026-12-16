@@ -1,0 +1,44 @@
+.dc {
+  --chart-1: var(--ink, #0a0a0a);
+  --chart-2: var(--ink-3, #737373);
+  --chart-3: var(--ink-4, #a3a3a3);
+  --chart-4: var(--line-2, #d4d4d4);
+  --chart-5: var(--ink-2, #404040);
+  --dc-surface: var(--bg, #fff);
+  --dc-grid: var(--line, #e5e5e5);
+  box-sizing: border-box;
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  text-align: start;
+  color: var(--chart-1);
+  font: 400 var(--fs-xs, 16px)/1.5 var(--font-text, Geist, "PingFang SC", sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.dc *, .dc *::before, .dc *::after { box-sizing: border-box; }
+.dc .recharts-surface { display: block; }
+.dc .recharts-surface:focus-visible { outline: 2px solid var(--chart-2); outline-offset: 2px; }
+.dc svg text { font-family: inherit; font-size: 16px; }
+.dc .dc-axis-title { fill: var(--chart-5); font-weight: 500; }
+.dc .dc-direct { font-weight: 600; }
+.dc .dc-value { font-weight: 600; }
+.dc .dc-tooltip {
+  min-width: 150px;
+  padding: 8px 12px;
+  border: 1px solid var(--dc-grid);
+  border-radius: var(--r-md, 8px);
+  background: var(--dc-surface);
+  color: var(--chart-1);
+}
+.dc .dc-tooltip > div { margin: 2px 0; }
+.dc .dc-tooltip .font-medium { font-weight: 600; }
+.dc .dc-tooltip-row { display: flex; gap: 16px; justify-content: space-between; }
+.dc .dc-legend, .dc .dc-legend > div { display: flex; align-items: center; }
+.dc .dc-legend { justify-content: center; gap: 24px; padding: 12px 0 4px; }
+.dc .dc-legend > div { gap: 8px; }
+.dc .dc-legend > div > div {
+  width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--chart-3);
+}
+.dc .dc-empty { display: grid; place-items: center; height: 100%; color: var(--chart-2); }

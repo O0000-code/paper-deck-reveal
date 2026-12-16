@@ -20,7 +20,7 @@ limitations under the License.
 
 ## Vendored Assets
 
-This project redistributes builds of upstream open source projects so
+This project redistributes third-party assets so
 that every deck it produces plays back fully offline. Per Apache License
 2.0 §4.b, modifications are documented and the original license,
 copyright, and attribution notices are preserved alongside each asset.
@@ -46,7 +46,7 @@ The full distribution is available from the upstream repository.
 
 ### Font families (SIL Open Font License 1.1)
 
-Four font families ship as woff2 files so decks render offline with
+The following fonts ship as woff2 files so decks render offline with
 zero CDN requests. Each font directory carries the upstream copyright
 notice and the full OFL 1.1 text. IBM Plex carries the Reserved Font
 Name "Plex" (IBM Corp.); the bundled files are woff2 subsets with
@@ -54,12 +54,19 @@ glyph designs unmodified.
 
 | Family | Version | Repository | License copy |
 |---|---|---|---|
+| Geist and Geist Mono | Variable | <https://github.com/vercel/geist-font> | [Geist-OFL.txt](assets/fonts/Geist-OFL.txt) |
 | Inter | 3.019 | <https://github.com/rsms/inter> | [`assets/fonts/LICENSE-Inter.txt`](assets/fonts/LICENSE-Inter.txt) |
 | Fraunces | 1.000 | <https://github.com/undercasetype/Fraunces> | [`assets/fonts/LICENSE-Fraunces.txt`](assets/fonts/LICENSE-Fraunces.txt) |
 | IBM Plex Sans / IBM Plex Mono | 3.201 / 2.3 | <https://github.com/IBM/plex> | [`assets/worldviews/fonts/LICENSE-IBMPlex.txt`](assets/worldviews/fonts/LICENSE-IBMPlex.txt) |
 | Spectral | 2.005 | <https://github.com/productiontype/Spectral> | [`assets/worldviews/fonts/LICENSE-Spectral.txt`](assets/worldviews/fonts/LICENSE-Spectral.txt) |
 
 ---
+
+### Additional components
+
+The icon set includes Lucide and Feather-derived assets. Plotter, NumberFlow,
+DeckCharts and their dependencies carry their own notices. GSAP and SplitText
+ship under the [GSAP Standard License](assets/vendor/GSAP-LICENSE.md).
 
 See [`THIRD_PARTY.md`](THIRD_PARTY.md) for the full component table with
 bundled-content details.

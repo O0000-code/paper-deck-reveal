@@ -48,3 +48,11 @@ __pycache__/
 # --- OS / editor noise ---
 .DS_Store
 **/.DS_Store
+
+# Keep local presenter material, custom cover assets and recovery copies private.
+references/presenter_profile.md
+references/exemplar_*
+assets/hero/
+*.before-*
+*.bak
+*.bak.*

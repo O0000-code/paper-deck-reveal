@@ -1,62 +1,68 @@
 /* ============================================================================
  * reveal_focus_patch.js  —  the deck-window half of the dual-screen layer
+ * (key bridge (4) for keyboard navigation: without it, paging keys sent from the
+ *  presenter view skip the interaction slide entirely instead of stepping the interaction)
  *
- * WHAT  : the piece native reveal.js is missing for decks that embed keyboard-driven
- *         interaction iframes. Three responsibilities, all paper-independent:
- *           (1) focus management on slide change — push focus INTO an interaction
- *               iframe so arrow keys drive it; pull focus back out on plain slides;
- *           (2) the self!==top GUARD — preview iframes in the presenter view must NOT
- *               touch focus, or arrow keys get trapped in the "upcoming" preview and
- *               the main show won't page (the dual-screen lifeline);
- *           (3) {revealNav} → Reveal.next()/prev() — receive boundary-paging messages
- *               forwarded by interaction iframes (see assets/interactive_template/iframe_nav.js).
- * INPUT : none. Load AFTER reveal.js + Reveal.initialize(...). Mark interaction slides
- *         with data-state="iframe" (or pass a different marker via the global below).
- * OUTPUT : binds Reveal 'slidechanged' + window 'message' listeners. Idempotent-ish:
- *         load once per deck window.
- * WHY   : reveal's presenter view runs current+upcoming PREVIEW panels, each its own
- *         copy of index.html. Without the guard, those previews steal the presenter
- *         window's focus on every slide change and the arrow keys fall into the wrong
- *         iframe — the single hardest dual-screen bug. See references/speaker_dual_screen.md §2.
+ *   (1) focus management on slide change — push focus INTO an interaction iframe so
+ *       arrow keys drive it; pull focus back out on plain slides;
+ *   (2) the self!==top GUARD — preview iframes in the presenter view must NOT touch focus;
+ *   (3) {revealNav} → Reveal.next()/prev(), accepted ONLY from the iframe of the current
+ *       interaction slide (stale / hidden / preview iframes cannot page the show);
+ *   (4) key bridge: when the current slide is an interaction slide, paging keys that reach
+ *       the deck window (deck focused, or forwarded from the presenter view via triggerKey)
+ *       are routed to the interaction as a step request; the interaction pages the deck
+ *       only at its own boundary. Plain slides keep normal paging.
  * ============================================================================ */
 (function () {
   "use strict";
-
   if (typeof Reveal === "undefined") {
-    // Loaded too early — reveal must be initialized first. Fail loud-but-soft.
-    if (typeof console !== "undefined") {
-      console.warn("[reveal_focus_patch] Reveal not found — load this AFTER Reveal.initialize().");
-    }
+    if (typeof console !== "undefined") console.warn("[reveal_focus_patch] Reveal not found — load this AFTER Reveal.initialize().");
     return;
   }
-
-  /* the attribute that marks a slide as containing a focus-needing interaction iframe.
-     override before loading this script via window.__INTERACTION_SLIDE_MARKER if your
-     deck uses a different marker (default matches the shipped deck's data-state="iframe"). */
   var MARKER_ATTR = "data-state";
   var MARKER_VALUE = (typeof window !== "undefined" && window.__INTERACTION_SLIDE_MARKER) || "iframe";
 
-  Reveal.on("slidechanged", function (event) {
-    // ★ THE GUARD: a preview iframe (presenter view's current/upcoming panels) is a
-    // nested instance — it must never manage focus, or it traps the arrow keys.
-    if (window.self !== window.top) return;
+  function currentInteractionFrame() {
+    var cur = Reveal.getCurrentSlide();
+    if (!cur || cur.getAttribute(MARKER_ATTR) !== MARKER_VALUE) return null;
+    return cur.querySelector("iframe");
+  }
 
+  Reveal.on("slidechanged", function (event) {
+    if (window.self !== window.top) return;
     var cur = event.currentSlide;
     if (cur && cur.getAttribute(MARKER_ATTR) === MARKER_VALUE) {
-      // entering an interaction slide → focus its iframe so arrow keys drive the interaction
       var f = cur.querySelector("iframe");
       if (f) { try { f.contentWindow.focus(); } catch (err) {} }
     } else {
-      // leaving onto a plain slide → return focus to the window so arrows page normally
       try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (err) {}
       window.focus();
     }
   });
 
-  // boundary paging forwarded from interaction iframes
+  // boundary paging forwarded from interaction iframes — only from the current slide's iframe
   window.addEventListener("message", function (e) {
     var nav = e.data && e.data.revealNav;
-    if (nav === "next") Reveal.next();
-    else if (nav === "prev") Reveal.prev();
+    if (nav !== "next" && nav !== "prev") return;
+    var f = currentInteractionFrame();
+    if (!f || e.source !== f.contentWindow) return;
+    if (nav === "next") Reveal.next(); else Reveal.prev();
   });
+
+  // key bridge — installed in every copy: the presenter view forwards its keys to its own
+  // current-slide preview copy (triggerKey there), so that copy must route them into ITS
+  // interaction iframe; the interaction broadcasts the step to every copy, and at its boundary
+  // the copy pages itself, which the notes plugin mirrors to the main window.
+  {
+    function route(dir) {
+      return function () {
+        var f = currentInteractionFrame();
+        if (f) { try { f.contentWindow.postMessage({ deckStep: dir }, "*"); return; } catch (err) {} }
+        if (dir === "next") Reveal.next(); else Reveal.prev();
+      };
+    }
+    var next = route("next"), prev = route("prev");
+    // 39 → / 37 ← / 34 PageDown / 33 PageUp (clickers) / 40 ↓ / 38 ↑ / 32 Space
+    Reveal.configure({ keyboard: { 39: next, 34: next, 40: next, 32: next, 37: prev, 33: prev, 38: prev } });
+  }
 })();

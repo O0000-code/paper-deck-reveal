@@ -27,11 +27,12 @@ Everything here is "push Claude off its default."
 由此推出的硬规则（每条都是返工换来的）：
 
 - **纯被试第一人称，零旁白。** 指导语就是被试当年屏上逐字所读、实验员逐句所念的操作说明；结束屏就是被试看到的那句结束语。**绝不**出现"你将作为被试""测试室里只有你、家长在外""实验员坐你身后"这类**跳出来解释**的第三方语境——被试的程序不会这样描述它自己。视角在第一/第三人称间横跳就是错。
-- **一切"说明 / 方法学 / 设计事实"都不进程序，归观众层。** 被试看不到、但观众需要知道的：试次总数与条件设计（60 试次 / 3 条件 ×20）、效价或操纵如何界定、刺激的代表性与版权声明、样本量与剔除统计、测了哪些因变量——**全部移到观众层**（前面的设计页 / 这张 slide 的一行小注 / 讲者备注），绝不塞进被试程序。这恰好化解"诚实 vs 干净"的张力：代表性图、非原始材料、效价按成人常模这些**诚实声明照做**，但做在观众层。
+- **一切"说明 / 方法学 / 设计事实"都不进程序，归观众层。** 被试看不到、但观众需要知道的：试次总数与条件设计（60 试次 / 3 条件 ×20）、效价或操纵如何界定、刺激的代表性与版权声明、样本量与剔除统计、测了哪些因变量——**全部移到观众层**（前面的设计页 / 讲者备注），绝不塞进被试程序。观众层指**前面的设计页与讲者备注**；程序里不放给观众的说明。**页头小注与常驻要点栏不要**（案例 C 用户点名去掉：占画布、演讲时看着乱）；**开始屏也不放**——开始屏只放被试当年看到的第一句话（没有逐字材料就写一句「欢迎参加本次实验」）加「开始」按钮。案例 D 在开始屏放了一段导语和三条说明（次序随机、译文、哪部分未公开），汇报人的裁定是「纯粹就是啰嗦…这个本来也不是一个实验流程，就是一个开头」。次序随机、译文、模拟这些声明，写进设计页的底注和这一页的口述。探针的 `nextSelector` 要能点到「开始」（`--interaction-config`）。这恰好化解"诚实 vs 干净"的张力：代表性图、非原始材料、效价按成人常模这些**诚实声明照做**，但做在观众层。
 - **被试自会感知的，不要讲。** 试次间 1 秒空屏这类，被试一走就感觉到了，无需文字说明；说明性内容属于前一张设计页，不属于程序复刻。
 - **只放论文确证被试被告知的。** 如"放大图最多 10 秒"，仅当论文（正文/补充材料的指导语）确实这样告诉过被试才写进指导语；不确定就让它作为程序行为自然发生，别替论文断言。
-- **删到不能再删（如无必要勿增实体）。** 第一版必然过量——复盘的核心动作是**删**，把每一处不服务"被试实际所见所做"的描述、标签、声明、装饰删干净，删到可以直接拿给真被试去做为止。
-- **动画极简。** 选中只用一个**红色边框**表示即可，不要悬浮上浮、阴影、花哨过渡。
+- **删到不能再删（如无必要勿增实体）。** 第一版必然过量——复盘的核心动作是**删**，把每一处不服务"被试实际所见所做"的描述、标签、声明、装饰删干净，删到可以直接拿给真被试去做为止。删的是解释，不是流程：被试经历过的环节一个都不能少（I-1）。
+- **唯一的例外：给听众定位的最少标注。** 听众不是被试，他需要知道这一屏对应研究里的哪个变量。量表分段的标题后可以括注所测构念（「对 AI 聊天机器人的感知（拟人化）」），仅此一种、每屏一处、括注不写解释。案例 D 汇报人的原话：「直接写它测的因变量的名称…会更加能讲清楚」。原始的分段标题保留在数据文件里。
+- **动画极简。** 选中只用一个**深色边框**（`--primary`）表示即可，不要悬浮上浮、阴影、花哨过渡。
 - **结果永不进程序**（见 I-2）。
 
 创作时就从这个视角设计，而非先堆功能再删；修缮时重点查两件事：**视角对不对（第一 vs 第三人称有没有混）、还能删掉什么。**
@@ -50,7 +51,18 @@ The interaction is the *participant-view timeline* (the screens, in the order th
 them), never the paper's findings story. SadArt's timeline is `framing → text → liking scale →
 quality-control`; Grisanzio's trial is `① 两图并排 2s（只看不选）→ ② 图消失·"Which one do you want
 to look at? A=Left/L=Right"·按键选 → ③ 选中图放大 ≤10s·空格继续 → ④ 空屏 1s`.
-Different timelines, same rule: build the experience, not the conclusion.
+Different timelines, same rule: build the experience, not the conclusion. **The timeline starts at the first
+screen the participant met — familiarization, warm-up, practice, instructions — not at the first trial.**
+Astor 2026's first build skipped the familiarization phase (introduction → five-minute chat → two-minute
+demo → phone call with the parent) and the user rejected it outright ("怎么漏了一开始的流程…也要完整还原，不能有
+任何偏差"). Where the paper gives no verbatim material for a phase, render an in-progress state with the paper's
+own duration and paraphrase the experimenter's line, declaring the paraphrase on the audience layer.
+**The timeline also runs to the last screen the participant met.** If the later instruments were not published
+item by item, do not stop the walkthrough there: show one short screen per instrument with a few stand-in items,
+mark them as stand-ins on that screen (「示意题，非原量表」) and in the speaker script, and close on the end screen
+(「感谢参与，本次实验结束」). Kim 2026's first build stopped at "公开材料到此为止…题目未公开，不复刻"; the user's
+ruling: 「这个戛然而止有点不好，无法说清楚一整个完整的实验流程…稍微不完全准确的给几道模拟题并注明一下，也会比直接什么都没有好」.
+Stand-in items never output a score or a result (I-2 still holds).
 
 > **★ 精确复刻 trial 的微观时序——别凭直觉简化次序（实测连栽：把"先看 2s→图消失→再问→才选"做成了"两图常驻、即看即选"）。**
 > ① **找论文 trial 示意图（通常 Figure 1）逐屏读**，对照 Methods 的 procedure 句**逐拍核对**：每屏显示什么、停多久、
@@ -82,6 +94,17 @@ Different timelines, same rule: build the experience, not the conclusion.
 结果揭晓秀、断了"我是被试"的沉浸。该例外已废弃（见 §2）。"让观众亲手做任务"仍然可取，但那只是"被试
 程序由观众操作"，**做完进结果页看结果，交互内零结果**。
 
+**I-2b — One language on the participant screen, every scene, no exception.** The child (or adult)
+heard each instruction once, in one language. Put the Chinese rendering on screen and nothing else;
+keep the paper's verbatim English in the `_stimuli_*.js` data (provenance) and in speaker notes /
+the design page's small note. Do not paste it under the Chinese on the same scene — not for the
+scale instructions, and not for the measures either (counterfactual prompts, emotion-change
+question, comparison question, manipulation checks): the user deleted every duplicated English
+line from a finished deck (2026-09-15). If the exact English wording of a DV matters to the
+audience, it belongs on the variables page or in the notes, where it can be cited as a source.
+The page header stays "研究 N · 完整流程" — no "（被试视角）" (that is our discipline, not the
+audience's information) and no "交互 · 亲自做一遍" chip.
+
 **I-3 — Real stimuli first; never fabricate.** Use the verbatim public stimuli (paper appendix /
 OSF). If a stimulus was not published verbatim, **do not invent one** — render the condition
 honestly and label it ("题面论文未逐字公开，下面按其功能如实复刻"). When stimuli are images that
@@ -92,7 +115,9 @@ sanctioned fallback is an inline SVG schematic + an honest "示意复刻 · 非�
 facsimile of the original. (Full rule in `paper_correctness.md` Gate 5, extension ⑦; an honest
 schematic is legitimate, a fabricated facsimile is the I-3 death line.)
 
-**I-3a — 取代表性真实图，别只给文字。** 交互的体验核心是"看到刺激"；只放文字描述体验感差（实测被用户点名）。**刺激材料获取决策树**：① 用户提供材料 → 用之。② **查 OSF / 论文补充材料 / 预注册**——论文常把刺激放这里（SadArt 正是从 OSF 拿到完整材料）→ 用真实材料（最忠实）。③ **无 / 受版权**（如 IAPS：不可公开重分发；且发展样本的负性本就是温和版）→ 用 **`scripts/acquire_stimuli.py`** 取同类别**代表性免费照片**（默认 **Openverse**：聚合 CC/公共领域真实照片、免 key、实测可用、质量够）。④ 特定器材/装置图、免费图库没有 → **FireCrawl 爬**。⑤ 需抽象/绝对安全/无许可顾虑的示意 → **图像生成**（nanobanana / Codex image）。
+**I-3a — 取代表性真实图，别只给文字。** 交互的体验核心是"看到刺激"；只放文字描述体验感差（实测被用户点名）。**刺激材料获取决策树**：① 用户提供材料 → 用之。② **查 OSF / 论文补充材料 / 预注册**——论文常把刺激放这里（SadArt 正是从 OSF 拿到完整材料）→ 用真实材料（最忠实）。Elsevier 预印本页常不显示补充材料链接，但 CDN 固定路径 `https://ars.els-cdn.com/content/image/1-s2.0-<PII>-mmc1.docx` 通常直接可下（案例 C 由此拿到 21 题全表）——先试它再说「拿不到」。③ **无 / 受版权**（如 IAPS：不可公开重分发；且发展样本的负性本就是温和版）→ 用 **`scripts/acquire_stimuli.py`** 取同类别**代表性免费照片**（默认 **Openverse**：聚合 CC/公共领域真实照片、免 key、实测可用、质量够）。④ 特定器材/装置图、免费图库没有 → **FireCrawl 爬**。⑤ 需抽象/绝对安全/无许可顾虑的示意 → **图像生成**（nanobanana / Codex image）。
+
+**听觉刺激（录音、语音）另走一支**（案例 G，Raveendhran & Foulk 2026：研究 1、2 的核心刺激是训斥录音与安慰录音，OSF 只有问卷导出）。先在一手来源里逐文件核一遍录音在不在（选文阶段的「材料全部公开」常常不含音视频）；时长可以从问卷的页面计时数据反推。录音不公开时三条路，交汇报人选：① 向作者索取（只有汇报人能发）；② **台词公开时按原台词合成**，播放控件旁标「按原台词合成，非原录音」，**口述里也说一句**（只写在屏上脚注，听众会以为听到的是原刺激，案例 G 的零知识读者正是这样读的）；③ 台词也不公开 → 无声占位，标出时长与内容提要，不编台词（编台词即编造刺激，I-3）。
 > 纪律（每条都踩过坑）：(a) **别取第一个结果就用**——下候选池看 contact sheet，挑清晰/平实/**无水印**/非艺术化的（第一个常是艺术化/模糊/带水印——"木椅"实测翻车）。(b) **内容安全**：负性/厌恶用温和代表（蛇/蜘蛛/风暴，非血腥暴力）。(c) **CC 需署名**：`acquire_stimuli.py` 出 `_manifest.json`（license+作者），落进 deck 旁署名文件。(d) **诚实声明放观众层、不放程序卡片上（§0）。** 被试当年屏上看到的是干净的图——没有"正性条件""代表性图片·非原刺激"这类字。所以交互各 arm **只给 `src`（干净图）**，**条件名、"非原刺激/受版权"声明、效价说明一律不渲染在刺激卡上**；"代表性图非原始材料 + 受版权"这条诚实声明移到**观众层**（这张 slide 的一行小注 + 讲者备注）。诚实照做、但做在观众看的地方，绝不冒充原始材料、也绝不污染被试程序。(e) 仍守 I-4 file→file：图片**路径清单**进数据文件。(f) **忠于原文的刺激定义（核实在前，呈现在观众层）。** 取代表图前回论文 Methods 核实类别（Grisanzio 负性 = "potentially dangerous animals / distress / abstract death / violence"，故蛇/蜘蛛忠实），别凭直觉猜。而"效价按标准化常模评定而非被试感知""neg-vs-pos 匹配唤起""论文自己的 caveat（儿童是否同样感知为负）"这些**界定与 caveat 属于观众层**（设计页 / 小注 / 备注）——被试当年屏上没有这些字，**不写进程序的刺激屏**。
 
 **I-4 — Content safety, file→file.** Sensitive stimulus bodies (bereavement, trauma, suicide
@@ -177,6 +202,20 @@ Two details that separate a polished interaction from a leaky one — mind them 
   `tabindex=-1` on their focusable children. Either architecture is defensible; drifting from the
   first into the second without adding the guards is what leaks. Independent of both: a
   `prefers-reduced-motion` kill-switch for transitions (`faithful.html:205`).
+- **A click on an answer must not rebuild the screen.** The shipped templates update only the selected state on
+  click (`faithful.html:406-410`). A hand-written interaction that routes every change through a full `render()`
+  (clear the host, rebuild the scene, fade it in) makes the whole screen flash on every scale click — Kim 2026 shipped
+  exactly this and it was only caught by the user in rehearsal (「所有的 5 点量表点击就会整个屏幕闪烁一下」), because
+  the self-test asserted state sync and never looked at the frame. The fix that kept speaker-view sync intact: tag the
+  mounted scene with a key (step + language + order); when a state change arrives and the key is unchanged, repaint
+  selected states in place and return; rebuild only when the key changes. `render_qa.mjs` now clicks a scale point on
+  each interaction step and fails if the scene node was replaced.
+- **Multi-phase timelines are hand-written — keep the shipped behaviours.** The two shipped templates model one pass
+  (`framing → stimulus → measures`). A within-subject design with several stimuli in sequence, each followed by its
+  own measures, plus questionnaires before and after (Kim 2026: usage survey → dialogue A → three rating screens →
+  dialogue B → three rating screens → preference → post-measures → end) does not fit them. When you write such a
+  timeline by hand, carry over: one scene mounted at a time, answers held in state outside the DOM, in-place update on
+  click (above), `speaker_sync.js` + `iframe_nav.js`, tokens via `@import`.
 - **Answer state survives re-render.** Keep each answer in state *independent of the DOM* — the
   templates hold them in `answers`, keyed by measure index (`faithful.html:258`) — and on re-render
   repaint the selected state from it (`:405`, `:425`). This is why flipping the core manipulation
@@ -366,6 +405,27 @@ them. Each is paradigm-independent.
 
 These five — *don't fabricate stimuli / don't inject results / one type scale / one focus per screen
 / don't repeat the chrome* — hold for any paper.
+
+**Case F (Folk & Dunn 2026, a four-wave questionnaire with no manipulation) added five, all kept by the presenter:**
+- **A questionnaire-only study still gets the faithful program**, but it is the easiest kind to make boring
+  (the presenter: 「就变成了单纯的量表展示，显得非常枯燥」). What keeps it worth showing: the screen
+  transitions (old screen out 140 ms, new in 220 ms, see `motion_runtime.md` §2), the real verification
+  widget's *shape* (it was Google reCAPTCHA v2 inside Qualtrics, not Cloudflare — check the survey export
+  before guessing; reproduce the shape, never the brand mark), shadcn-style controls (a Select, not the
+  native dropdown), and a step bar *only* (a progress bar on top of the step bar was removed as a
+  duplicate indicator).
+- **Tag every measurement screen with the construct it measures**, in two tiers: constructs this paper
+  analyses (solid tag) and the rest of the battery (outline tag). The presenter names the construct and
+  moves on instead of reading items aloud (「我们不可能真的去读每一道题，而是快速告诉大家这里测量了什么构念即可」),
+  and the two tiers keep the true information that the survey measured a dozen things and this paper used
+  six. Tags come from the export's own variable tags, generated by script, not typed by hand.
+- **Sticky matrix headers need a `z-index`**: radio circles are positioned and will paint over a sticky
+  header while scrolling.
+- **The narration for this page is short**: what the study was called (no mention of chatbots), the
+  order of blocks (the loneliness items came before the chatbot items), and what the core item looks like
+  — about ninety seconds, not a walk through every screen.
+- **Bilingual toggle** (original English / translation) when the presenter's audience reads Chinese; the
+  translation's wording for answer options is fixed once and reused on every slide that quotes it.
 
 ---
 

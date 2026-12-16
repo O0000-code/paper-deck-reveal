@@ -10,6 +10,8 @@
 > - **案例 B 定稿** = Grisanzio et al. (2020) *Voluntary Pursuit of Negatively Valenced Stimuli*，单研究 + 方法学反转篇（直觉以为青少年最趋负，数据却是幼儿期最高、推翻原假设）。
 > - **案例 A SadArt** = Venkatesan et al. (2025) *Sad Art Gives Voice to Our Own Sadness*，多实验 + 中介链篇（四实验逐步坐实「挪用 appropriation」中介）。
 > - **初版 df535f53** = 案例 B **同一篇论文**的早期草稿（做错的起点），用作"跳过 posture/L3 会退回什么"的反面教材。
+>
+> 本文是历史真源对照（两篇样例当时用的是 1.7 的红色外观；1.8.0 的外观见 `assets/motion_gallery/`）。可重复执行的出厂模板自检在 `scripts/template_check.py`：把全部页型骨架装成一份 deck，跑无彩色、只取 token、版面判据，并用注入的红色与 13px 字号做负向对照。
 
 ---
 

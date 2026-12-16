@@ -4,6 +4,77 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
+    /* 窗口身份供组件与演讲者预览使用，先于其他脚本设置。notes 的两个预览都带 receiver，
+       只有当前页带 postMessageEvents=true。独立打开的窗口是 main，其他内嵌窗口是 embedded。 */
+    (function () {
+      const query = location.search;
+      const role = /receiver/i.test(query)
+        ? (/postMessageEvents=true/i.test(query) ? "current" : "upcoming")
+        : (/print-pdf|view=print/i.test(query) ? "print" : (window.self !== window.top ? "embedded" : "main"));
+      window.DECK_ROLE = role;
+      document.documentElement.setAttribute("data-deck-role", role);
+
+      // 三个窗口可能共用一条主线程。当前页只降低 JS 绘制帧率，仍传原时间戳以维持动画时长。
+      if (role === "current") {
+        const requestFrame = window.requestAnimationFrame.bind(window);
+        const gap = 1000 / 30;
+        let callbacks = new Map(), id = 0, scheduled = false, last = -Infinity;
+        function pump(now) {
+          if (now - last < gap - 2) {
+            requestFrame(pump);
+            return;
+          }
+          last = now;
+          scheduled = false;
+          const ready = callbacks;
+          callbacks = new Map();
+          ready.forEach(callback => {
+            try { callback(now); }
+            catch (error) { setTimeout(() => { throw error; }); }
+          });
+        }
+        window.requestAnimationFrame = callback => {
+          const key = ++id;
+          callbacks.set(key, callback);
+          if (!scheduled) {
+            scheduled = true;
+            requestFrame(pump);
+          }
+          return key;
+        };
+        window.cancelAnimationFrame = key => { callbacks.delete(key); };
+      }
+
+      // 下一页只需要静态预览。等 900 ms，避开主屏 757 ms 的推移；连续翻页只用最新的状态。
+      if (role === "upcoming") {
+        const nav = /^(setState|next|prev|left|right|up|down|slide|navigateFragment|nextFragment|prevFragment)$/;
+        let messages = [], timer = 0, flushing = false;
+        window.addEventListener("message", event => {
+          if (flushing || typeof event.data !== "string" || event.data.charAt(0) !== "{") return;
+          let method;
+          try { method = JSON.parse(event.data).method; }
+          catch (_) { return; }
+          if (!method || !nav.test(method)) return;
+
+          event.stopImmediatePropagation();
+          messages.push({ data: event.data, method });
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            let lastState = 0;
+            messages.forEach((message, index) => {
+              if (message.method === "setState") lastState = index;
+            });
+            const ready = messages.slice(lastState);
+            messages = [];
+            flushing = true;
+            ready.forEach(({ data }) => window.dispatchEvent(new MessageEvent("message", { data })));
+            flushing = false;
+          }, 900);
+        }, true);
+      }
+    })();
+  </script>
+  <script>
     /* 根因修复：把 ResizeObserver 回调推迟到下一帧，消除 reveal.js 缩放时的同步重排竞态
        （良性「ResizeObserver loop completed…」告警的来源）；并兜底过滤这一条告警，
        其余错误照常抛出。本脚本必须在 reveal.js 之前执行。 */
@@ -35,33 +106,33 @@
   <title>[论文标题] · [场次] 文献精读</title>
 
   <!-- ★ 离线放映：reveal 与字体全部本地（零 CDN）。下行顺序经渲染验证，勿调换。
-       reset → reveal → fonts → theme（theme.css 内部 @import "tokens.css"）。 -->
+       reset → reveal → fonts → theme（底层，内部 @import "tokens.css"）→ layouts（页型）→ components（组件与文字角色）
+       → gen-ui（生成式组件）→ motion（整页推移翻页）→ deck.css（逐页样式最后覆盖）。 -->
   <link rel="stylesheet" href="reveal/dist/reset.css">
   <link rel="stylesheet" href="reveal/dist/reveal.css">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="layouts.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="gen-ui.css">
+  <link rel="stylesheet" href="motion.css">
+  <link rel="stylesheet" href="deck.css">
 </head>
 <body>
   <div class="reveal">
     <div class="slides">
 
       <!-- ============================================================
-           封面（always）—— 见 assets/section_templates.html「cover」
+           封面（always）—— 标题组左对齐、垂直居中；见 assets/section_templates.html「cover」
            ============================================================ -->
-      <section class="cover" data-template="cover">
-        <div class="cv-kicker">[KICKER · 如 周五组会 · 文献精读]</div>
-        <div class="cv-rule top"></div>
-        <div class="cv-body">
-          <h1>[Paper Title in English — 完整原题，不截断，casing 照原文]</h1>
-          <div class="cv-redrule"></div>
-          <p class="cv-sub">[中文一句话主旨，<b>关键短语</b>近黑加粗]</p>
+      <section class="cover pg-cover" data-template="cover">
+        <div class="cv-main">
+          <span class="ui-badge cv-badge"><i class="ic" data-i="book-open"></i> 〔场合 · 文献精读〕</span>
+          <h1>〔论文英文原题：完整、不截断，大小写照原文〕</h1>
+          <p class="cv-sub">〔一句中文题目，二十字以内，直说研究了什么〕</p>
         </div>
-        <div class="cv-rule bot"></div>
-        <div class="cv-foot">
-          <div class="cite">[作者 (年份), <em>期刊</em>, 卷(期), 文章号 · DOI]</div>
-          <div class="who">汇报人 [署名]　·　[日期]</div>
-        </div>
-        <aside class="notes"><ul><li>[本页脱稿提示]</li></ul></aside>
+        <div class="cv-who"><span class="ui-label"><i class="ic" data-i="user-round"></i>汇报人 〔姓名〕</span><span class="ui-label"><i class="ic" data-i="calendar"></i>〔YYYY-MM-DD〕</span></div>
+        <aside class="notes"><ul><li>〔本页口述〕</li></ul></aside>
       </section>
 
       <!-- ============================================================
@@ -77,19 +148,17 @@
            谢谢（always）—— 见 section_templates.html「closing」
            ============================================================ -->
       <section class="closing" data-template="closing">
-        <div class="kicker">Thank you</div>
-        <h1>[Paper Title]</h1>
-        <p class="thanks-cn">谢谢　｜　讨论欢迎</p>
-        <div class="meta">
-          <div class="cite">[作者 (年份), <em>期刊</em> · DOI]</div>
-          <div class="who">汇报人：[署名]　｜　[日期 场次]</div>
-        </div>
+        <!-- 只放一个大字 Thank you；论文题 / 出处 / 汇报人封面已有，结尾不重放 -->
+        <h1 class="th-big">Thank you</h1>
         <aside class="notes"><ul><li>讲完了，谢谢，欢迎提问讨论。</li></ul></aside>
       </section>
 
     </div>
   </div>
 
+  <!-- 装配到 deck 根目录：同层 CSS（含 tokens.css）与 reveal/；在 assets/ 下复制 fonts/、icons/、
+       reveal_focus_patch.js、spring.js、deck_ui.js、deck_charts.js、page_gsap.js、deck_notes_editor.js，
+       以及 vendor/ 下的 number-flow、deck-charts、GSAP、SplitText 及其许可（下方默认载入，缺一个 render_qa 会报加载错误）。 -->
   <!-- reveal 核心 + notes 插件（本地，零 CDN） -->
   <script src="reveal/dist/reveal.js"></script>
   <script src="reveal/plugin/notes/notes.js"></script>
@@ -97,14 +166,40 @@
     Reveal.initialize({
       width: 1280, height: 720, margin: 0, minScale: 0.2, maxScale: 3.0,
       hash: true, slideNumber: 'c/t',
-      controls: true, progress: true,
+      controls: true, controlsLayout: 'edges', controlsBackArrows: 'faded', progress: true,   /* 箭头贴视口左右边缘、垂直居中——默认 bottom-right 会压在右下角页码上 */
       center: false,            /* 自定义版式自管垂直对齐 */
-      transition: 'fade', transitionSpeed: 'fast', backgroundTransition: 'fade',
+      transition: 'spring', backgroundTransition: 'none',   /* 整页推移，曲线与理由见 motion.css */
       plugins: [ RevealNotes ]
     });
   </script>
   <!-- ★ 演讲者双屏层：焦点守卫(self!==top) + 进交互页聚焦 iframe + 边界翻页转发。
        必须在 Reveal.initialize(...) 之后加载。缺它则演讲者视图方向键串到预览页。 -->
+  <script>
+    // 推移只用在相邻两页之间：跳页（总览里点选、地址直达）时没有「隔壁」的空间关系，直接到位
+    (function(){
+      const settleAll = () => document.querySelectorAll('.reveal .slides > section').forEach(s => s.getAnimations().forEach(a => a.finish()));
+      Reveal.on('slidechanged', e => {
+        const from = e.previousSlide ? Reveal.getIndices(e.previousSlide).h : e.indexh;
+        if (Math.abs(e.indexh - from) > 1) settleAll();
+      });
+      Reveal.on('overviewhidden', settleAll);
+    })();
+  </script>
   <script src="assets/reveal_focus_patch.js"></script>
+  <script src="assets/spring.js"></script>
+  <!-- 以下动效层默认全开，和用户认可的终版（案例 F）一致；关掉任何一个，成片就低于终版（案例 G 关着 GSAP 与 NumberFlow）。 -->
+  <!-- NumberFlow：data-vals 与 DeckUI.setNum 的逐位滚动。必须在 deck_ui.js 之前载入。 -->
+  <script src="assets/vendor/number-flow-0.6.2.iife.js"></script>
+  <script src="assets/deck_ui.js"></script>
+  <!-- DeckCharts：离线的 shadcn/Recharts 图表；deck_charts.js 按页内 [data-chart] 挂载、按分步切换数据（区间图等，见 motion_runtime.md §3）。
+       页面自己的挂载脚本（如滑块驱动的模拟图）放在这两行之后。 -->
+  <script src="assets/vendor/deck-charts-1.1.0.iife.js"></script>
+  <script src="assets/deck_charts.js"></script>
+  <!-- GSAP：相邻翻页时封面、分割页和结尾的标题跟随纸面停稳（只作用于这三类页）。 -->
+  <script src="assets/vendor/gsap-3.15.1.min.js"></script>
+  <script src="assets/vendor/SplitText-3.15.1.min.js"></script>
+  <script src="assets/page_gsap.js"></script>
+  <!-- 演讲者视图里直接改提词（打包时 package_deck.sh 也会挂；工作版就挂上，免得改了不生效） -->
+  <script src="assets/deck_notes_editor.js"></script>
 </body>
 </html>

@@ -176,3 +176,12 @@ The whole layer is pure gain, zero customization: any deck — SadArt, Grisanzio
 gets the same three scripts. The deck's "interactive capability" =
 (fidelity core + declarative template, from `interactive_components.md`)
 × (these three injection scripts). The second factor never changes per paper.
+
+
+## 附 · 演讲者视图里的讲稿可编辑（`assets/deck_notes_editor.js`）
+
+reveal 的演讲者视图只读。这一层把 NOTES 面板设为 contenteditable，编辑即写回主放映窗口当前页的 `<aside class="notes">` 并按 deckId 存 localStorage（刷新自动套回）；⌘S 导出讲稿 .md 用 `Reveal.getSlides()` 顺序、`## N · 标题` 分段，与 `replace_notes_from_md.py --split h2` 的段==页断言兼容（实测 28 页导出 ≡ 源 md）。三个必须知道的坑：
+1. **弹窗里的每个按键都会被插件转发成翻页**（`document.keydown → triggerKey`，空格 = 下一页）——编辑层在 `window` 捕获阶段对来自可编辑面板的 keydown / keypress / keyup 调 `stopPropagation()`，默认动作（打字、移动光标）不受影响。
+2. **弹窗是 `window.open("about:blank","reveal.js - Notes")`**，继承 opener 的源，主窗口可以直接拿到 `w.document` 注入；插件在 `open` 之后同步 `document.write`，注入要等 `.speaker-controls-notes .value` 出现（轮询 ≤ 15 s）。
+3. **截住按键之后，⌘R / F5 的默认刷新要自己 preventDefault**——插件原本替演讲者视图挡的，弹窗一刷新就与主放映断开。
+4. **插件每收一条 state 消息就 `notesValue.innerHTML = notes`**——所以编辑层只改主窗口的 aside，不回写面板；翻页回来面板自然显示改后的版本。编辑中途不要主动发 state，会把光标打掉。

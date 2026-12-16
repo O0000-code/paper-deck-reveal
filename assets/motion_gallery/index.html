@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    /* 窗口身份（照 deck_scaffold.html，原样）：main / current / upcoming / print / embedded。 */
+    (function () {
+      const query = location.search;
+      const role = /receiver/i.test(query)
+        ? (/postMessageEvents=true/i.test(query) ? "current" : "upcoming")
+        : (/print-pdf|view=print/i.test(query) ? "print" : (window.self !== window.top ? "embedded" : "main"));
+      window.DECK_ROLE = role;
+      document.documentElement.setAttribute("data-deck-role", role);
+      if (role === "current") {
+        const requestFrame = window.requestAnimationFrame.bind(window);
+        const gap = 1000 / 30;
+        let callbacks = new Map(), id = 0, scheduled = false, last = -Infinity;
+        function pump(now) {
+          if (now - last < gap - 2) { requestFrame(pump); return; }
+          last = now; scheduled = false;
+          const ready = callbacks; callbacks = new Map();
+          ready.forEach(callback => { try { callback(now); } catch (error) { setTimeout(() => { throw error; }); } });
+        }
+        window.requestAnimationFrame = callback => { const key = ++id; callbacks.set(key, callback); if (!scheduled) { scheduled = true; requestFrame(pump); } return key; };
+        window.cancelAnimationFrame = key => { callbacks.delete(key); };
+      }
+      if (role === "upcoming") {
+        const nav = /^(setState|next|prev|left|right|up|down|slide|navigateFragment|nextFragment|prevFragment)$/;
+        let messages = [], timer = 0, flushing = false;
+        window.addEventListener("message", event => {
+          if (flushing || typeof event.data !== "string" || event.data.charAt(0) !== "{") return;
+          let method;
+          try { method = JSON.parse(event.data).method; } catch (_) { return; }
+          if (!method || !nav.test(method)) return;
+          event.stopImmediatePropagation();
+          messages.push({ data: event.data, method });
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            let lastState = 0;
+            messages.forEach((message, index) => { if (message.method === "setState") lastState = index; });
+            const ready = messages.slice(lastState);
+            messages = []; flushing = true;
+            ready.forEach(({ data }) => window.dispatchEvent(new MessageEvent("message", { data })));
+            flushing = false;
+          }, 900);
+        }, true);
+      }
+    })();
+  </script>
+  <script>
+    /* ResizeObserver 推迟到下一帧并过滤良性告警（照 deck_scaffold.html，原样）。必须在 reveal.js 之前。 */
+    (function () {
+      function isRO(m){ return typeof m === 'string' && m.indexOf('ResizeObserver loop') !== -1; }
+      var RO = window.ResizeObserver;
+      if (RO) {
+        window.ResizeObserver = function (cb) {
+          return new RO(function (entries, observer) {
+            window.requestAnimationFrame(function () { try { cb(entries, observer); } catch (e) {} });
+          });
+        };
+        window.ResizeObserver.prototype = RO.prototype;
+      }
+      window.addEventListener('error', function (e) {
+        if (e && isRO(e.message)) { e.stopImmediatePropagation(); e.preventDefault(); }
+      }, true);
+      ['error','warn'].forEach(function (m) {
+        var orig = console[m] ? console[m].bind(console) : null;
+        if (!orig) return;
+        console[m] = function () {
+          var a0 = arguments[0];
+          if (isRO(typeof a0 === 'string' ? a0 : (a0 && a0.message))) return;
+          return orig.apply(null, arguments);
+        };
+      });
+    })();
+  </script>
+  <title>动效示例页 · paper-deck-reveal</title>
+
+  <!-- 示例页直接读 skill 里的现行文件（../），不复制运行时：skill 改了，这里放的就是改后的版本。
+       顺序与 deck_scaffold.html 相同：reset → reveal → fonts → theme → layouts → components → gen-ui → motion → 本页版式。 -->
+  <link rel="stylesheet" href="../reveal/dist/reset.css">
+  <link rel="stylesheet" href="../reveal/dist/reveal.css">
+  <link rel="stylesheet" href="../fonts/fonts.css">
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../layouts.css">
+  <link rel="stylesheet" href="../components.css">
+  <link rel="stylesheet" href="../gen-ui.css">
+  <link rel="stylesheet" href="../motion.css">
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+  <div class="reveal" data-deck-id="motion-gallery">
+    <div class="slides">
+
+<!-- ============ 1 · 封面：标题跟随翻页 ============ -->
+<section class="cover pg-cover" id="g-cover" data-template="cover">
+<div class="cv-main">
+<span class="ui-badge cv-badge"><svg class="ic" data-i="book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg> 动效示例 · 虚构研究</span>
+<h1>Does Late-Night Short-Video Use Predict Poorer Sleep, and Vice Versa?</h1>
+<p class="cv-sub">睡前刷短视频与入睡困难的双向关系</p>
+</div>
+<div class="cv-who"><span class="ui-label"><svg class="ic" data-i="user-round" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5" /> <path d="M20 21a8 8 0 0 0-16 0" /></svg>汇报人 林一（示例）</span><span class="ui-label"><svg class="ic" data-i="calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /></svg>2026-12-16</span></div>
+<aside class="notes"><ul><li>这里用一项虚构的四波追踪研究演示动效，研究和数据均为虚构。翻到下一页，再按 ← 回来，观察徽章、标题和署名怎样跟随页面停稳。</li><li><strong>备注</strong><ul><li>使用标准封面 .cover.pg-cover，文字放在 .cv-badge、h1、.cv-sub 和 .cv-who。骨架已载入 GSAP、SplitText 与 page_gsap.js。</li><li>徽章落后 28 px / .62 s，标题逐行 44 px / .72 s、行间错开 .06 s，署名 60 px / .8 s。只在主屏相邻翻页时播放。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 2 · 分割页：跟随惯性 ============ -->
+<section class="section-divider" id="g-divider" data-template="section">
+<h2 class="dv-title">研究背景</h2>
+<div class="ui-badges"><span class="ui-badge is-secondary">已有研究</span><span class="ui-badge is-secondary">两种方向的预期</span><span class="ui-badge is-secondary">分析方法</span><span class="ui-badge is-secondary">问卷流程</span></div>
+<aside class="notes"><ul><li>分割页的件：翻进来时章名与下面的徽章逐个跟上停稳，徽章之间错开一点。</li><li><strong>备注</strong><ul><li>标记：骨架的 section.section-divider，h2.dv-title + .ui-badges > .ui-badge。不用写任何动效标记。</li><li>参数（page_gsap.js）：章名落后 40 px / .7 s；徽章 56 px / .74 s，错开 .035 s；power3.out。</li><li>出处：案例 F 终版各分割页。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 3 · Tab：一组 Tab 驱动两组面板 ============ -->
+<section class="content" id="g-tabs" data-template="content">
+<h2 class="t2"><span class="ex">Tab 切换</span><span class="dot"><svg class="ic" data-i="chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span><span class="sub">一组 Tab 驱动两组面板</span></h2>
+<p class="ui-meta gal-use">几项研究、几种情形依次对照，版式相同只换内容；页底的「下一个问题」跟着 Tab 一起换</p>
+<div class="slide-body gal-bg" data-tabs>
+<div class="g-tabs-list" role="tablist" aria-label="已有研究"><span class="g-ind" aria-hidden="true"></span>
+<button class="g-tab on" type="button" role="tab" aria-selected="true"><span class="k">01</span>即时效应</button>
+<button class="g-tab" type="button" role="tab" aria-selected="false"><span class="k">02</span>一周追踪</button>
+<button class="g-tab" type="button" role="tab" aria-selected="false"><span class="k">03</span>横断面与两波调查</button>
+</div>
+<div class="g-panels">
+<div class="g-panel on" role="tabpanel"><div class="gal-pair" style="--c1: 7fr; --c2: 5fr">
+<div class="g-study">
+<p class="who">睡前 30 分钟的活动 <span class="ui-cite">(示例 A, 2024, 实验 1)</span></p>
+<div class="g-chips"><span class="g-chip"><svg class="ic" data-i="shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 14 4 4-4 4" /> <path d="m18 2 4 4-4 4" /> <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /> <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /> <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></svg>随机分组</span><span class="g-chip"><svg class="ic" data-i="timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2" /> <line x1="12" x2="15" y1="14" y2="11" /> <circle cx="12" cy="14" r="8" /></svg>30 分钟</span><span class="g-chip"><svg class="ic" data-i="clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg>腕表记录入睡</span></div>
+<p class="g-sub">当晚入睡潜伏期比基线多出的分钟数</p>
+<div class="g-bars">
+<div><span>刷短视频</span><span class="g-bar"><i style="width:82.67%"></i></span><span class="num">12.4 · 显著</span></div>
+<div><span>读纸质书</span><span class="g-bar is-soft"><i style="width:20.67%"></i></span><span class="num is-null">3.1 · 未达显著</span></div>
+<div><span>听播客</span><span class="g-bar is-soft"><i style="width:26.67%"></i></span><span class="num is-null">4.0 · 未达显著</span></div>
+</div>
+<p class="g-body gal-take"><strong>结论</strong>　刷短视频的那晚入睡更慢，另两种活动没有</p>
+</div>
+<div class="g-study">
+<p class="who">测量时点</p>
+<ol class="g-steps">
+<li><span class="n">1</span><p class="t">睡前</p><p class="d">报告当下的困倦程度</p></li>
+<li><span class="n">2</span><p class="t">30 分钟活动</p><p class="d">刷短视频、读纸质书或听播客</p></li>
+<li><span class="n">3</span><p class="t">入睡</p><p class="d">腕表记录入睡潜伏期</p></li>
+</ol>
+</div>
+</div></div>
+<div class="g-panel" role="tabpanel"><div class="gal-pair" style="--c1: 5fr; --c2: 7fr">
+<div class="g-study">
+<p class="who">连续 7 晚日记 <span class="ui-cite">(示例 B, 2025)</span></p>
+<div class="g-chips"><span class="g-chip"><svg class="ic" data-i="repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg>连续 7 晚</span><span class="g-chip"><svg class="ic" data-i="users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg>186 名成人</span></div>
+<ul class="g-result">
+<li><svg class="ic mk" data-i="circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>刷了短视频的夜晚，入睡更慢</span><span class="num"><em>d</em> = .38</span></li>
+<li><svg class="ic mk" data-i="circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>次日清晨更困</span><span class="num"><em>d</em> = .21</span></li>
+<li><svg class="ic mk is-null" data-i="circle-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /></svg><span>七晚之间没有越积越多</span><span class="num is-null">不显著</span></li>
+</ul>
+<p class="g-body gal-take"><strong>结论</strong>　单晚的影响清楚，一周内未见累积</p>
+</div>
+<div class="g-study">
+<p class="who">同一个人，刷与不刷的夜晚</p>
+<p class="g-sub">入睡潜伏期（分钟，七晚平均）</p>
+<div class="g-bars">
+<div><span>刷了的夜晚</span><span class="g-bar"><i style="width:77.5%"></i></span><span class="num">31</span></div>
+<div><span>没刷的夜晚</span><span class="g-bar is-soft"><i style="width:55%"></i></span><span class="num">22</span></div>
+</div>
+<p class="g-sub">比较的是同一个人自己的两类夜晚，人和人之间的差异不进入这个差值</p>
+</div>
+</div></div>
+<div class="g-panel" role="tabpanel"><div class="gal-pair">
+<div class="g-study">
+<p class="who">一次线上调查 <span class="ui-cite">(示例 C, 2023)</span></p>
+<div class="g-chips"><span class="g-chip"><svg class="ic" data-i="clipboard-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="M12 11h4" /> <path d="M12 16h4" /> <path d="M8 11h.01" /> <path d="M8 16h.01" /></svg>只测一次</span><span class="g-chip"><svg class="ic" data-i="users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg>2,410 名成人</span></div>
+<ul class="g-result">
+<li><svg class="ic mk" data-i="circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>每晚睡前刷短视频者睡眠质量更差</span><span class="num"><em>d</em> = .44</span></li>
+<li><svg class="ic mk" data-i="circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>入睡困难者更常在床上刷</span><span class="num"><em>d</em> = .36</span></li>
+</ul>
+<p class="g-body gal-take"><strong>结论</strong>　两者相关，看不出谁先谁后</p>
+</div>
+<div class="g-study">
+<p class="who">两波追踪 <span class="ui-cite">(示例 D, 2025)</span></p>
+<div class="g-chips"><span class="g-chip"><svg class="ic" data-i="calendar-days" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="M8 13h.01" /> <path d="M12 13h.01" /> <path d="M16 13h.01" /> <path d="M8 17h.01" /> <path d="M12 17h.01" /> <path d="M16 17h.01" /></svg>间隔一年</span><span class="g-chip"><svg class="ic" data-i="users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg>812 名大学生</span></div>
+<ul class="g-result">
+<li><svg class="ic mk" data-i="circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>第一波刷得多，第二波睡眠更差</span><span class="num"><em>β</em> = .11</span></li>
+<li><svg class="ic mk is-null" data-i="circle-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /></svg><span>只有两波，分不开人和人之间的差异</span><span class="num is-null">—</span></li>
+</ul>
+<p class="g-body gal-take"><strong>结论</strong>　方向有线索，但稳定的个人差异可能混在里面</p>
+</div>
+</div></div>
+</div>
+<div class="ui-alert is-inline gal-next"><svg class="ic" data-i="arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></svg><p class="t">下一个问题</p><div class="g-panels"><p class="g-panel d on">单晚的影响能否持续、累积？</p><p class="g-panel d">几个月的尺度上，刷短视频与入睡困难如何相互预测？</p><p class="g-panel d">是刷得多导致睡不好，还是睡不好的人更爱刷？</p></div></div>
+<div class="g-frag" aria-hidden="true"><span class="fragment"></span><span class="fragment"></span></div>
+</div>
+<aside class="notes"><ul><li>Tab 的件。按 → 切到下一个 Tab：黑色选中块像一块整体滑过去，白字和黑块是同一组弹簧帧；卡片区新旧内容同时一进一出，往右切新内容从右边来；页底「下一个问题」是第二组面板，跟卡片同一时刻、同一种推移。</li><li><strong>备注</strong><ul><li>标记：根元素 [data-tabs]；.g-tabs-list 里放 span.g-ind 与 n+1 个 button.g-tab；每组 .g-panels 放 n+1 个 .g-panel（几组都行，这页两组：卡片一组、.ui-alert 里一组 p.g-panel.d）；页内一组 .g-frag 放 n 个 span.fragment。</li><li>参数（deck_ui.js）：选中块四边各一根弹簧，刚度 260 · 阻尼 26，打断时带位置与速度接续；面板 ±40 px 同一根弹簧，旧 200 ms 淡出，新 260 ms 淡入、晚 40 ms，移动期间容器横向裁切。</li><li>不要做：Tab 旁的进度条或「k / n」计数；面板「旧的退完新的再进」。</li><li>出处：案例 F 终版 p6 研究背景。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 4 · 局部高亮 ============ -->
+<section class="content" id="g-focus" data-template="content">
+<h2 class="t2"><span class="ex">局部高亮</span></h2>
+<p class="ui-meta gal-use">每一步右边的说明只讲图中一部分时，把那部分亮出来：其余变淡，结构仍看得见</p>
+<div class="slide-body gal-focus" data-tabs>
+<div class="g-head"><div class="g-tabs-list" role="tablist" aria-label="两种方向的预期"><span class="g-ind" aria-hidden="true"></span>
+<button class="g-tab on" type="button" role="tab" aria-selected="true"><span class="k">预期一</span>挤占睡眠</button>
+<button class="g-tab" type="button" role="tab" aria-selected="false"><span class="k">预期二</span>睡不着才刷</button>
+<button class="g-tab" type="button" role="tab" aria-selected="false">两种预期并存</button>
+</div></div>
+<div class="gal-focus-grid">
+<div class="g-card" data-focus data-focus-0="a1" data-focus-1="a2" data-focus-2="">
+<svg class="dg" viewBox="0 0 420 340" role="img" aria-label="睡前刷短视频与入睡困难之间的两个方向">
+<defs><marker id="galDirArr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g data-part="a1" style="color: var(--ink)"><path class="cl" d="M92 126 C 148 22, 272 22, 328 126" marker-end="url(#galDirArr)"/><text class="lab-b" x="210" y="22" text-anchor="middle">预期一 · 挤占睡眠</text></g>
+<g data-part="a2" style="color: var(--ink)"><path class="cl" d="M328 214 C 272 318, 148 318, 92 214" marker-end="url(#galDirArr)"/><text class="lab-b" x="210" y="334" text-anchor="middle">预期二 · 睡不着才刷</text></g>
+<g><rect class="wp" x="4" y="132" width="136" height="76" rx="14"/><text class="lab-b" x="72" y="166" text-anchor="middle">刷短视频</text><text class="lab-s" x="72" y="192" text-anchor="middle" style="font-size: var(--fs-sm)">上床之后</text></g>
+<g><rect class="wp" x="280" y="132" width="136" height="76" rx="14"/><text class="lab-b" x="348" y="177" text-anchor="middle">入睡困难</text></g>
+</svg>
+</div>
+<div class="g-panels">
+<div class="g-panel on" role="tabpanel">
+<div class="g-study"><p class="who">时间挤占 <span class="gloss">displacement</span><span class="ui-cite">(示例 E, 2019)</span></p><p class="g-body">短视频没有自然的终点，上床后的使用把入睡时间往后推</p></div>
+<div class="g-study"><p class="who">睡前唤醒 <span class="gloss">arousal</span><span class="ui-cite">(示例 F, 2021)</span></p><p class="g-body">屏幕光和内容刺激提高睡前的唤醒水平，躺下后更难睡着</p></div>
+</div>
+<div class="g-panel" role="tabpanel">
+<div class="g-study"><p class="who">失眠时的应对 <span class="gloss">coping</span><span class="ui-cite">(示例 G, 2022)</span></p><p class="g-body">躺下后睡不着，人会拿起手机打发时间</p></div>
+<div class="g-study"><p class="who">回路 <span class="ui-badge is-secondary">作者的推测</span></p><p class="g-body">入睡越难，睡前刷得越多；刷得越多，又更难入睡</p></div>
+</div>
+<div class="g-panel" role="tabpanel">
+<div class="g-study"><p class="who">两个方向可能同时存在</p>
+<ol class="g-steps">
+<li><span class="n">1</span><p class="t">刷短视频推迟入睡</p><p class="d">预期一：使用 → 入睡困难</p></li>
+<li><span class="n">2</span><p class="t">入睡困难促使人去刷</p><p class="d">预期二：入睡困难 → 使用</p></li>
+</ol>
+</div>
+<div class="g-study"><p class="who">设计要求：同时估计两个方向</p><p class="g-body">同一样本、同一模型里估计两条路径，并相互控制</p></div>
+</div>
+</div>
+</div>
+<div class="g-frag" aria-hidden="true"><span class="fragment"></span><span class="fragment"></span></div>
+</div>
+<aside class="notes"><ul><li>局部高亮的件。第一个 Tab 只亮上面那条箭头，第二个只亮下面那条，第三个全亮。没亮的部分淡到 .16，仍看得出整张图的结构；右边的文字面板用 Tab 的轨道推移。</li><li><strong>备注</strong><ul><li>标记：图的容器上写 data-focus，并按步写 data-focus-0="a1"、data-focus-1="a2"、data-focus-2=""（空 = 全亮）；图里的部分写 data-part="a1"（一个元素可属于几部分，空格分开）。和 Tab 共用一个时钟：放在 [data-tabs] 根里，页内一组 .g-frag。</li><li>参数（gen-ui.css）：其余部分 opacity .16，.38 s cubic-bezier(.22,1,.36,1)；被选中的节点描边加深。</li><li>出处：案例 F 终版 p7 两种方向的预期（只亮那条箭头）。</li><li>什么时候不用：图已经全部摆出来、只是按顺序讲的总览页，不逐行置灰。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 5 · 分步构建 ============ -->
+<section class="content" id="g-build" data-template="content">
+<h2 class="t2"><span class="ex">分步构建</span><span class="dot"><svg class="ic" data-i="chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span><span class="sub">从来源拉出、沿线描出</span></h2>
+<p class="ui-meta gal-use">一张结构图要按顺序讲出来：部件从它的来源处拉出来，连线沿着线描出，右侧步骤同步标亮</p>
+<div class="slide-body gal-build" data-tabs>
+<div class="g-card" data-build>
+<svg class="pl" viewBox="0 0 560 412" role="img" aria-label="随机截距交叉滞后模型的拆法：每格观测分数拆成稳定水平与偏离，箭头只连在偏离之间" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+<text x="162" y="16" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central" data-step="0">W1</text>
+<text x="278" y="16" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central" data-step="0">W2</text>
+<text x="394" y="16" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central" data-step="0">W3</text>
+<text x="510" y="16" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central" data-step="0">W4</text>
+<text x="126" y="116" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="end" dominant-baseline="central" data-step="0">使用 · 观测</text>
+<rect x="138" y="103" width="48" height="26" rx="6" data-step="0"/>
+<rect x="254" y="103" width="48" height="26" rx="6" data-step="0"/>
+<rect x="370" y="103" width="48" height="26" rx="6" data-step="0"/>
+<rect x="486" y="103" width="48" height="26" rx="6" data-step="0"/>
+<text x="126" y="328" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="end" dominant-baseline="central" data-step="0">睡眠 · 观测</text>
+<rect x="138" y="315" width="48" height="26" rx="6" data-step="0"/>
+<rect x="254" y="315" width="48" height="26" rx="6" data-step="0"/>
+<rect x="370" y="315" width="48" height="26" rx="6" data-step="0"/>
+<rect x="486" y="315" width="48" height="26" rx="6" data-step="0"/>
+<g class="is-off" data-step="1" data-from="0,62"><rect x="134" y="39" width="404" height="30" rx="15" stroke-opacity="1"/><text x="336" y="54" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central">使用 · 稳定水平</text></g>
+<g class="is-off" data-step="1" data-from="0,-62"><rect x="134" y="375" width="404" height="30" rx="15" stroke-opacity="1"/><text x="336" y="390" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central">睡眠 · 稳定水平</text></g>
+<path class="draw is-off" d="M162 73L162 100M166.24 95.76L162 100M157.76 95.76L162 100" stroke-opacity="0.32" data-arrow data-step="1" data-order="3"/>
+<path class="draw is-off" d="M162 371L162 344M157.76 348.24L162 344M166.24 348.24L162 344" stroke-opacity="0.32" data-arrow data-step="1" data-order="3"/>
+<path class="draw is-off" d="M278 73L278 100M282.24 95.76L278 100M273.76 95.76L278 100" stroke-opacity="0.32" data-arrow data-step="1" data-order="3"/>
+<path class="draw is-off" d="M278 371L278 344M273.76 348.24L278 344M282.24 348.24L278 344" stroke-opacity="0.32" data-arrow data-step="1" data-order="3"/>
+<path class="draw is-off" d="M394 73L394 100M398.24 95.76L394 100M389.76 95.76L394 100" stroke-opacity="0.32" data-arrow data-step="1" data-order="3"/>
+<path class="draw is-off" d="M394 371L394 344M389.76 348.24L394 344M398.24 348.24L394 344" stroke-opacity="0.32" data-arrow data-step="1" data-order="3"/>
+<path class="draw is-off" d="M510 73L510 100M514.24 95.76L510 100M505.76 95.76L510 100" stroke-opacity="0.32" data-arrow data-step="1" data-order="3"/>
+<path class="draw is-off" d="M510 371L510 344M505.76 348.24L510 344M514.24 348.24L510 344" stroke-opacity="0.32" data-arrow data-step="1" data-order="3"/>
+<text class="is-off" x="126" y="176" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="end" dominant-baseline="central" data-step="2">使用 · 偏离</text>
+<text class="is-off" x="126" y="272" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="end" dominant-baseline="central" data-step="2">睡眠 · 偏离</text>
+<path class="is-off" d="M162 190L162 258" stroke-opacity="0.14" data-step="2"/>
+<g class="is-off" data-step="2" data-from="0,-60"><circle cx="162" cy="176" r="6"/></g>
+<g class="is-off" data-step="2" data-from="0,56"><circle cx="162" cy="272" r="6"/></g>
+<path class="draw is-off" d="M162 166L162 132M157.76 136.24L162 132M166.24 136.24L162 132" stroke-opacity="0.32" data-arrow data-step="2" data-order="3"/>
+<path class="draw is-off" d="M162 282L162 312M166.24 307.76L162 312M157.76 307.76L162 312" stroke-opacity="0.32" data-arrow data-step="2" data-order="3"/>
+<path class="is-off" d="M278 190L278 258" stroke-opacity="0.14" data-step="2"/>
+<g class="is-off" data-step="2" data-from="0,-60"><circle cx="278" cy="176" r="6"/></g>
+<g class="is-off" data-step="2" data-from="0,56"><circle cx="278" cy="272" r="6"/></g>
+<path class="draw is-off" d="M278 166L278 132M273.76 136.24L278 132M282.24 136.24L278 132" stroke-opacity="0.32" data-arrow data-step="2" data-order="3"/>
+<path class="draw is-off" d="M278 282L278 312M282.24 307.76L278 312M273.76 307.76L278 312" stroke-opacity="0.32" data-arrow data-step="2" data-order="3"/>
+<path class="is-off" d="M394 190L394 258" stroke-opacity="0.14" data-step="2"/>
+<g class="is-off" data-step="2" data-from="0,-60"><circle cx="394" cy="176" r="6"/></g>
+<g class="is-off" data-step="2" data-from="0,56"><circle cx="394" cy="272" r="6"/></g>
+<path class="draw is-off" d="M394 166L394 132M389.76 136.24L394 132M398.24 136.24L394 132" stroke-opacity="0.32" data-arrow data-step="2" data-order="3"/>
+<path class="draw is-off" d="M394 282L394 312M398.24 307.76L394 312M389.76 307.76L394 312" stroke-opacity="0.32" data-arrow data-step="2" data-order="3"/>
+<path class="is-off" d="M510 190L510 258" stroke-opacity="0.14" data-step="2"/>
+<g class="is-off" data-step="2" data-from="0,-60"><circle cx="510" cy="176" r="6"/></g>
+<g class="is-off" data-step="2" data-from="0,56"><circle cx="510" cy="272" r="6"/></g>
+<path class="draw is-off" d="M510 166L510 132M505.76 136.24L510 132M514.24 136.24L510 132" stroke-opacity="0.32" data-arrow data-step="2" data-order="3"/>
+<path class="draw is-off" d="M510 282L510 312M514.24 307.76L510 312M505.76 307.76L510 312" stroke-opacity="0.32" data-arrow data-step="2" data-order="3"/>
+<path class="draw is-off" d="M172 176L269 176M264.76 171.76L269 176M264.76 180.24L269 176" stroke-opacity="0.32" data-arrow data-step="3" data-order="0"/>
+<path class="draw is-off" d="M172 272L269 272M264.76 267.76L269 272M264.76 276.24L269 272" stroke-opacity="0.32" data-arrow data-step="3" data-order="0"/>
+<path class="draw is-off" d="M288 176L385 176M380.76 171.76L385 176M380.76 180.24L385 176" stroke-opacity="0.32" data-arrow data-step="3" data-order="0"/>
+<path class="draw is-off" d="M288 272L385 272M380.76 267.76L385 272M380.76 276.24L385 272" stroke-opacity="0.32" data-arrow data-step="3" data-order="0"/>
+<path class="draw is-off" d="M404 176L501 176M496.76 171.76L501 176M496.76 180.24L501 176" stroke-opacity="0.32" data-arrow data-step="3" data-order="0"/>
+<path class="draw is-off" d="M404 272L501 272M496.76 267.76L501 272M496.76 276.24L501 272" stroke-opacity="0.32" data-arrow data-step="3" data-order="0"/>
+<path class="draw is-off" d="M169.7 182.38L271.07 266.26M270.5 260.29L271.07 266.26M265.09 266.83L271.07 266.26" stroke-opacity="1.0" data-arrow data-step="3" data-order="1"/>
+<path class="draw is-off" d="M169.7 265.62L271.07 181.74M265.09 181.17L271.07 181.74M270.5 187.71L271.07 181.74" stroke-opacity="1.0" data-arrow data-step="3" data-order="1"/>
+<path class="draw is-off" d="M285.7 182.38L387.07 266.26M386.5 260.29L387.07 266.26M381.09 266.83L387.07 266.26" stroke-opacity="1.0" data-arrow data-step="3" data-order="1"/>
+<path class="draw is-off" d="M285.7 265.62L387.07 181.74M381.09 181.17L387.07 181.74M386.5 187.71L387.07 181.74" stroke-opacity="1.0" data-arrow data-step="3" data-order="1"/>
+<path class="draw is-off" d="M401.7 182.38L503.07 266.26M502.5 260.29L503.07 266.26M497.09 266.83L503.07 266.26" stroke-opacity="1.0" data-arrow data-step="3" data-order="1"/>
+<path class="draw is-off" d="M401.7 265.62L503.07 181.74M497.09 181.17L503.07 181.74M502.5 187.71L503.07 181.74" stroke-opacity="1.0" data-arrow data-step="3" data-order="1"/>
+<path class="draw is-off" d="M126 54H42Q30 54 30 66V196M30 248V378Q30 390 42 390H126" stroke-opacity="0.32" data-step="3" data-order="2"/>
+<g class="is-off" data-step="3" data-order="2"><text x="30" y="212" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central">个体间</text><text x="30" y="232" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central">相关</text></g>
+</svg>
+</div>
+<div class="gal-side">
+<div class="g-card is-tight">
+<p class="g-eyebrow">随机截距交叉滞后模型（RI-CLPM）</p>
+<ol class="g-vsteps">
+<li class="g-tab on"><span class="n">1</span><div><p class="t">观测分数</p><p class="d">每人每波，使用和睡眠各一个分数</p></div></li>
+<li class="g-tab"><span class="n">2</span><div><p class="t">稳定水平 <span class="gloss">random intercept</span></p><p class="d">人和人之间的稳定差异</p></div></li>
+<li class="g-tab"><span class="n">3</span><div><p class="t">偏离 <span class="gloss">within-person</span></p><p class="d">这一波比自己平时高或低多少</p></div></li>
+<li class="g-tab"><span class="n">4</span><div><p class="t">只在偏离之间连箭头</p><p class="d">这一波的偏离预测另一个变量下一波</p></div></li>
+</ol>
+</div>
+<p class="gal-eg"><span class="g-eyebrow">例子</span><span>小林第 2 波比自己平时刷得多，第 3 波他会比<strong>自己平时</strong>更难入睡吗？</span></p>
+</div>
+<div class="g-frag" aria-hidden="true"><span class="fragment"></span><span class="fragment"></span><span class="fragment"></span></div>
+</div>
+<aside class="notes"><ul><li>分步构建的件，按 → 走四步。第 2 步两条稳定水平从观测分数的位置拉出去，竖向的小箭头沿线描出来；第 3 步偏离的圆点从观测格拉出；第 4 步先描横向的自回归，再描斜向的交叉滞后，最后描左边连着两条稳定水平的弧线。右边的竖排步骤和图共用一个时钟，按 → 标亮下一项，点某一项直接跳过去。</li><li><strong>备注</strong><ul><li>标记：图的根上写 data-build；每个部件写 data-step="k"（第 k 步起可见，k &gt; 0 的部件预先加 class="is-off"）；从来源拉出的部件写 data-from="dx,dy"（从这个偏移处弹回原位，SVG 用户单位）；要描出来的线加 class="draw"；plotter 画法的箭头（杆与两条腿在同一个 d 里，用大写 M 分段）加 data-arrow；同一步里的先后写 data-order="m"。右栏 ol.g-vsteps 的 li.g-tab 放进同一个 [data-tabs] 根。</li><li>参数（deck_ui.js）：拉出用弹簧 220 · 30（临界阻尼，落位不回弹）位移 + 180 ms 线性淡入；描线 stroke-dashoffset 600 ms cubic-bezier(.23,1,.32,1)，描线期间先摘掉箭头腿；同一步里每组晚 90 ms；竖排步骤的底色与文字 .3 s ease。</li><li>出处：案例 F 终版 p19 分析方法（图的坐标与各部件的偏移量照抄）。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 6 · 交互页换屏 ============ -->
+<section class="interactive-slide" id="g-swap" data-state="iframe" data-template="interactive">
+<div class="iv-head">
+<h2><span class="ex">交互页换屏</span></h2>
+<p class="ui-meta">被试当年用的程序本身（问卷、实验流程），每一屏之间的切换</p>
+</div>
+<hr class="iv-rule"/>
+<iframe loading="eager" src="interactive/questionnaire.html" title="完整流程：一波问卷（示例）"></iframe>
+<aside class="notes"><ul><li>交互页的件。翻到这一页后，→ 由交互页接管：下一屏从右边 24 px 处进来，旧屏往左退 16 px 并淡出；按 ← 方向反过来。走到最后一屏再按 → 才翻到下一页。示例问卷不强制作答，方便直接翻屏看切换。</li><li><strong>备注</strong><ul><li>标记：section.interactive-slide[data-state="iframe"] 里放 iframe。交互文件从 interactive_template/faithful.html 复制（读材料 → 作答的范式；看图选择的范式用 faithful_choice.html），数据文件按 interactive_components.md §4.2 的形状写；换屏由 interactive_template/screen_swap.js 的 ScreenSwap(host, scene, dir) 完成，模板已经接好。</li><li>参数（screen_swap.js）：旧屏 140 ms cubic-bezier(.4,0,1,1) 向反方向退 16 px；新屏晚 40 ms、220 ms cubic-bezier(.23,1,.32,1) 从 24 px 处进；同一屏重画（换语言、换条件）不动画；减少动态时直接换。</li><li>出处：案例 F 终版 p18 完整流程（interactive/wave.html）。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 7 · 一张图几种模型 ============ -->
+<section class="content" id="g-model" data-template="content">
+<h2 class="t2"><span class="ex">一张图几种模型</span><span class="dot"><svg class="ic" data-i="chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span><span class="sub">只换差异元素</span></h2>
+<p class="ui-meta gal-use">同一个模型结构配几组结果（两种测量、两个样本）：节点与公共的线不动，只换数字和线型</p>
+<div class="slide-body gal-paths" data-tabs>
+<div class="g-head"><div class="g-tabs-list" role="tablist" aria-label="两个模型"><span class="g-ind" aria-hidden="true"></span>
+<button class="g-tab on" type="button" role="tab" aria-selected="true"><span class="k">模型一</span>入睡困难</button>
+<button class="g-tab" type="button" role="tab" aria-selected="false"><span class="k">模型二</span>睡眠时长</button>
+</div><p class="g-sub">主分析，<em>N</em> = 1,806 · 图中数字为三个间隔各自的标准化 β · 实线 <em>p</em> &lt; .05 · 虚线 不显著</p></div>
+<div class="gal-paths-grid">
+<div class="g-card">
+<svg class="pl" viewBox="0 0 560 380" role="img" aria-label="两个模型的随机截距交叉滞后路径：使用对之后睡眠的路径只在模型一显著" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 77L150 114" stroke-opacity="0.14" />
+<path d="M150 142L150 230" stroke-opacity="0.14" />
+<path d="M150 258L150 295" stroke-opacity="0.14" />
+<path d="M266 77L266 114" stroke-opacity="0.14" />
+<path d="M266 142L266 230" stroke-opacity="0.14" />
+<path d="M266 258L266 295" stroke-opacity="0.14" />
+<path d="M382 77L382 114" stroke-opacity="0.14" />
+<path d="M382 142L382 230" stroke-opacity="0.14" />
+<path d="M382 258L382 295" stroke-opacity="0.14" />
+<path d="M498 77L498 114" stroke-opacity="0.14" />
+<path d="M498 142L498 230" stroke-opacity="0.14" />
+<path d="M498 258L498 295" stroke-opacity="0.14" />
+<rect x="122" y="39" width="404" height="30" rx="15" stroke-opacity="0.32" />
+<rect x="122" y="303" width="404" height="30" rx="15" stroke-opacity="0.32" />
+<text x="324" y="54" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central">使用 · 稳定水平</text>
+<path d="M160 128L257 128M252.76 123.76L257 128M252.76 132.24L257 128" stroke-opacity="0.32" data-arrow="" />
+<path d="M160 244L257 244M252.76 239.76L257 244M252.76 248.24L257 244" stroke-opacity="0.32" data-arrow="" />
+<path d="M276 128L373 128M368.76 123.76L373 128M368.76 132.24L373 128" stroke-opacity="0.32" data-arrow="" />
+<path d="M276 244L373 244M368.76 239.76L373 244M368.76 248.24L373 244" stroke-opacity="0.32" data-arrow="" />
+<path d="M392 128L489 128M484.76 123.76L489 128M484.76 132.24L489 128" stroke-opacity="0.32" data-arrow="" />
+<path d="M392 244L489 244M484.76 239.76L489 244M484.76 248.24L489 244" stroke-opacity="0.32" data-arrow="" />
+<circle cx="150" cy="128" r="6" />
+<circle cx="150" cy="244" r="6" />
+<circle cx="266" cy="128" r="6" />
+<circle cx="266" cy="244" r="6" />
+<circle cx="382" cy="128" r="6" />
+<circle cx="382" cy="244" r="6" />
+<circle cx="498" cy="128" r="6" />
+<circle cx="498" cy="244" r="6" />
+<text x="150" y="16" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central">W1</text>
+<text x="266" y="16" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central">W2</text>
+<text x="382" y="16" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central">W3</text>
+<text x="498" y="16" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central">W4</text>
+<text x="130" y="128" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="end" dominant-baseline="central">使用 · 偏离</text>
+<path d="M150 360H171M245 360H266M147.17 362.83L152.83 357.17M263.17 362.83L268.83 357.17" stroke-opacity="0.32" />
+<path d="M150 341L150 367" stroke-opacity="0.14" />
+<path d="M266 341L266 367" stroke-opacity="0.14" />
+<text x="208" y="360" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central">≈ 3 个月</text>
+<text x="130" y="244" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="end" dominant-baseline="central" data-vals="入睡 · 偏离|时长 · 偏离">入睡 · 偏离</text>
+<text x="324" y="318" font-size="16" fill="currentColor" fill-opacity="0.72" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals="入睡困难 · 稳定水平|睡眠时长 · 稳定水平">入睡困难 · 稳定水平</text>
+<text x="208" y="112" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central">.15</text>
+<text x="208" y="261" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals=".21|.25">.21</text>
+<path stroke-opacity="1" d="M157.07 135.07L169.8 147.8" data-vals-stroke-opacity="1|0.32" data-vals-stroke-dasharray="8 0|3 5" />
+<path stroke-opacity="1" d="M199.5 177.5L259.64 237.64M259.64 231.64L259.64 237.64M253.64 237.64L259.64 237.64" opacity="1" data-vals-opacity="1|1" />
+<text x="184.65" y="162.65" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals=".07|−.02">.07</text>
+<path d="M157.07 236.93L169.8 224.2M199.5 194.5L259.64 134.36M253.64 134.36L259.64 134.36M259.64 140.36L259.64 134.36" stroke-opacity="1" />
+<text x="184.65" y="209.35" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals=".06|−.08">.06</text>
+<text x="324" y="112" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central">.15</text>
+<text x="324" y="261" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals=".21|.25">.21</text>
+<path stroke-opacity="1" d="M273.07 135.07L285.8 147.8" data-vals-stroke-opacity="1|0.32" data-vals-stroke-dasharray="8 0|3 5" />
+<path stroke-opacity="1" d="M315.5 177.5L375.64 237.64M375.64 231.64L375.64 237.64M369.64 237.64L375.64 237.64" opacity="1" data-vals-opacity="1|1" />
+<text x="300.65" y="162.65" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals=".07|−.03">.07</text>
+<path d="M273.07 236.93L285.8 224.2M315.5 194.5L375.64 134.36M369.64 134.36L375.64 134.36M375.64 140.36L375.64 134.36" stroke-opacity="1" />
+<text x="300.65" y="209.35" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals=".06|−.07">.06</text>
+<text x="440" y="112" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals=".15|.14">.15</text>
+<text x="440" y="261" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals=".21|.25">.21</text>
+<path stroke-opacity="1" d="M389.07 135.07L401.8 147.8" data-vals-stroke-opacity="1|0.32" data-vals-stroke-dasharray="8 0|3 5" />
+<path stroke-opacity="1" d="M431.5 177.5L491.64 237.64M491.64 231.64L491.64 237.64M485.64 237.64L491.64 237.64" opacity="1" data-vals-opacity="1|1" />
+<text x="416.65" y="162.65" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals=".08|−.03">.08</text>
+<path d="M389.07 236.93L401.8 224.2M431.5 194.5L491.64 134.36M485.64 134.36L491.64 134.36M491.64 140.36L491.64 134.36" stroke-opacity="1" />
+<text x="416.65" y="209.35" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals=".06|−.08">.06</text>
+<path d="M114 54H56Q44 54 44 66V168M44 204V306Q44 318 56 318H114" stroke-opacity="0.32" data-vals-stroke-dasharray="8 0|3 5" />
+<text x="44" y="186" font-size="16" fill="currentColor" fill-opacity="0.6" stroke="none" text-anchor="middle" dominant-baseline="central" data-vals="r = .18|r = −.04"><tspan font-style="italic">r</tspan> = .18</text>
+</svg>
+</div>
+<div class="g-card"><div class="g-panels">
+<div class="g-panel on" role="tabpanel"><p class="g-body">两条交叉滞后路径都显著：刷得比自己平时多，约 3 个月后入睡更难；入睡比平时难，之后也刷得更多</p>
+<ul class="g-result">
+<li><svg class="ic mk" data-i="circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>使用 → 之后入睡困难<br/>β .07 至 .08</span><span class="num"><em>p</em> = .003</span></li>
+<li><svg class="ic mk" data-i="circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>入睡困难 → 之后使用<br/>β .06</span><span class="num"><em>p</em> = .011</span></li>
+<li><svg class="ic mk" data-i="circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>个体间相关（随机截距）<br/><em>r</em> = .18</span><span class="num"><em>p</em> &lt; .001</span></li>
+</ul></div>
+<div class="g-panel" role="tabpanel"><p class="g-body">只有一条显著：睡得比自己平时少，之后刷得更多；使用对之后睡眠时长的预测不显著</p>
+<ul class="g-result">
+<li><svg class="ic mk" data-i="circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><span>睡眠时长 → 之后使用<br/>β −.07 至 −.08</span><span class="num"><em>p</em> = .006</span></li>
+<li><svg class="ic mk is-null" data-i="circle-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /></svg><span>使用 → 之后睡眠时长<br/>β −.02 至 −.03</span><span class="num is-null"><em>p</em> = .348</span></li>
+<li><svg class="ic mk is-null" data-i="circle-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M8 12h8" /></svg><span>个体间相关（随机截距）<br/><em>r</em> = −.04</span><span class="num is-null"><em>p</em> = .210</span></li>
+</ul></div>
+</div></div>
+</div>
+<div class="g-frag" aria-hidden="true"><span class="fragment"></span></div>
+</div>
+<aside class="notes"><ul><li>一张图几种模型的件。按 → 换模型：节点、框、共有的线都不动；同一位置的系数逐位滚动，底行与左侧的名字轨道推移换掉，线从虚线变实线时空隙合拢、箭头淡入，反过来时空隙拉开、箭头淡出。右边的读数面板用 Tab 的轨道推移。</li><li><strong>备注</strong><ul><li>标记：同一个对象只画一份，按步列值——字与数写 data-vals="甲|乙"（SVG 的 text 也可以，统计符号的斜体 tspan 写在最前面会留在外面），线型写 data-vals-stroke-dasharray="3 5|8 0"、data-vals-stroke-opacity，箭头腿单独一条写 data-vals-opacity="0|1"。只在某几步才有的元素才用 data-model-switch + g[data-model]。</li><li>旧的 data-model-switch 画法（每步各画一份、整组交叉）可以用 scripts/model_to_vals.py 一次改写。</li><li>参数：数字照 page_sim.js 的 number-flow 设置；字的推移与 Tab 面板同一根弹簧（±40 px，旧 200 ms 退、新 260 ms 晚 40 ms 进）；线型与深浅走弹簧 170 · 22（照 page_coef.js 量尺上的点）。</li><li>不要做：两张完整的图叠在一起交叉；同一位置的数和字交叉淡化或直接换。</li><li>出处：案例 F 终版 p23 两个模型的路径图；采用逐项变化。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 8 · 同一位置换数 ============ -->
+<section class="content" id="g-vals" data-template="content">
+<h2 class="t2"><span class="ex">同一位置换数</span><span class="dot"><svg class="ic" data-i="chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span><span class="sub">数字逐位滚动、条长弹簧</span></h2>
+<p class="ui-meta gal-use">几个 Tab 的版式完全一样、只有数和条长不同（几个结果变量的同一组估计）：写一份，按步列值</p>
+<div class="slide-body gal-vals" data-tabs>
+<div class="g-head"><div class="g-tabs-list" role="tablist" aria-label="三项睡眠指标"><span class="g-ind" aria-hidden="true"></span>
+<button class="g-tab on" type="button" role="tab" aria-selected="true">入睡困难</button>
+<button class="g-tab" type="button" role="tab" aria-selected="false">夜间醒来</button>
+<button class="g-tab" type="button" role="tab" aria-selected="false">睡眠时长</button>
+</div><p class="g-sub">路径：使用 → 之后的睡眠 · 主分析</p></div>
+<div class="gal-vals-grid">
+<div class="g-kpis gal-kpis">
+<div class="g-kpi"><p class="l">未标准化系数 <em>b</em></p><p class="v"><span data-vals="0.048|0.062|−0.015">0.048</span></p></div>
+<div class="g-kpi"><p class="l">95% CI</p><p class="v">[<span data-vals="0.017|0.029|−0.046">0.017</span>, <span data-vals="0.079|0.095|0.016">0.079</span>]</p></div>
+<div class="g-kpi"><p class="l">显著性</p><p class="v"><em>p</em> <span data-vals="= .003|&lt; .001|= .348">= .003</span></p></div>
+<div class="g-kpi"><p class="l">进入分析的人数</p><p class="v"><span data-vals="1,806|1,806|1,742">1,806</span></p></div>
+</div>
+<div class="g-card">
+<p class="g-eyebrow">三个间隔各自的标准化 β</p>
+<div class="g-bars">
+<div><span>W1 → W2</span><span class="g-bar"><i style="width:58.33%" data-vals-width="58.33%|75%|16.67%"></i></span><span class="num" data-vals=".07|.09|−.02">.07</span></div>
+<div><span>W2 → W3</span><span class="g-bar"><i style="width:58.33%" data-vals-width="58.33%|66.67%|25%"></i></span><span class="num" data-vals=".07|.08|−.03">.07</span></div>
+<div><span>W3 → W4</span><span class="g-bar"><i style="width:66.67%" data-vals-width="66.67%|83.33%|16.67%"></i></span><span class="num" data-vals=".08|.10|−.02">.08</span></div>
+</div>
+<p class="g-sub">条长按 β 的绝对值画，满格为 .12</p>
+</div>
+</div>
+<div class="ui-alert is-inline gal-next"><svg class="ic" data-i="circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="m16 9-5.5 5.5L8 12" /></svg><p class="t">结论</p><div class="g-panels"><p class="g-panel d on">刷得比自己平时多，约 3 个月后入睡更难，三个间隔都显著</p><p class="g-panel d">夜间醒来的效应最大，三个间隔都显著</p><p class="g-panel d">睡眠时长的估计接近 0，区间跨过 0，未达显著</p></div></div>
+<div class="g-frag" aria-hidden="true"><span class="fragment"></span><span class="fragment"></span></div>
+</div>
+<aside class="notes"><ul><li>同一位置换数的件。按 → 换到夜间醒来、睡眠时长：每个数字逐位滚到新值，符号和 p 值前面的「=」「&lt;」跟着换；条长用弹簧伸缩到新长度。页底的结论是整句话，不是数，所以用 Tab 面板的轨道推移。</li><li><strong>备注</strong><ul><li>标记：数字写 data-vals="0.048|0.062|−0.015"，元素里原本的内容与第 0 个值相同；p 值把 &lt;em&gt;p&lt;/em&gt; 留在外面，数值写 data-vals="= .003|&lt; .001|= .348"；CI 两端各写一个元素；条长写 data-vals-width="58.33%|75%|16.67%"（任意 CSS 长度属性都行：data-vals-left、data-vals-height……），初始 style 与第 0 个值相同。一组值要能读成同一种格式才滚动（同样的小数位；以点开头的写法统一）。有先后的量（滑块档位）加 data-vals-trend="auto"。</li><li>参数（deck_ui.js）：数字 number-flow 0.6.2 逐位滚动，trend = 0，符号与开头的点写进前缀，小数位照写法固定；长度 CSS 过渡，弹簧 170 · 22 采样成 linear()。</li><li>不要做：复制几个面板去交叉切换只有数不同的内容（两组数字会在同一位置同时半透明）。</li><li>出处：案例 F 终版 p20、p24 的读数（当时写在 page_sim.js、page_coef.js 里），1.9.4 做成标记。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 9 · 区间图 ============ -->
+<section class="content" id="g-forest" data-template="content">
+<h2 class="t2"><span class="ex">区间图</span><span class="dot"><svg class="ic" data-i="chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span><span class="sub">点与区间滑动、刻度与零线一起平移</span></h2>
+<p class="ui-meta gal-use">同一个估计在几种做法、几个结果变量下的值与 95% CI，要看区间过不过零</p>
+<div class="slide-body" data-tabs>
+<div class="g-card gal-forest">
+<div class="g-head"><div class="g-tabs-list" role="tablist" aria-label="四条路径"><span class="g-ind" aria-hidden="true"></span><button class="g-tab on" type="button" role="tab" aria-selected="true">使用 → 入睡困难</button><button class="g-tab" type="button" role="tab" aria-selected="false">入睡困难 → 使用</button><button class="g-tab" type="button" role="tab" aria-selected="false">使用 → 睡眠时长</button><button class="g-tab" type="button" role="tab" aria-selected="false">睡眠时长 → 使用</button></div><p class="g-sub">实心点：主分析　虚线：0</p></div>
+<div class="gal-chart" data-chart="forest" role="img" aria-label="四条路径在六种分析做法下的未标准化系数与 95% 置信区间">
+<script type="application/json">{"common": {"grid": [-0.4, 0.3, 0.05], "axisTitle": "未标准化交叉滞后系数 <i>b</i>（各路径单位不同，刻度各自取）", "ariaLabel": "六种分析做法的估计与 95% 置信区间"}, "steps": [{"domain": [-0.05, 0.1], "step": 0.05, "rows": [{"method": "主分析", "b": 0.048, "lower": 0.017, "upper": 0.079, "primary": true}, {"method": "去掉轮班工作者", "b": 0.055, "lower": 0.018, "upper": 0.092}, {"method": "只用四波完整者", "b": 0.034, "lower": -0.007, "upper": 0.075}, {"method": "稳健标准误", "b": 0.048, "lower": 0.009, "upper": 0.087}, {"method": "不加生活事件", "b": 0.052, "lower": 0.021, "upper": 0.083}, {"method": "加入咖啡因与运动", "b": 0.044, "lower": 0.013, "upper": 0.075}]}, {"domain": [-0.1, 0.3], "step": 0.1, "rows": [{"method": "主分析", "b": 0.092, "lower": 0.021, "upper": 0.163, "primary": true}, {"method": "去掉轮班工作者", "b": 0.118, "lower": 0.034, "upper": 0.202}, {"method": "只用四波完整者", "b": 0.047, "lower": -0.031, "upper": 0.125}, {"method": "稳健标准误", "b": 0.092, "lower": -0.004, "upper": 0.188}, {"method": "不加生活事件", "b": 0.09, "lower": 0.019, "upper": 0.161}, {"method": "加入咖啡因与运动", "b": 0.071, "lower": -0.002, "upper": 0.144}]}, {"domain": [-0.1, 0.05], "step": 0.05, "rows": [{"method": "主分析", "b": -0.015, "lower": -0.046, "upper": 0.016, "primary": true}, {"method": "去掉轮班工作者", "b": -0.021, "lower": -0.056, "upper": 0.014}, {"method": "只用四波完整者", "b": -0.002, "lower": -0.045, "upper": 0.041}, {"method": "稳健标准误", "b": -0.015, "lower": -0.052, "upper": 0.022}, {"method": "不加生活事件", "b": -0.018, "lower": -0.049, "upper": 0.013}, {"method": "加入咖啡因与运动", "b": -0.014, "lower": -0.045, "upper": 0.017}]}, {"domain": [-0.3, 0.1], "step": 0.1, "rows": [{"method": "主分析", "b": -0.134, "lower": -0.23, "upper": -0.038, "primary": true}, {"method": "去掉轮班工作者", "b": -0.149, "lower": -0.263, "upper": -0.035}, {"method": "只用四波完整者", "b": -0.096, "lower": -0.196, "upper": 0.004}, {"method": "稳健标准误", "b": -0.134, "lower": -0.252, "upper": -0.016}, {"method": "不加生活事件", "b": -0.141, "lower": -0.237, "upper": -0.045}, {"method": "加入咖啡因与运动", "b": -0.131, "lower": -0.229, "upper": -0.033}]}]}</script>
+</div>
+<div class="g-panels"><div class="g-panel on"><p class="gal-read"><b>六种做法中五种显著</b><span>例外是只用四波完整的 884 人（<em>p</em> = .105），点估计方向不变</span></p></div><div class="g-panel"><p class="gal-read"><b>六种做法中三种显著</b><span>只用完整数据、换稳健标准误、加入咖啡因与运动时都不显著</span></p></div><div class="g-panel"><p class="gal-read"><b>六种做法都未检出显著</b><span>区间都跨过 0；方向为负，但不能说使用不影响之后的睡眠时长</span></p></div><div class="g-panel"><p class="gal-read"><b>六种做法中五种显著</b><span>例外是只用四波完整的 871 人（<em>p</em> = .060）</span></p></div></div>
+</div>
+<div class="g-frag" aria-hidden="true"><span class="fragment"></span><span class="fragment"></span><span class="fragment"></span></div>
+</div>
+<aside class="notes"><ul><li>区间图的件。翻进这一页时图表自带一次入场：区间横线从点展开、点滑到位。之后按 → 换路径：每一行的点和区间从旧位置滑到新位置，下面的刻度和零线跟着平移，超出新范围的刻度淡出，看得出区间是不是跨过了零。右侧的 b 与 CI 两列直接换字。</li><li><strong>备注</strong><ul><li>标记：div[data-chart="forest"]，里面放 script[type="application/json"]：common（每步都一样的 props，如 grid、axisTitle、headers、digits）+ steps（第 k 步的 domain、step、rows）。rows 每行 { method, b, lower, upper, primary? }。容器要有确定的宽高（flex: 1 1 auto; min-height: 0）。不用写页面脚本，deck_charts.js 翻进页时挂载、切步时 update。</li><li>数据要求：每一步的 domain 盖住这一步所有区间，grid 盖住所有步的 domain，否则刻度会缺、区间会被裁；deck_charts.js 在控制台报错。本页数据由脚本离线算出并断言。</li><li>参数：数据与坐标轴同为 560 ms cubic-bezier(.23,1,.32,1)；刻度按 grid 预铺，范围外淡出；零线始终在、只滑动。</li><li>出处：案例 F 终版 p26 稳健性 · 区间图。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 10 · 滑块与量尺 ============ -->
+<section class="content pg-coef" id="g-slider" data-template="content">
+<h2 class="t2"><span class="ex">滑块与量尺</span><span class="dot"><svg class="ic" data-i="chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span><span class="sub">读数滚动、点弹簧挪位</span></h2>
+<p class="ui-meta gal-use">把一个系数换成听众能感受的量：拖一个参数，读数和量尺上的点跟着走</p>
+<div class="slide-body gal-coef">
+<div class="g-card">
+<div class="g-head"><div><p class="g-eyebrow">换算到原始量尺：使用 → 之后入睡困难，<em>b</em> = 0.048</p></div><p class="g-sub">95% CI [0.017, 0.079]</p></div>
+<div class="coef-row">
+<div class="coef-ctl">
+<p class="coef-q">刷短视频比自己平时多 <number-flow class="cf-num" data-read="k"></number-flow> 档</p>
+<input class="g-range coef-k" type="range" min="0" max="4" step="1" value="1" data-sync="coef-k" aria-label="比平时多几档"/>
+<div class="sim-ticks coef-ticks"><button type="button" data-v="0">0</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button></div>
+</div>
+<div class="coef-out">
+<p class="coef-q">下一波入睡困难比自己平时高 <number-flow class="cf-num" data-read="d"></number-flow> 分</p>
+<div class="iso-ruler">
+<div class="track"><i class="gap"></i><i class="base"></i><i class="shift"></i></div>
+<div class="ends"><span style="left:0%">1 从不</span><span style="left:33.333%">2</span><span style="left:66.667%">3</span><span style="left:100%">4 几乎每晚</span></div>
+</div>
+<p class="g-sub">竖线：一个平时 2.2 分的人（样本均值）　圆点：下一波　差距占量尺全长 <number-flow class="cf-pct" data-read="p"></number-flow>%</p>
+</div>
+</div>
+</div>
+<div class="g-card coef-ref">
+<div class="g-head"><div><p class="g-eyebrow">与同类研究比较（标准化 β）</p></div><p class="g-sub">负号仅表示方向，图中按绝对值标示</p></div>
+<div class="ref-grid">
+<span></span><div class="ref-axis"><span style="left:0%">0</span><span style="left:20.00%">.03 小</span><span style="left:33.33%" class="med">中位数 .05</span><span style="left:46.67%">.07 中</span><span style="left:80.00%">.12 大</span><span style="left:100%">.15</span></div><span></span>
+<div class="ref-lines"><i style="left:20.00%"></i><i style="left:46.67%"></i><i style="left:80.00%"></i><i class="med" style="left:33.33%"></i></div>
+<span class="pl">使用 → 之后入睡困难</span><div class="ref-track"><i class="band" style="left:46.67%;width:6.67%"></i></div><span class="v">.07 至 .08</span><span class="pl">入睡困难 → 之后使用</span><div class="ref-track"><i class="dot" style="left:33.33%"></i></div><span class="v">.05</span><span class="pl">使用 → 之后睡眠时长</span><div class="ref-track is-ns"><i class="band" style="left:6.67%;width:6.67%"></i></div><span class="v is-ns">−.01 至 −.02 <small>未达显著</small></span>
+</div>
+<p class="g-sub">小 / 中 / 大与虚线（随机截距模型的中位数）取自交叉滞后系数的汇总 <span class="ui-cite">(Orth et al., 2024)</span>；本页数据为虚构示例</p>
+</div>
+</div>
+<aside class="notes"><ul><li>滑块与量尺的件。拖滑块或点下面的刻度：左边的档数、右边的分数和百分比逐位滚动；量尺上的圆点和深色的差距条用弹簧挪到新位置，连着拖会从当前位置接着走。演讲者视图里拖，主屏同步。</li><li>怎么读：使用按 1–6 档、入睡困难按 1–4 分作答；<em>b</em> 是使用每比自己平时多 1 档，下一波入睡困难比自己平时高多少分。下面的卡片和同类研究比：标准化后 .07 至 .08，属中等。</li><li><strong>备注</strong><ul><li>标记：input.g-range[data-sync="键"]（跨窗口同步，键在同一页内唯一）；读数写 number-flow 元素；量尺是 .iso-ruler > .track > i.gap / i.base / i.shift。这一页唯一写了页面脚本：page_coef_demo.js 由案例 F 的 page_coef.js 复制，只换了 b、样本均值与量尺两端四个常数。</li><li>参数（page_coef.js）：读数 number-flow，格式分别是整数、3 位小数、1 位小数，trend 用库默认；圆点 left、差距条 left 与 width 的 CSS 过渡用弹簧 170 · 22 采样成 linear()，从当前位置接续；滑块拇指按下放大 1.12（gen-ui.css .g-range，.2 s）；预览里同步每 100 ms 合并一次。</li><li>出处：案例 F 终版 p24 效应大小。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 11 · 时间线矩阵 ============ -->
+<section class="content" id="g-timeline" data-template="content">
+<h2 class="t2"><span class="ex">时间线矩阵</span></h2>
+<p class="ui-meta gal-use">列是先后的版本、波次或研究，行是几项内容：讲到哪一列，这一列的改动变实心，之后的列变淡</p>
+<div class="slide-body g-tl gal-tl" style="--n: 5" data-tabs>
+<div class="g-card g-tl-card">
+<div class="g-tl-grid">
+<span class="g-tl-band" aria-hidden="true"></span>
+<div class="g-tl-head"><span class="g-tl-corner">修改内容</span>
+<div class="g-tabs-list" role="tablist" aria-label="五个版本"><span class="g-ind" aria-hidden="true"></span><button class="g-tab on" type="button" role="tab" aria-selected="true">v1 <span class="k">2025-02</span></button><button class="g-tab" type="button" role="tab" aria-selected="false">v2 <span class="k">2025-06</span></button><button class="g-tab" type="button" role="tab" aria-selected="false">v3 <span class="k">2025-10</span></button><button class="g-tab" type="button" role="tab" aria-selected="false">v4 <span class="k">2026-01</span></button><button class="g-tab" type="button" role="tab" aria-selected="false">v5 · 正式版</button></div>
+</div>
+<div class="g-tl-lanes" role="table" aria-label="五个版本里五处改动：哪一版改、改成什么">
+<div class="g-tl-lane" role="row"><span class="lk" role="rowheader">标题</span><span class="vc is-n" data-col="0"><span class="chip">结论句</span></span><span class="vc is-n" data-col="1"><span class="chip">双向问句</span></span><span class="vc is-c" data-col="2"></span><span class="vc is-c" data-col="3"></span><span class="vc is-c" data-col="4"></span></div>
+<div class="g-tl-lane" role="row"><span class="lk" role="rowheader">主分析的测量</span><span class="vc is-n" data-col="0"><span class="chip">只有入睡困难</span></span><span class="vc is-n" data-col="1"><span class="chip">加入睡眠时长</span></span><span class="vc is-c" data-col="2"></span><span class="vc is-c" data-col="3"></span><span class="vc is-c" data-col="4"></span></div>
+<div class="g-tl-lane" role="row"><span class="lk" role="rowheader">睡眠指标的命名</span><span class="vc is-n" data-col="0"><span class="chip">睡眠质量</span></span><span class="vc is-c" data-col="1"></span><span class="vc is-n" data-col="2"><span class="chip">入睡困难</span></span><span class="vc is-c" data-col="3"></span><span class="vc is-c" data-col="4"></span></div>
+<div class="g-tl-lane" role="row"><span class="lk" role="rowheader">生活事件</span><span class="vc is-x" data-col="0"></span><span class="vc is-x" data-col="1"></span><span class="vc is-n" data-col="2"><span class="chip">一项稳健性检验</span></span><span class="vc is-n" data-col="3"><span class="chip">纳入主模型</span></span><span class="vc is-c" data-col="4"></span></div>
+<div class="g-tl-lane" role="row"><span class="lk" role="rowheader">摘要的措辞</span><span class="vc is-n" data-col="0"><span class="chip">「导致」</span></span><span class="vc is-n" data-col="1"><span class="chip">「预测」</span></span><span class="vc is-n" data-col="2"><span class="chip">「双向」</span></span><span class="vc is-n" data-col="3"><span class="chip">只说「证据」</span></span><span class="vc is-c" data-col="4"></span></div>
+</div>
+</div>
+<div class="g-panels g-tl-caps"><div class="g-panel on"><div class="g-tl-cap"><p class="e">2025-02<br/>投稿同日上传</p><div><p class="h">标题是一句结论</p><p class="d"><em>Late-night short-video use predicts poorer sleep three months later</em></p></div></div></div><div class="g-panel"><div class="g-tl-cap"><p class="e">2025-06<br/>第一轮修改</p><div><p class="h">从一个结论改成两个方向的问题</p><p class="d">睡眠时长进入主分析；逐条写出因果解释的前提</p></div></div></div><div class="g-panel"><div class="g-tl-cap"><p class="e">2025-10<br/>第二轮修改</p><div><p class="h">「睡眠质量」改称入睡困难</p><p class="d">单题只问入睡，名称跟着收窄；生活事件先作一项稳健性检验</p></div></div></div><div class="g-panel"><div class="g-tl-cap"><p class="e">2026-01<br/>第三轮修改</p><div><p class="h">生活事件进入主模型，结论措辞收紧</p><p class="d">摘要从「双向」改为只说「证据」</p></div></div></div><div class="g-panel"><div class="g-tl-cap"><p class="e">2026-01 接收<br/>2026-03 在线发表</p><div><p class="h">核心分析与 v4 一致</p><p class="d">v5 是接收稿，与期刊正式版的科学内容相同</p></div></div></div></div>
+</div>
+<div class="g-frag" aria-hidden="true"><span class="fragment"></span><span class="fragment"></span><span class="fragment"></span><span class="fragment"></span></div>
+<div class="ui-alert is-inline"><svg class="ic" data-i="info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></svg><p class="t">可见的变化</p><p class="d">测量与稳健性分析逐版增加；结论措辞逐版收紧</p></div>
+</div>
+<aside class="notes"><ul><li>时间线矩阵的件。按 → 走到下一版：浅灰的选中带滑到这一列，这一列有改动的标签变成实心，之后还没到的列变淡；下面的说明用 Tab 的轨道推移。</li><li><strong>备注</strong><ul><li>标记：根上同时写 class="g-tl" 与 data-tabs，并用 style="--n: 5" 给列数（--lab 可改行标签宽）；.g-tl-card > .g-tl-grid > span.g-tl-band + .g-tl-head（.g-tl-corner + .g-tabs-list）+ .g-tl-lanes > .g-tl-lane（span.lk 行名 + n 个 span.vc[data-col="i"]：有改动的加 is-n 并放 span.chip，沿用加 is-c，还没有加 is-x）；下方可接 .g-panels.g-tl-caps 逐列说明。</li><li>参数（gen-ui.css）：选中带 left .56 s cubic-bezier(.23,1,.32,1)；chip 变实心 .36 s ease；之后的列 opacity .22，.36 s ease。列号与先后由 deck_ui.js 按当前 Tab 写（is-now / is-future、--tab-k）。</li><li>出处：案例 F 终版 p30 从预印本到正式版。</li></ul></li></ul></aside>
+</section>
+
+<!-- ============ 12 · 结尾 ============ -->
+<section class="closing" id="g-closing" data-template="closing">
+<h1 class="th-big">Thank you</h1>
+<aside class="notes"><ul><li>谢谢，欢迎提问讨论。</li><li><strong>备注</strong><ul><li>结尾页使用 .closing 与 h1.th-big。相邻翻入时，标题落后 40 px，经过 .74 s 停稳，缓动为 power3.out。</li></ul></li></ul></aside>
+</section>
+
+    </div>
+  </div>
+
+  <!-- reveal 核心 + notes 插件（skill 里的本地副本，零 CDN） -->
+  <script src="../reveal/dist/reveal.js"></script>
+  <script src="../reveal/plugin/notes/notes.js"></script>
+  <script>
+    Reveal.initialize({
+      width: 1280, height: 720, margin: 0, minScale: 0.2, maxScale: 3.0,
+      hash: true, slideNumber: 'c/t',
+      controls: true, controlsLayout: 'edges', controlsBackArrows: 'faded', progress: true,
+      center: false,
+      transition: 'spring', backgroundTransition: 'none',
+      plugins: [ RevealNotes ]
+    });
+  </script>
+  <script>
+    // 推移只用在相邻两页之间：跳页时直接到位（照 deck_scaffold.html，原样）
+    (function(){
+      const settleAll = () => document.querySelectorAll('.reveal .slides > section').forEach(s => s.getAnimations().forEach(a => a.finish()));
+      Reveal.on('slidechanged', e => {
+        const from = e.previousSlide ? Reveal.getIndices(e.previousSlide).h : e.indexh;
+        if (Math.abs(e.indexh - from) > 1) settleAll();
+      });
+      Reveal.on('overviewhidden', settleAll);
+    })();
+  </script>
+  <script src="../reveal_focus_patch.js"></script>
+  <script src="../spring.js"></script>
+  <script src="../vendor/number-flow-0.6.2.iife.js"></script>
+  <script src="../deck_ui.js"></script>
+  <script src="../vendor/deck-charts-1.1.0.iife.js"></script>
+  <script src="../deck_charts.js"></script>
+  <!-- 本示例页唯一的页面脚本：滑块与量尺（page_coef.js 的副本，只换常数）。 -->
+  <script src="page_coef_demo.js"></script>
+  <script src="../vendor/gsap-3.15.1.min.js"></script>
+  <script src="../vendor/SplitText-3.15.1.min.js"></script>
+  <script src="../page_gsap.js"></script>
+  <script src="../deck_notes_editor.js"></script>
+</body>
+</html>

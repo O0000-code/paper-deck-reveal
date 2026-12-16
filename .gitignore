@@ -19,3 +19,11 @@ _render_qa/
 *.backup
 _render_qa*/
 *.before-*.html
+
+# Keep local presenter material, custom cover assets and recovery copies private.
+references/presenter_profile.md
+references/exemplar_*
+assets/hero/
+*.before-*
+*.bak
+*.bak.*

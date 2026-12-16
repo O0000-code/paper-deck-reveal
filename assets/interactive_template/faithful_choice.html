@@ -59,8 +59,9 @@
 
   /* ── body: stacked scenes (clean opacity fade only — no transform) ── */
   .body{ flex:1 1 auto; min-height:0; position:relative; }
-  .scene{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; opacity:0; pointer-events:none; transition:opacity .18s ease; }
+  .scene{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; opacity:0; pointer-events:none; }
   .scene.on{ opacity:1; pointer-events:auto; }
+  .scene.leaving{ pointer-events:none; }   /* 换屏动效在 screen_swap.js（照案例 F 终版） */
 
   /* ── 指导语（被试屏上所读） ── */
   .instructions{ gap:20px; }
@@ -122,6 +123,7 @@
     </div>
   </div>
 
+<script src="../assets/interactive_template/screen_swap.js"></script>
 <script src="../assets/interactive_template/speaker_sync.js"></script>
 <script src="../assets/interactive_template/iframe_nav.js"></script>
 <script>
@@ -213,15 +215,15 @@
   }
 
   /* ---- scene dispatch ---- */
+  var lastStep=null;
   function render(){
-    var old=elHost.firstChild; if(old && old.__cleanup) old.__cleanup();
-    elHost.innerHTML="";
+    var dir=(lastStep===null||lastStep===step)?0:(step>lastStep?1:-1); lastStep=step;
     var scene;
     if(step===0)      scene=sceneInstructions();
     else if(step===1) scene=scenePractice();
     else if(step===2) scene=sceneMain();
     else              scene=sceneEnd();
-    elHost.appendChild(scene);
+    ScreenSwap(elHost, scene, dir);
     paintSteps(); refreshNav(); paintHint();
   }
   function sceneInstructions(){

@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8">
+<style>body { background: white; margin: 0 }</style>
+<body data-mode="faithful">
+<p id="progCap">1 / 3</p><button id="btnNext" type="button">继续</button>
+<script>
+  let step = 1;
+  function advance() {
+    if (step < 3) {
+      document.querySelector('#progCap').textContent = (++step) + ' / 3';
+    } else {
+      /* HANDOFF */
+    }
+  }
+  document.querySelector('#btnNext').onclick = advance;
+  window.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight') advance();
+  });
+</script>

@@ -1,0 +1,120 @@
+/* gallery.css — 动效示例页（motion_gallery）的版式，相当于成片的 deck.css。
+   只管网格、位置与少数页内块的外观；字号、颜色只取 tokens.css 的变量。
+   本文件不写任何动效：页面上动的东西全部来自 skill 的件（deck_ui.js、deck_charts.js、gen-ui.css、motion.css、
+   page_gsap.js、interactive_template/screen_swap.js）。唯一的例外在「滑块与量尺」一节，见那里的注释。 */
+
+/* —— 每页标题下一行：这个件用在什么内容上 —— */
+.reveal .content .gal-use{ margin: calc(-1 * var(--sp-4)) 0 var(--sp-4); }
+.reveal .interactive-slide .iv-head .ui-meta{ margin: 0; }
+
+/* —— Tab 切换：一组 Tab 驱动两组面板（照终版研究背景页的结构） —— */
+.reveal .gal-bg{ gap: var(--sp-4); }
+.reveal .gal-bg > .g-panels{ flex: 1 1 auto; min-height: 0; }
+.reveal .gal-pair{ display: grid; grid-template-columns: minmax(0, var(--c1, 1fr)) minmax(0, var(--c2, 1fr)); gap: var(--sp-5); height: 100%; }
+.reveal .gal-bg .g-study{ gap: var(--sp-4); padding: var(--sp-5) var(--sp-6); }
+.reveal .gal-bg .g-study .g-chips{ margin-top: calc(-1 * var(--sp-2)); }
+.reveal .gal-bg .g-study .g-steps{ flex: 1 1 auto; justify-content: space-around; }
+.reveal .gal-bg .g-bars > div{ grid-template-columns: 112px 1fr 132px; }
+.reveal .gal-next .g-panels > .g-panel{ gap: 0; }
+.reveal .gal-take{ margin-top: auto; }
+
+/* —— 局部高亮：左图右面板（照终版两种预期页） —— */
+.reveal .gal-focus{ gap: var(--sp-4); }
+.reveal .gal-focus-grid{ flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sp-5); }
+.reveal .gal-focus-grid > .g-card{ justify-content: center; }
+.reveal .gal-focus-grid .g-panel{ gap: var(--sp-4); }
+.reveal .gal-focus-grid .g-study{ flex: 1 1 auto; justify-content: center; padding: var(--sp-5) var(--sp-6); }
+
+/* —— 分步构建：左图（宽 640，与终版拆法页同宽，图上的位移量因此一致）右竖排步骤 —— */
+.reveal .gal-build{ display: grid; grid-template-columns: 640px minmax(0, 1fr); gap: var(--sp-5); align-items: stretch; }
+.reveal .gal-build > .g-card{ padding: var(--sp-4); justify-content: center; }
+.reveal .gal-side{ display: flex; flex-direction: column; gap: var(--sp-4); min-width: 0; }
+.reveal .gal-side > .g-card:first-child{ flex: 1 1 auto; justify-content: center; }
+.reveal .gal-eg{ margin: 0; display: flex; align-items: baseline; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-lg); background: var(--surface); font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--ink-2); }
+.reveal .gal-eg .g-eyebrow{ flex: 0 0 auto; }
+.reveal .gal-eg strong{ color: var(--ink); font-weight: var(--fw-semibold); }
+
+/* —— 模型切换：左路径图（宽 620，与终版同宽）右读数面板 —— */
+.reveal .gal-paths{ gap: var(--sp-4); }
+.reveal .gal-paths > .g-head .g-sub{ text-align: right; }
+.reveal .gal-paths-grid{ flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 620px minmax(0, 1fr); gap: var(--sp-5); }
+.reveal .gal-paths-grid > .g-card:first-child{ padding: var(--sp-3) var(--sp-4); justify-content: center; }
+.reveal .gal-paths-grid .g-panel{ justify-content: center; gap: var(--sp-5); }
+.reveal .gal-paths-grid .g-result{ gap: var(--sp-4); }
+
+/* —— 同一位置换数：左四个读数，右三个间隔的条 —— */
+.reveal .gal-vals{ gap: var(--sp-4); }
+.reveal .gal-vals-grid{ flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--sp-5); }   /* 读数卡要放得下「[−0.046, 0.016]」一行 */
+.reveal .gal-kpis{ grid-auto-flow: row; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.reveal .gal-kpis .g-kpi{ justify-content: center; }
+.reveal .gal-vals-grid > .g-card{ justify-content: center; }
+.reveal .gal-vals .g-bars > div{ grid-template-columns: 112px 1fr 72px; }
+
+/* —— 区间图：图表容器要有确定的宽高 —— */
+.reveal .g-card.gal-forest{ flex: 1 1 auto; min-height: 0; gap: var(--sp-3); }
+.reveal .gal-forest .g-head{ align-items: center; }
+.reveal .gal-forest .g-head .g-sub{ white-space: nowrap; }
+.reveal .gal-chart{ flex: 1 1 auto; min-height: 0; width: 100%; }
+.reveal .gal-forest .g-panels{ flex: 0 0 auto; padding-top: var(--sp-3); border-top: 1px solid var(--line); }
+.reveal .gal-read{ margin: 0; display: flex; align-items: baseline; gap: var(--sp-4); font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--ink-2); }
+.reveal .gal-read b{ font-size: var(--fs-base); line-height: var(--lh-base); color: var(--ink); font-weight: var(--fw-semibold); white-space: nowrap; }
+
+/* —— 滑块与量尺：照终版系数页（deck.css 的 coef-* / iso-ruler / sim-ticks 原样移来，类名不改，page_coef_demo.js 按它们取元素）。
+   滑块本身用 gen-ui.css 的 .g-range。刻度按钮的 .on 颜色过渡 .2s ease 是终版 deck.css:205 的原值，skill 里没有这一条
+   （39b §1.4：刻度按钮没进 gen-ui.css）；量尺上的点与区间条的弹簧过渡由页面脚本按 page_coef.js 写，不在这里。 —— */
+.reveal .gal-coef{ gap: var(--sp-4); }
+.reveal .gal-coef > .g-card{ gap: var(--sp-3); padding: var(--sp-5) var(--sp-6); }
+.reveal .gal-coef .g-head{ align-items: baseline; }
+.reveal .coef-row{ display: grid; grid-template-columns: 320px 1fr; column-gap: var(--sp-7); align-items: start; }
+.reveal .coef-ctl, .reveal .coef-out{ display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.reveal .coef-q{ margin: 0; font-size: var(--fs-lg); line-height: var(--lh-lg); color: var(--ink); }
+.reveal .cf-num{ font-family: var(--font-latin); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.reveal .cf-pct{ font-family: var(--font-latin); font-variant-numeric: tabular-nums; }
+.reveal .coef-ticks{ margin: -4px 0 0; }
+.reveal .sim-ticks{ position: relative; height: var(--lh-xs); }
+.reveal .sim-ticks button{ position: absolute; top: 0; transform: translateX(-50%); }
+.reveal .coef-ticks button:nth-child(1){ left: 11px; }
+.reveal .coef-ticks button:nth-child(2){ left: calc(11px + (100% - 22px) / 4); }
+.reveal .coef-ticks button:nth-child(3){ left: calc(11px + (100% - 22px) / 2); }
+.reveal .coef-ticks button:nth-child(4){ left: calc(11px + (100% - 22px) * 3 / 4); }
+.reveal .coef-ticks button:nth-child(5){ left: calc(100% - 11px); }
+.reveal .sim-ticks button{ appearance: none; border: 0; background: transparent; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; font-family: var(--font-latin); font-size: var(--fs-xs); line-height: var(--lh-xs); color: var(--ink-3); transition: color .2s ease; }
+.reveal .sim-ticks button.on{ color: var(--ink); font-weight: var(--fw-semibold); }
+.reveal .iso-ruler{ display: flex; flex-direction: column; gap: var(--sp-2); padding-top: var(--sp-1); }
+.reveal .iso-ruler .track{ position: relative; height: 22px; }
+.reveal .iso-ruler .track::before{ content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; border-radius: var(--r-full); background: var(--muted); }
+.reveal .iso-ruler .gap{ position: absolute; top: 50%; height: 6px; margin-top: -3px; background: var(--ink-3); border-radius: var(--r-full); }
+.reveal .iso-ruler .base{ position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink-3); }
+.reveal .iso-ruler .shift{ position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 2px var(--bg); }
+.reveal .iso-ruler .ends{ position: relative; height: var(--lh-xs); font-size: var(--fs-xs); line-height: var(--lh-xs); color: var(--ink-3); font-family: var(--font-latin); }
+.reveal .iso-ruler .ends span{ position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.reveal .iso-ruler .ends span:first-child{ transform: none; }
+.reveal .iso-ruler .ends span:last-child{ transform: translateX(-100%); }
+
+/* —— 时间线矩阵：五列，与终版同宽（选中带的位移量因此一致） —— */
+.reveal .slide-body.gal-tl{ justify-content: center; gap: var(--sp-3); }
+
+/* —— 底部结论随 Tab 切换（两组面板的第二组）：照终版 deck.css:1007–1008，面板叠在同一格 —— */
+.reveal .ui-alert.gal-next .g-panels{ display: grid; }
+.reveal .ui-alert.gal-next .g-panels > .g-panel{ grid-area: 1 / 1; gap: 0; }
+
+/* —— 滑块页下方的同类比较卡：照终版 deck.css:346–365 原样移来（ref-*） —— */
+.reveal .ref-grid{ position: relative; display: grid; grid-template-columns: 168px 1fr 168px; column-gap: var(--sp-5); row-gap: var(--sp-2); align-items: center; }
+.reveal .ref-axis{ position: relative; height: 22px; font-family: var(--font-latin); font-size: var(--fs-xs); line-height: var(--lh-xs); color: var(--ink-3); }
+.reveal .ref-axis span{ position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.reveal .ref-axis span:first-child{ transform: none; }
+.reveal .ref-axis span:last-child{ transform: translateX(-100%); }
+.reveal .ref-axis span.med{ color: var(--ink-2); }
+.reveal .ref-lines{ position: absolute; left: calc(168px + var(--sp-5)); right: calc(168px + var(--sp-5)); top: calc(22px + var(--sp-2)); bottom: 0; pointer-events: none; }
+.reveal .ref-lines i{ position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 1px solid var(--line); }
+.reveal .ref-lines i.med{ border-left: 1.5px dashed var(--ink-3); }
+.reveal .ref-grid > .pl{ grid-column: 1; font-size: var(--fs-sm); line-height: var(--lh-sm); color: var(--ink); }
+.reveal .ref-track{ grid-column: 2; position: relative; height: 28px; }
+.reveal .ref-track::before{ content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line-2); }
+.reveal .ref-track .band{ position: absolute; top: 50%; height: 10px; margin-top: -5px; border-radius: 999px; background: var(--primary); min-width: 10px; }
+.reveal .ref-track .dot{ position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--primary); }
+.reveal .ref-track.is-ns .band{ background: var(--bg); border: 1.5px dashed var(--ink-3); }
+.reveal .ref-grid > .v{ grid-column: 3; font-family: var(--font-latin); font-size: var(--fs-sm); line-height: var(--lh-sm); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.reveal .ref-grid > .v.is-ns{ color: var(--ink-3); }
+.reveal .ref-grid > .v small{ font-family: var(--font-text); font-size: var(--fs-xs); }
+.reveal .ref-grid > .pl, .reveal .ref-grid > .ref-track, .reveal .ref-grid > .v{ position: relative; z-index: 1; }

@@ -1,0 +1,5 @@
+/* deck.css — 本篇专属版式。复制进成片后按需填写；没有就留空（文件要在，scaffold 引用了它）。
+   只放这一篇才有的页或微调（例：某张概念示意图的定位）。规则：
+   · 文字的字号、字重、颜色不在这里写——用 components.css 的文字角色（ui-title / ui-desc / ui-meta …）；
+   · 数值一律用 tokens.css 的变量（--sp-* / --r-* / --fs-*），不写散值；
+   · 通用页型的改动不写在这里：那是出厂缺陷，回灌 assets/layouts.css 或 components.css（pipeline.md §3.5「修完回灌」）。 */

@@ -1948,3 +1948,8 @@
 }
 .reveal .closing .closing-credits strong{ color: var(--ink-2); font-weight: 600; }
 .reveal .closing .closing-credits em{ font-family: var(--font-display); font-style: italic; }
+
+/* Leave space above the bottom margin on the denser pages of the demo. */
+.reveal .pg-metadata .info-list.compact .row,
+.reveal .pg-analysis .info-list.compact .row{ padding-block: 8px; }
+.reveal .pg-implications .tight-list.fill > .ti{ padding-block: 13px; }

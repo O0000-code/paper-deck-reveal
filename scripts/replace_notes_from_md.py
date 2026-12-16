@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-replace_notes_from_md.py — 路径 B：用户自写讲稿 → speaker notes 机械装入（D 域）
+replace_notes_from_md.py — 来源 B：用户自写讲稿 → speaker notes 机械装入（D 域）
 
 用途：把用户**自己写的整篇讲稿**（md，按页分段）逐页装进 deck 的 <aside class="notes">，
-      逐字保留。这是路径 B（首选交付）的装入工序。内容安全 file→file：讲稿正文由脚本
+      逐字保留。这是来源 B（首选交付）的装入工序。内容安全 file→file：讲稿正文由脚本
       直接搬运，不经主/子 Agent 手键（与刺激 _stimuli 同理）。
 
 ★ 这个脚本**只做机械搬运**，三件事：
@@ -98,7 +98,8 @@ def seg_to_ul(seg):
         text = re.sub(r'^#{1,6}\s+', '', text)        # 标题记号
         text = re.sub(r'^[-*]\s+', '', text)          # 无序号
         text = re.sub(r'^\d+\.\s+', '', text)         # 有序号
-        text = re.sub(r'^[（(][a-z][）)]\s*', '', text)  # (a)(b) 这类子枚举记号
+        # 不剥「(a) 」：本 Skill 的结果页就叫「结果 (a)」，提词以「(a) 的主效应…」起头是常态——
+        # 早先把它当子枚举记号剥掉，把「(a) 的主效应」装成了「的主效应」（案例 C 只能改写讲稿绕开）。子枚举用 `1.` 表示。
         rows.append((indent, esc(text)))
     if not rows:
         return '<ul><li></li></ul>'
@@ -138,7 +139,11 @@ def seg_to_ul(seg):
 
 
 def esc(s):
-    return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    """HTML 转义后只认一种行内标记：`**关键词**` → <strong>。
+    提词（cue）形态把关键词加粗放行首，演讲者视图里一眼能抓；其余 Markdown 行内语法一律不解析——
+    这仍是机械搬运：`**` 是 md 的语义，不是对用户原文的润色。"""
+    s = s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    return re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', s)
 
 
 # ---------- 自检：锁住"同级二级项是兄弟、不是祖孙"不变量 ----------
@@ -181,6 +186,12 @@ def run_self_test():
     # 纯一级（无嵌套）
     check('纯一级无嵌套', '- A\n- B\n- C',
           '<ul><li>A</li><li>B</li><li>C</li></ul>')
+    # 行首「(a) 」是内容，不是列表记号，必须原样保留（案例 C 的回归）
+    check('行首 (a) 保留', '- (a) 的主效应只说三类不一样\n- (b) 拆开看',
+          '<ul><li>(a) 的主效应只说三类不一样</li><li>(b) 拆开看</li></ul>')
+    # 提词形态：行首 **关键词** → <strong>；尖括号仍被转义
+    check('**粗体** → strong，其余转义', '- **主效应** 三类不一样，<不说哪两类>',
+          '<ul><li><strong>主效应</strong> 三类不一样，&lt;不说哪两类&gt;</li></ul>')
 
     if failures:
         print('\n✗ --self-test 失败（同级二级项被错嵌成祖孙或结构不符）：', file=sys.stderr)
@@ -216,7 +227,7 @@ def find_note_slides(html):
 
 
 def main():
-    ap = argparse.ArgumentParser(description='路径 B：用户讲稿 md 机械装入 speaker notes')
+    ap = argparse.ArgumentParser(description='来源 B：用户讲稿 md 机械装入 speaker notes')
     ap.add_argument('--md', help='用户自写讲稿 md')
     ap.add_argument('--deck', help='deck index.html（将被改写）')
     ap.add_argument('--split', default='h2', help='分段规则：h2|h1|topnum|hr|regex:PAT（默认 h2）')
