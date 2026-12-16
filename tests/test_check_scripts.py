@@ -567,8 +567,11 @@ class DeckPagesChecks(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.deck = self.root / 'index.html'
-        # Round-trip both LF and CRLF without normalizing text inside a section.
-        self.original = (C2 / 'pages.html').read_bytes().replace(b'\n', b'\r\n')
+        # Generate the two-space lines so checkout and editor whitespace policies
+        # cannot strip the byte sequence this round-trip test must preserve.
+        fixture = (C2 / 'pages.html').read_text(encoding='utf-8')
+        padded = fixture.replace('\n\n</section>', '\n  \n</section>')
+        self.original = padded.replace('\n', '\r\n').encode('utf-8')
         self.deck.write_bytes(self.original)
 
     def cmd(self, *args, want=0):
